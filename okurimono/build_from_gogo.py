@@ -24,7 +24,7 @@ KN = (('' if N < 200 else '一二三四五六七八九'[N // 100 - 1]) + ('百' 
 e = rd('engine.js')
 e = sub(e, "/* 午後の書斎 ― 進行エンジン（名作のなかへ の仕組みを、大人向けの別サイトに作りかえたもの。gogo/build_from_dokusho.py で生成）",
         "/* 川村さんへの贈り物 ― 進行エンジン（午後の書斎 と同じ仕組み。okurimono/build_from_gogo.py で生成）")
-for a, b in [("'gogo_rec'", "'okuri_rec'"), ("'gogo_own'", "'okuri_own'"), ("'gogo_view'", "'okuri_view'"), ("'gogo_cover'", "'okuri_cover'"), ("'gogo_bk'", "'okuri_bk'"),
+for a, b in [("'gogo_rec'", "'okuri_rec'"), ("'gogo_own'", "'okuri_own'"), ("'gogo_view'", "'okuri_view'"), ("'gogo_cover'", "'okuri_cover'"), ("'gogo_bk'", "'okuri_bk'"), ("'gogo_home'", "'okuri_home'"),
              ("indexedDB.open('gogo', 1)", "indexedDB.open('okurimono', 1)"),
              ("{app: 'gogo-no-shosai',", "{app: 'okurimono',"), ("name = `gogo-kiroku-${d}.json`", "name = `okurimono-kiroku-${d}.json`"),
              ("data.app !== 'gogo-no-shosai'", "data.app !== 'okurimono'"), ("「午後の書斎」の記録ファイル", f"「{TITLE}」の記録ファイル"),
@@ -69,6 +69,7 @@ wr('engine.js', e)
 # ---------------- index.html ----------------
 h = rd('index.html')
 h = sub(h, '<title>午後の書斎</title>', f'<title>{TITLE}</title>')
+h = sub(h, '<meta name="apple-mobile-web-app-title" content="午後の書斎">', '<meta name="apple-mobile-web-app-title" content="贈り物の書斎">', n=1)   # ホーム画面のアイコンの名前（長い題は切れるので短く）
 h = sub(h, "--night:#1c1511;--night2:#2c2119;", "--night:#10191c;--night2:#1b282c;")
 h = sub(h, "#4a3424 0%,var(--nigh", "#27424a 0%,var(--nigh")
 h = sub(h, "body[data-world=lib] #play{background:radial-gradient(ellipse at 50% 0%,#4d3727 0%,var(--night) 75%);",

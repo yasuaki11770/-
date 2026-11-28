@@ -77,7 +77,7 @@ span_m = re.search(r"const WHY_SPAN = (a => .*?);\n", rd(D, 'engine.js')).group(
 e = sub(e, "/* 川村さんへの贈り物 ― 進行エンジン（午後の書斎 と同じ仕組み。okurimono/build_from_gogo.py で生成）",
         "/* 古代図書館 ― 進行エンジン（贈り物の仕組みに、案内役の切りかえを足したもの。kodai/build_from_all.py で生成）\n"
         "   案内役：名作のなかへ の作品は ミネル先生、午後の書斎・贈り物の作品は マスター（ep.guide。index.html で読みこむときに付ける）")
-for a, b in [("'okuri_rec'", "'kodai_rec'"), ("'okuri_own'", "'kodai_own'"), ("'okuri_view'", "'kodai_view'"), ("'okuri_cover'", "'kodai_cover'"), ("'okuri_bk'", "'kodai_bk'"),
+for a, b in [("'okuri_rec'", "'kodai_rec'"), ("'okuri_own'", "'kodai_own'"), ("'okuri_view'", "'kodai_view'"), ("'okuri_cover'", "'kodai_cover'"), ("'okuri_bk'", "'kodai_bk'"), ("'okuri_home'", "'kodai_home'"),
              ("indexedDB.open('okurimono', 1)", "indexedDB.open('kodai', 1)"), ("app: 'okurimono'", "app: 'kodai'"), ("data.app !== 'okurimono'", "data.app !== 'kodai'"),
              ("「川村さんへの贈り物」の記録ファイル", "「古代図書館」の記録ファイル"), ("artist: '川村さんへの贈り物'", "artist: '古代図書館'")]:
     e = sub(e, a, b)
@@ -148,12 +148,13 @@ e = sub(e, "  const key = VIEW.sort === 'aiu' ? gyoOf : VIEW.sort === 'no' ? the
 e = sub(e, "// はじめは、四つの棚の順で", "// はじめは、書庫の順で")
 e = sub(e, "const LEN_RANK = {K: 1, P: 2, F: 2, D: 2, B: 3, E: 3, N: 4, C: 6};", "const LEN_RANK = {K: 1, S: 1, P: 2, F: 2, D: 2, M: 2, DR: 2, B: 3, E: 3, E2: 3, NF: 3, N: 4, L: 4, G: 4, L2: 5, C: 6, XL: 6};")
 chk = e.split('\n', 3)[3]
-assert not re.search(r"'okuri_(view|cover|bk)'|'okurimono'|八十二", chk), [l for l in chk.split('\n') if re.search(r"'okuri_(view|cover|bk)'|'okurimono'|八十二", l)][:3]
+assert not re.search(r"'okuri_(view|cover|bk|home)'|'okurimono'|八十二", chk), [l for l in chk.split('\n') if re.search(r"'okuri_(view|cover|bk|home)'|'okurimono'|八十二", l)][:3]
 wr('engine.js', e)
 
 # ---------------- index.html ----------------
 h = rd(O, 'index.html')
 h = sub(h, '<title>川村さんへの贈り物</title>', '<title>古代図書館</title>')
+h = sub(h, '<meta name="apple-mobile-web-app-title" content="贈り物の書斎">', '<meta name="apple-mobile-web-app-title" content="古代図書館">', n=1)   # ホーム画面のアイコンの名前
 h = sub(h, "--night:#10191c;--night2:#1b282c;", "--night:#15131c;--night2:#221e2c;")
 h = sub(h, "#27424a 0%,var(--nigh", "#3d3550 0%,var(--nigh")
 h = sub(h, "body[data-world=lib] #play{background:radial-gradient(ellipse at 50% 0%,#2a454c 0%,var(--night) 75%);",

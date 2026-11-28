@@ -254,6 +254,7 @@ function finish() {
   r.resolve = S.resolve; r.note = S.note || '';      // r.mirror は、以前の問いかけの答え（そのまま残す）
   r.reads = (r.reads || 0) + 1;
   save();
+  if (first) askPersist();                 // 記録ができたので、消さずに残すよう、ブラウザにお願いする
   const ms = first && milestones().includes(r.n);
   $('lessonBox').innerHTML = `
     ${ms ? `<div class="msbox">${OWL}<p><span class="mst">${r.n >= BOOKS.length ? '全作読了' : r.n + '作目の節目'}</span>${A(msMessage(r.n))}</p></div>` : ''}
@@ -707,6 +708,7 @@ function openShelf() {
   $('rackNote').innerHTML = 'これからの人生に贈る108作を、四つの棚に並べました。古い時代の作品ほど、使いこまれた姿で並んでいます。映画は、ケースの姿で。<br>背表紙をタップすると、その作品のページが開きます。「持っている」「読んだ・観た」の記録や、表紙の写真の設定も、そこでできます。';
   renderSettings();
   renderRacks();
+  renderHomeTip();
 }
 
 const MODES = [['rack', '背表紙'], ['cover', '表紙'], ['list', 'リスト'], ['mine', 'わたしの本']];
@@ -969,6 +971,7 @@ function renderSettings() {
     <div class="setrow"><span>オルゴールの音楽</span><div class="seg dark"><button data-bgm="0" class="${VIEW.bgm ? '' : 'on'}">なし</button><button data-bgm="1" class="${VIEW.bgm ? 'on' : ''}">あり</button></div></div>
     <div class="songs">${[...Object.entries(SONGS), ['alt', {title: '順番に', note: 'ぜんぶの曲を、順番に'}]].map(([k, x]) => `<button data-song="${k}" class="${VIEW.song === k ? 'on' : ''}"><b>♪ ${x.title}</b><small>${x.note}</small></button>`).join('')}</div>
     <p class="small">書斎に、オルゴールの曲が静かに流れます。作品の中でも流れ続け、ほかのアプリに切りかえると止まります。音量は端末の音量ボタンで。</p>
+    ${protectHTML()}
     <div class="setrow"><button class="btn" id="bkExport">記録を書き出す</button><button class="btn" id="bkImport">記録を読みこむ</button></div>
     <p class="small">読了・栞・感想・好き度・読んだ／観た日・持っている作品・表紙の写真を、一つのファイルにまとめて書き出します。機種変更のときや、別の端末で続けるときは、そのファイルを読みこんでください。<br>最後に書き出した日：${last ? ymd(last.slice(0, 10)) : 'まだ書き出していません'}</p>`;
   $('settings').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { VIEW.choices = b.dataset.ch === '1'; saveView(); renderSettings(); toast(VIEW.choices ? '本の中でも、選びながら読みます' : '原作の流れのまま、読み進めます'); });
@@ -1022,12 +1025,59 @@ function importData() {
       Object.keys(PH).forEach(k => { URL.revokeObjectURL(PH[k]); delete PH[k]; });
       for (const [k, u] of Object.entries(data.photos || {})) { const b = await (await fetch(u)).blob(); await phPut(k, b); }
     } catch (e) {}
-    toast('記録を読みこみました'); openShelf();
+    toast('記録を読みこみました'); askPersist(); openShelf();
   };
   inp.click();
 }
 
+/* ---------- 記録を守る：ホーム画面に追加の案内と、消えにくい保存（persist）のお願い ----------
+   記録（localStorage）と表紙の写真（IndexedDB）は、この端末のブラウザの中にしかない。
+   iPhone・iPad の Safari は、しばらく開かなかったサイトの記録を消すことがある（ホーム画面から開くアプリは別あつかいで、消えにくい）。
+   そこで、iPhone・iPad のブラウザで開いている人には、本棚の上と「記録と設定」で「ホーム画面に追加」を案内する。
+   ホーム画面から開くと記録は Safari とは別になるので、記録がある人には「書き出す→読みこむ」で移す方法も添える。
+   消えにくい保存（navigator.storage.persist）は、記録ができたとき（読了・読みこみ）にお願いする。
+   ホーム画面のアイコンと manifest.webmanifest は tools/icons/make_icons.js で作る */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const IS_HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const HOW_HOME = '共有ボタン（□に↑）→「ホーム画面に追加」';
+const HOW_SHARE = '共有ボタンが見えないときは、「…」→「共有」から。';   // iOS 26 の Safari は、共有ボタンが「…」の中にある
+let PERSIST = null;   // true：このブラウザは、記録を消さずに残す（persist が通った）
+function askPersist() {
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    navigator.storage.persisted()
+      .then(p => p || navigator.storage.persist())
+      .then(p => { PERSIST = !!p; if ($('shelf').classList.contains('on')) renderSettings(); })
+      .catch(() => {});
+  } catch (e) {}
+}
+function protectHTML() {
+  const has = doneCount() > 0 || Object.keys(OWN).length > 0;
+  let st;
+  if (IS_HOME) st = '✓ ホーム画面から開いています。記録は、この端末の中に、消えにくい形で残ります。';
+  else if (IS_IOS) st = `iPhone・iPad の Safari は、しばらく開かなかったサイトの記録を、消してしまうことがあります。<b>${HOW_HOME}</b>をして、ホーム画面のアイコンから開くと、記録が消えにくくなります（${HOW_SHARE}）。`
+    + (has ? '<br>※ホーム画面から開くと、記録は Safari とは別になります。いまの記録は、先に下の「記録を書き出す」でファイルにしてから、ホーム画面から開いて「記録を読みこむ」で移してください。' : '');
+  else if (PERSIST) st = '✓ このブラウザは、記録を消さずに残す設定になっています。';
+  else st = '記録は、このブラウザの中だけにあります。ブラウザの履歴やサイトのデータを消すと、いっしょに消えます。';
+  return `<div class="protect" id="protect"><b>記録を守る</b><p>${st}<br>念のため、ときどき「記録を書き出す」で、ファイルにして残しておくと安心です。</p></div>`;
+}
+/* 本棚の上の案内（iPhone・iPad のブラウザで開いている人だけ。「わかった」を押すと、もう出さない） */
+function renderHomeTip() {
+  let el = $('homeTip');
+  if (!el) { el = document.createElement('div'); el.id = 'homeTip'; el.className = 'hometip'; $('shelfMsg').after(el); }
+  let off = false;
+  try { off = !!localStorage.getItem('okuri_home'); } catch (e) {}
+  el.hidden = off || !IS_IOS || IS_HOME;
+  if (el.hidden) return;
+  el.innerHTML = `<b>iPhone・iPad でお使いの方へ</b>
+    <p>読んだ記録が消えないように、<b>${HOW_HOME}</b>をして、次からはホーム画面のアイコンから開いてください。<br><small>${HOW_SHARE}</small></p>
+    <div class="row"><button class="btn" id="homeMore">くわしく</button><button class="btn" id="homeOk">わかった</button></div>`;
+  $('homeMore').onclick = () => $('protect').scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('homeOk').onclick = () => { try { localStorage.setItem('okuri_home', todayISO()); } catch (e) {} el.hidden = true; };
+}
+
 /* ---------- wiring ---------- */
+try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => { PERSIST = p; }).catch(() => {}); } catch (e) {}
 $('titleOwl').innerHTML = OWL.replace('<svg', '<svg class="owl"');
 $('enter').onclick = openShelf;
 $('titleNote').textContent = `収録：${EPS.length}作（本・映画・漫画／1作 15〜25分）`;

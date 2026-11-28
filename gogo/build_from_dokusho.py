@@ -27,7 +27,7 @@ MASTER = ('<svg viewBox="0 0 100 100" aria-hidden="true">'
 e = rd('engine.js')
 e = sub(e, "/* 名作のなかへ ― 進行エンジン", "/* 午後の書斎 ― 進行エンジン（名作のなかへ の仕組みを、大人向けの別サイトに作りかえたもの。gogo/build_from_dokusho.py で生成）")
 e = sub(e, r"const OWL = `<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">.*?</svg>`;", "const OWL = `" + MASTER + "`;   // 案内役：書斎のマスター", regex=True)
-for a, b in [("'yrt_rec2'", "'gogo_rec'"), ("'yrt_own'", "'gogo_own'"), ("'yrt_view'", "'gogo_view'"), ("'yrt_cover'", "'gogo_cover'"), ("'yrt_bk'", "'gogo_bk'"),
+for a, b in [("'yrt_rec2'", "'gogo_rec'"), ("'yrt_own'", "'gogo_own'"), ("'yrt_view'", "'gogo_view'"), ("'yrt_cover'", "'gogo_cover'"), ("'yrt_bk'", "'gogo_bk'"), ("'yrt_home'", "'gogo_home'"),
              ("indexedDB.open('meisaku', 1)", "indexedDB.open('gogo', 1)")]:
     e = sub(e, a, b)
 e = sub(e, '<span class="who">ミネル先生</span>', '<span class="who">マスター</span>')
@@ -179,6 +179,7 @@ wr('engine.js', e)
 # ---------------- index.html ----------------
 h = rd('index.html')
 h = sub(h, re.search(r'<title>.*?</title>', h).group(0), '<title>午後の書斎</title>')
+h = sub(h, '<meta name="apple-mobile-web-app-title" content="名作のなかへ">', '<meta name="apple-mobile-web-app-title" content="午後の書斎">', n=1)   # ホーム画面のアイコンの名前
 h = sub(h, "--night:#151c33;--night2:#222c4d;", "--night:#1c1511;--night2:#2c2119;")
 h = sub(h, "#2b3762 0%,var(--nigh", "#4a3424 0%,var(--nigh")
 h = sub(h, "body[data-world=lib] #play{background:radial-gradient(ellipse at 50% 0%,#33406c 0%,var(--night) 75%);", "body[data-world=lib] #play{background:radial-gradient(ellipse at 50% 0%,#4d3727 0%,var(--night) 75%);")

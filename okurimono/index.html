@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>川村さんへの贈り物</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="贈り物の書斎">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@500;700;800&family=BIZ+UDPMincho:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -236,7 +240,7 @@ body[data-world=book] .bar{border-bottom-color:#5b3a1e22}
 @keyframes tear{20%{transform:translateX(-5px) rotate(-.4deg)}40%{transform:translateX(5px) rotate(.4deg)}60%{transform:translateX(-3px)}}
 
 /* ---------- overlays ---------- */
-.ov{position:fixed;inset:0;z-index:30;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;background:#0b0f1fd9;backdrop-filter:blur(3px)}
+.ov{position:fixed;inset:0;z-index:30;display:none;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;background:#0b0f1fd9;backdrop-filter:blur(3px)}
 .ov.on{display:flex;animation:fade .4s}
 @keyframes fade{from{opacity:0}}
 .endcard{margin:auto;width:100%;max-width:420px;background:#fffdf8;border-radius:18px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px #0008}
@@ -379,6 +383,16 @@ details.fold .rates{margin:0}
 .setrow>span{font-weight:700;font-size:14px}
 .setrow .btn{background:#ffffff12;border-color:#ffffff2e;color:#f3ead8;box-shadow:none;text-align:center;font-size:14px;padding:10px 8px}
 .setbox p{margin:0;opacity:.68;line-height:1.75}
+/* 記録を守る：本棚の上の案内（iPhone・iPad の Safari だけ）と、「記録と設定」の中の説明 */
+.hometip{display:flex;flex-direction:column;gap:6px;border:1px solid var(--gold);background:#ffd98a1a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.8}
+.hometip[hidden]{display:none}
+.hometip>b{font-family:var(--mincho);color:var(--lamp);font-size:15.5px}
+.hometip p{margin:0}
+.hometip .row{display:flex;gap:8px;margin-top:2px}
+.hometip .btn{background:#ffffff12;border-color:#ffffff2e;color:#f3ead8;box-shadow:none;text-align:center;font-size:14px;padding:9px 8px}
+.protect{display:flex;flex-direction:column;gap:4px;border:1px solid #ffffff2e;border-radius:12px;padding:10px 12px;scroll-margin-top:calc(16px + env(safe-area-inset-top))}
+.protect>b{font-size:14px}
+.protect p{font-size:14px}
 .seg.dark{border-color:#ffffff40;min-width:150px}
 .seg.dark button{background:transparent;color:#f3ead8}
 .seg.dark button.on{background:var(--gold);color:#2a1d05}
@@ -487,116 +501,116 @@ details.fold .rates{margin:0}
 
 <script>window.EPS=[]; var TEACHER='マスター';</script>
 <audio id="bgm" loop preload="none"></audio>
-<script src="books.js?v=2611231340"></script>
-<script src="../gogo/ep_diewithzero.js?v=2611231340"></script>
-<script src="../gogo/ep_jinseifruits.js?v=2611231340"></script>
-<script src="../gogo/ep_kirawareru.js?v=2611231340"></script>
-<script src="../gogo/ep_perfectdays.js?v=2611231340"></script>
-<script src="../gogo/ep_kouhan.js?v=2611231340"></script>
-<script src="../gogo/ep_seneca.js?v=2611231340"></script>
-<script src="../gogo/ep_tooitaiko.js?v=2611231340"></script>
-<script src="../gogo/ep_greenbook.js?v=2611231340"></script>
-<script src="../gogo/ep_uchuukyoudai.js?v=2611231340"></script>
-<script src="../gogo/ep_nomadland.js?v=2611231340"></script>
-<script src="ep_akahige.js?v=2611231340"></script>
-<script src="ep_alchemist.js?v=2611231340"></script>
-<script src="ep_always.js?v=2611231340"></script>
-<script src="ep_an.js?v=2611231340"></script>
-<script src="ep_awakenings.js?v=2611231340"></script>
-<script src="ep_babette.js?v=2611231340"></script>
-<script src="ep_bagdadcafe.js?v=2611231340"></script>
-<script src="ep_buddha.js?v=2611231340"></script>
-<script src="ep_care.js?v=2611231340"></script>
-<script src="ep_carol.js?v=2611231340"></script>
-<script src="ep_casablanca.js?v=2611231340"></script>
-<script src="ep_chanohon.js?v=2611231340"></script>
-<script src="ep_charley.js?v=2611231340"></script>
-<script src="ep_chef.js?v=2611231340"></script>
-<script src="ep_chichinowabijou.js?v=2611231340"></script>
-<script src="ep_cinemaparadiso.js?v=2611231340"></script>
-<script src="ep_coffeeya.js?v=2611231340"></script>
-<script src="ep_deadpoets.js?v=2611231340"></script>
-<script src="ep_easyrider.js?v=2611231340"></script>
-<script src="ep_factfulness.js?v=2611231340"></script>
-<script src="ep_fieldofdreams.js?v=2611231340"></script>
-<script src="ep_fordferrari.js?v=2611231340"></script>
-<script src="ep_grantorino.js?v=2611231340"></script>
-<script src="ep_greatescape.js?v=2611231340"></script>
-<script src="ep_hakase.js?v=2611231340"></script>
-<script src="ep_hankachi.js?v=2611231340"></script>
-<script src="ep_harrytonto.js?v=2611231340"></script>
-<script src="ep_hinonagori.js?v=2611231340"></script>
-<script src="ep_hinotori.js?v=2611231340"></script>
-<script src="ep_hitowougokasu.js?v=2611231340"></script>
-<script src="ep_houjouki.js?v=2611231340"></script>
-<script src="ep_ichigo.js?v=2611231340"></script>
-<script src="ep_ikigai.js?v=2611231340"></script>
-<script src="ep_ikiru.js?v=2611231340"></script>
-<script src="ep_indian.js?v=2611231340"></script>
-<script src="ep_intouchables.js?v=2611231340"></script>
-<script src="ep_ivan.js?v=2611231340"></script>
-<script src="ep_jibunnoshigoto.js?v=2611231340"></script>
-<script src="ep_jiseiroku.js?v=2611231340"></script>
-<script src="ep_kamome.js?v=2611231340"></script>
-<script src="ep_kanojonoshima.js?v=2611231340"></script>
-<script src="ep_kazenouta.js?v=2611231340"></script>
-<script src="ep_kazetachinu.js?v=2611231340"></script>
-<script src="ep_kenkaku.js?v=2611231340"></script>
-<script src="ep_kimitachi.js?v=2611231340"></script>
-<script src="ep_kinoinochi.js?v=2611231340"></script>
-<script src="ep_kokoronoshohousen.js?v=2611231340"></script>
-<script src="ep_koufukuron.js?v=2611231340"></script>
-<script src="ep_koukotsu.js?v=2611231340"></script>
-<script src="ep_lastlecture.js?v=2611231340"></script>
-<script src="ep_lear.js?v=2611231340"></script>
-<script src="ep_lifeisbeautiful.js?v=2611231340"></script>
-<script src="ep_lifeshift.js?v=2611231340"></script>
-<script src="ep_localhero.js?v=2611231340"></script>
-<script src="ep_lunchbox.js?v=2611231340"></script>
-<script src="ep_missdaisy.js?v=2611231340"></script>
-<script src="ep_mockingbird.js?v=2611231340"></script>
-<script src="ep_morrie.js?v=2611231340"></script>
-<script src="ep_motodiaries.js?v=2611231340"></script>
-<script src="ep_n1984.js?v=2611231340"></script>
-<script src="ep_nebraska.js?v=2611231340"></script>
-<script src="ep_neverletmego.js?v=2611231340"></script>
-<script src="ep_ningennotochi.js?v=2611231340"></script>
-<script src="ep_odyssey.js?v=2611231340"></script>
-<script src="ep_okuribito.js?v=2611231340"></script>
-<script src="ep_onanysunday.js?v=2611231340"></script>
-<script src="ep_paristexas.js?v=2611231340"></script>
-<script src="ep_pest.js?v=2611231340"></script>
-<script src="ep_poppoya.js?v=2611231340"></script>
-<script src="ep_rongo.js?v=2611231340"></script>
-<script src="ep_rounen.js?v=2611231340"></script>
-<script src="ep_sapiens.js?v=2611231340"></script>
-<script src="ep_schmidt.js?v=2611231340"></script>
-<script src="ep_senseofwonder.js?v=2611231340"></script>
-<script src="ep_shawshank.js?v=2611231340"></script>
-<script src="ep_shiawasepan.js?v=2611231340"></script>
-<script src="ep_shichinin.js?v=2611231340"></script>
-<script src="ep_shinyashokudo.js?v=2611231340"></script>
-<script src="ep_shinyatokkyu.js?v=2611231340"></script>
-<script src="ep_shokugyou.js?v=2611231340"></script>
-<script src="ep_siddhartha.js?v=2611231340"></script>
-<script src="ep_standbyme.js?v=2611231340"></script>
-<script src="ep_stationagent.js?v=2611231340"></script>
-<script src="ep_straightstory.js?v=2611231340"></script>
-<script src="ep_tabiwosuruki.js?v=2611231340"></script>
-<script src="ep_tampopo.js?v=2611231340"></script>
-<script src="ep_tasogare.js?v=2611231340"></script>
-<script src="ep_teinengo.js?v=2611231340"></script>
-<script src="ep_tokyo.js?v=2611231340"></script>
-<script src="ep_tsurezure.js?v=2611231340"></script>
-<script src="ep_twelve.js?v=2611231340"></script>
-<script src="ep_up.js?v=2611231340"></script>
-<script src="ep_walden.js?v=2611231340"></script>
-<script src="ep_wasurerareta.js?v=2611231340"></script>
-<script src="ep_wonderfullife.js?v=2611231340"></script>
-<script src="ep_zanjitsuroku.js?v=2611231340"></script>
-<script src="ep_zenmoto.js?v=2611231340"></script>
-<script src="ep_zorba.js?v=2611231340"></script>
-<script src="art.js?v=2611231340"></script>
-<script src="engine.js?v=2611231340"></script>
+<script src="books.js?v=2611281531"></script>
+<script src="../gogo/ep_diewithzero.js?v=2611281531"></script>
+<script src="../gogo/ep_jinseifruits.js?v=2611281531"></script>
+<script src="../gogo/ep_kirawareru.js?v=2611281531"></script>
+<script src="../gogo/ep_perfectdays.js?v=2611281531"></script>
+<script src="../gogo/ep_kouhan.js?v=2611281531"></script>
+<script src="../gogo/ep_seneca.js?v=2611281531"></script>
+<script src="../gogo/ep_tooitaiko.js?v=2611281531"></script>
+<script src="../gogo/ep_greenbook.js?v=2611281531"></script>
+<script src="../gogo/ep_uchuukyoudai.js?v=2611281531"></script>
+<script src="../gogo/ep_nomadland.js?v=2611281531"></script>
+<script src="ep_akahige.js?v=2611281531"></script>
+<script src="ep_alchemist.js?v=2611281531"></script>
+<script src="ep_always.js?v=2611281531"></script>
+<script src="ep_an.js?v=2611281531"></script>
+<script src="ep_awakenings.js?v=2611281531"></script>
+<script src="ep_babette.js?v=2611281531"></script>
+<script src="ep_bagdadcafe.js?v=2611281531"></script>
+<script src="ep_buddha.js?v=2611281531"></script>
+<script src="ep_care.js?v=2611281531"></script>
+<script src="ep_carol.js?v=2611281531"></script>
+<script src="ep_casablanca.js?v=2611281531"></script>
+<script src="ep_chanohon.js?v=2611281531"></script>
+<script src="ep_charley.js?v=2611281531"></script>
+<script src="ep_chef.js?v=2611281531"></script>
+<script src="ep_chichinowabijou.js?v=2611281531"></script>
+<script src="ep_cinemaparadiso.js?v=2611281531"></script>
+<script src="ep_coffeeya.js?v=2611281531"></script>
+<script src="ep_deadpoets.js?v=2611281531"></script>
+<script src="ep_easyrider.js?v=2611281531"></script>
+<script src="ep_factfulness.js?v=2611281531"></script>
+<script src="ep_fieldofdreams.js?v=2611281531"></script>
+<script src="ep_fordferrari.js?v=2611281531"></script>
+<script src="ep_grantorino.js?v=2611281531"></script>
+<script src="ep_greatescape.js?v=2611281531"></script>
+<script src="ep_hakase.js?v=2611281531"></script>
+<script src="ep_hankachi.js?v=2611281531"></script>
+<script src="ep_harrytonto.js?v=2611281531"></script>
+<script src="ep_hinonagori.js?v=2611281531"></script>
+<script src="ep_hinotori.js?v=2611281531"></script>
+<script src="ep_hitowougokasu.js?v=2611281531"></script>
+<script src="ep_houjouki.js?v=2611281531"></script>
+<script src="ep_ichigo.js?v=2611281531"></script>
+<script src="ep_ikigai.js?v=2611281531"></script>
+<script src="ep_ikiru.js?v=2611281531"></script>
+<script src="ep_indian.js?v=2611281531"></script>
+<script src="ep_intouchables.js?v=2611281531"></script>
+<script src="ep_ivan.js?v=2611281531"></script>
+<script src="ep_jibunnoshigoto.js?v=2611281531"></script>
+<script src="ep_jiseiroku.js?v=2611281531"></script>
+<script src="ep_kamome.js?v=2611281531"></script>
+<script src="ep_kanojonoshima.js?v=2611281531"></script>
+<script src="ep_kazenouta.js?v=2611281531"></script>
+<script src="ep_kazetachinu.js?v=2611281531"></script>
+<script src="ep_kenkaku.js?v=2611281531"></script>
+<script src="ep_kimitachi.js?v=2611281531"></script>
+<script src="ep_kinoinochi.js?v=2611281531"></script>
+<script src="ep_kokoronoshohousen.js?v=2611281531"></script>
+<script src="ep_koufukuron.js?v=2611281531"></script>
+<script src="ep_koukotsu.js?v=2611281531"></script>
+<script src="ep_lastlecture.js?v=2611281531"></script>
+<script src="ep_lear.js?v=2611281531"></script>
+<script src="ep_lifeisbeautiful.js?v=2611281531"></script>
+<script src="ep_lifeshift.js?v=2611281531"></script>
+<script src="ep_localhero.js?v=2611281531"></script>
+<script src="ep_lunchbox.js?v=2611281531"></script>
+<script src="ep_missdaisy.js?v=2611281531"></script>
+<script src="ep_mockingbird.js?v=2611281531"></script>
+<script src="ep_morrie.js?v=2611281531"></script>
+<script src="ep_motodiaries.js?v=2611281531"></script>
+<script src="ep_n1984.js?v=2611281531"></script>
+<script src="ep_nebraska.js?v=2611281531"></script>
+<script src="ep_neverletmego.js?v=2611281531"></script>
+<script src="ep_ningennotochi.js?v=2611281531"></script>
+<script src="ep_odyssey.js?v=2611281531"></script>
+<script src="ep_okuribito.js?v=2611281531"></script>
+<script src="ep_onanysunday.js?v=2611281531"></script>
+<script src="ep_paristexas.js?v=2611281531"></script>
+<script src="ep_pest.js?v=2611281531"></script>
+<script src="ep_poppoya.js?v=2611281531"></script>
+<script src="ep_rongo.js?v=2611281531"></script>
+<script src="ep_rounen.js?v=2611281531"></script>
+<script src="ep_sapiens.js?v=2611281531"></script>
+<script src="ep_schmidt.js?v=2611281531"></script>
+<script src="ep_senseofwonder.js?v=2611281531"></script>
+<script src="ep_shawshank.js?v=2611281531"></script>
+<script src="ep_shiawasepan.js?v=2611281531"></script>
+<script src="ep_shichinin.js?v=2611281531"></script>
+<script src="ep_shinyashokudo.js?v=2611281531"></script>
+<script src="ep_shinyatokkyu.js?v=2611281531"></script>
+<script src="ep_shokugyou.js?v=2611281531"></script>
+<script src="ep_siddhartha.js?v=2611281531"></script>
+<script src="ep_standbyme.js?v=2611281531"></script>
+<script src="ep_stationagent.js?v=2611281531"></script>
+<script src="ep_straightstory.js?v=2611281531"></script>
+<script src="ep_tabiwosuruki.js?v=2611281531"></script>
+<script src="ep_tampopo.js?v=2611281531"></script>
+<script src="ep_tasogare.js?v=2611281531"></script>
+<script src="ep_teinengo.js?v=2611281531"></script>
+<script src="ep_tokyo.js?v=2611281531"></script>
+<script src="ep_tsurezure.js?v=2611281531"></script>
+<script src="ep_twelve.js?v=2611281531"></script>
+<script src="ep_up.js?v=2611281531"></script>
+<script src="ep_walden.js?v=2611281531"></script>
+<script src="ep_wasurerareta.js?v=2611281531"></script>
+<script src="ep_wonderfullife.js?v=2611281531"></script>
+<script src="ep_zanjitsuroku.js?v=2611281531"></script>
+<script src="ep_zenmoto.js?v=2611281531"></script>
+<script src="ep_zorba.js?v=2611281531"></script>
+<script src="art.js?v=2611281531"></script>
+<script src="engine.js?v=2611281531"></script>
 </body>
 </html>
