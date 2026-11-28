@@ -19,6 +19,7 @@
 | `gogo/` | 午後の書斎 | dokusho から生成＋独自の作品 |
 | `okurimono/` | 川村さんへの贈り物 | gogo から生成＋独自の作品 |
 | `kodai/` | 古代図書館（三つをまとめた270作） | okurimono から生成。作品は三つのフォルダのものを読みこむ |
+| `kobo/` | ヤスの工房（作品の入口） | 1ファイル。公開中の作品が増えたら `WORKS` に1行と `img/` に写真（贈り物は個人あてなので載せない） |
 
 main に入っていない作品が `claude/…` ブランチに残っている（2026-11-28 時点で9本：haou・kessen・abake・saihai×2・baseball・tsunami・yasu1・keiba）。
 新しく作る前に `git branch -r` と `git log origin/main..origin/<ブランチ>` で、同じものがないか確かめる。
