@@ -78,7 +78,8 @@ e = sub(e, "/* 川村さんへの贈り物 ― 進行エンジン（午後の書
         "/* 古代図書館 ― 進行エンジン（贈り物の仕組みに、案内役の切りかえを足したもの。kodai/build_from_all.py で生成）\n"
         "   案内役：名作のなかへ の作品は ミネル先生、午後の書斎・贈り物の作品は マスター（ep.guide。index.html で読みこむときに付ける）")
 for a, b in [("'okuri_rec'", "'kodai_rec'"), ("'okuri_own'", "'kodai_own'"), ("'okuri_view'", "'kodai_view'"), ("'okuri_cover'", "'kodai_cover'"), ("'okuri_bk'", "'kodai_bk'"), ("'okuri_home'", "'kodai_home'"),
-             ("indexedDB.open('okurimono', 1)", "indexedDB.open('kodai', 1)"), ("app: 'okurimono'", "app: 'kodai'"), ("data.app !== 'okurimono'", "data.app !== 'kodai'"),
+             ("indexedDB.open('okurimono', 1)", "indexedDB.open('kodai', 1)"), ("app: 'okurimono'", "app: 'kodai'"),
+             ("name = `okurimono-kiroku-${d}.json`", "name = `kodai-kiroku-${d}.json`"), ("title: '川村さんへの贈り物　記録'", "title: '古代図書館　記録'"), ("data.app !== 'okurimono'", "data.app !== 'kodai'"),
              ("「川村さんへの贈り物」の記録ファイル", "「古代図書館」の記録ファイル"), ("artist: '川村さんへの贈り物'", "artist: '古代図書館'")]:
     e = sub(e, a, b)
 # はじめて開いたときは、三つのサイトの記録（同じブラウザに残っているもの）を引きつぐ

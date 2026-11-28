@@ -11,7 +11,7 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const fmt = s => esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');   // 太字は改行をまたいでもよい（詩の二行など）
 const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
 const NUM = ['一','二','三','四','五','六'];
 /* ミネル先生の言葉・問いかけの項目を、大人の読者向けに整える（adult.js） */

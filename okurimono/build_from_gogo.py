@@ -26,7 +26,7 @@ e = sub(e, "/* 午後の書斎 ― 進行エンジン（名作のなかへ の�
         "/* 川村さんへの贈り物 ― 進行エンジン（午後の書斎 と同じ仕組み。okurimono/build_from_gogo.py で生成）")
 for a, b in [("'gogo_rec'", "'okuri_rec'"), ("'gogo_own'", "'okuri_own'"), ("'gogo_view'", "'okuri_view'"), ("'gogo_cover'", "'okuri_cover'"), ("'gogo_bk'", "'okuri_bk'"), ("'gogo_home'", "'okuri_home'"),
              ("indexedDB.open('gogo', 1)", "indexedDB.open('okurimono', 1)"),
-             ("{app: 'gogo-no-shosai',", "{app: 'okurimono',"), ("name = `gogo-kiroku-${d}.json`", "name = `okurimono-kiroku-${d}.json`"),
+             ("{app: 'gogo-no-shosai',", "{app: 'okurimono',"), ("name = `gogo-kiroku-${d}.json`", "name = `okurimono-kiroku-${d}.json`"), ("title: '午後の書斎　記録'", "title: '川村さんへの贈り物　記録'"),
              ("data.app !== 'gogo-no-shosai'", "data.app !== 'okurimono'"), ("「午後の書斎」の記録ファイル", f"「{TITLE}」の記録ファイル"),
              ("artist: '午後の書斎', album: '書斎のオルゴール'", f"artist: '{TITLE}', album: '書斎のオルゴール'"),
              ("/* 名作のなかへ では adult.js で大人向けに整えていた。午後の書斎は、はじめから大人向けに書いているので使わない */", "/* 大人向けに書いているので、adult.js は使わない */")]:

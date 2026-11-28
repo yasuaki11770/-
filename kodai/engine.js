@@ -12,7 +12,7 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const fmt = s => esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');   // 太字は改行をまたいでもよい（詩の二行など）
 const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
 const NUM = ['一','二','三','四','五','六'];
 /* 大人向けに書いているので、adult.js は使わない */
@@ -1012,13 +1012,13 @@ async function exportData() {
     for (const [k, v] of all) photos[k] = await blobToURL(v);
   } catch (e) {}
   const data = {app: 'kodai', v: 1, at: new Date().toISOString(), rec: REC, own: OWN, cover: CPREF, view: VIEW, photos};
-  const d = todayISO().replace(/-/g, ''), name = `okurimono-kiroku-${d}.json`;
+  const d = todayISO().replace(/-/g, ''), name = `kodai-kiroku-${d}.json`;
   const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
   const mark = () => { try { localStorage.setItem('kodai_bk', new Date().toISOString().slice(0, 10)); } catch (e) {} renderSettings(); };
   try {
     const file = new File([blob], name, {type: 'application/json'});
     if (navigator.canShare && navigator.canShare({files: [file]})) {
-      await navigator.share({files: [file], title: '名作のなかへ　記録'});
+      await navigator.share({files: [file], title: '古代図書館　記録'});
       mark(); toast('記録を書き出しました'); return;
     }
   } catch (e) { if (e && e.name === 'AbortError') return; }

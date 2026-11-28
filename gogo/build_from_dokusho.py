@@ -160,6 +160,7 @@ e = sub(e, "図書館に、オルゴールの曲が静かに流れます。本�
 e = sub(e, "読了・栞・感想・好き度・本で読んだ日・持っている本・表紙の写真を、", "読了・栞・感想・好き度・読んだ／観た日・持っている作品・表紙の写真を、")
 e = sub(e, "{app: 'meisaku-no-nakae',", "{app: 'gogo-no-shosai',")
 e = sub(e, "name = `meisaku-kiroku-${d}.json`", "name = `gogo-kiroku-${d}.json`")
+e = sub(e, "title: '名作のなかへ　記録'", "title: '午後の書斎　記録'", n=1)   # 記録を書き出すときの共有画面の題
 e = sub(e, "data.app !== 'meisaku-no-nakae'", "data.app !== 'gogo-no-shosai'")
 e = sub(e, "「名作のなかへ」の記録ファイル", "「午後の書斎」の記録ファイル")
 # オルゴール
