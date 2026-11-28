@@ -20,9 +20,19 @@
 | `okurimono/` | 川村さんへの贈り物 | gogo から生成＋独自の作品 |
 | `kodai/` | 古代図書館（三つをまとめた270作） | okurimono から生成。作品は三つのフォルダのものを読みこむ |
 | `kobo/` | ヤスの工房（作品の入口） | 1ファイル。公開中の作品が増えたら `WORKS` に1行と `img/` に写真（贈り物は個人あてなので載せない） |
+| `baseball/` | 白球ナイン（高校野球） | 1ファイル（three.js を CDN から） |
+| `haou/` | 三国覇王伝 | 複数ファイル。一騎打ちは `duel.html` を枠の中で開く。くわしくは `haou/README.md` |
+| `kessen/` | 三国英雄伝 | `python3 kessen/build.py` で `kessen/src/` から `index.html` を作る |
+| `saihai/` | 逆転の采配 | 1ファイル（three.js を CDN から） |
+| `haousaihai/` | 覇王の采配 | 複数ファイル。ブランチでは `saihai/` だったが、逆転の采配とぶつかるので名前を変えた |
+| `abake/` | 完全犯罪を暴け（実在事件の推理） | 1ファイル |
+| `keiba/` | 四十八駿（競馬） | 1ファイル。企画メモは `keiba/README.md` |
+| `tsunami/` | この美しいまちに住む、あなたへ ―南海トラフ地震 | `python3 tsunami/build.py` で `tsunami/src/` から `index.html` を作る。通しプレイは `node tsunami/tools/playall.js` |
+| `yasu1/` | ヤスの1年目（英語の会話） | `src.html` が原稿。音声の mp3（`audio/`）はまだなく、端末の読み上げで話す |
 
-main に入っていない作品が `claude/…` ブランチに残っている（2026-11-28 時点で9本：haou・kessen・abake・saihai×2・baseball・tsunami・yasu1・keiba）。
-新しく作る前に `git branch -r` と `git log origin/main..origin/<ブランチ>` で、同じものがないか確かめる。
+2026-11-28 に、`claude/…` ブランチに眠っていた9本をすべて main に取りこんだ（フォルダだけを取りこみ、説明は README に移した）。
+セッションで作ったものは、そのブランチに入り、main に取りこむまで公開されない。新しく作る前と、公開の相談のときは、`git branch -r` と `git log origin/main..origin/<ブランチ>` で、取りこまれていない作品がないか確かめる。
+yasu1・keiba は、アーティファクトの書き方（外枠が自動で付く前提）で作られていたので、取りこむときに外枠（`<!doctype html>`・文字コード・画面幅の指定）を付けた。アーティファクトとして作ったページを公開するときは、同じように外枠を付ける。
 
 ## 読書の4サイト（いちばん手が入る所）
 
