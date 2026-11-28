@@ -45,7 +45,8 @@ main に入っていない作品が `claude/…` ブランチに残っている�
 
 ## 確かめ方
 
-- 変更のあとは `node tools/check/smoke.mjs`（全サイトをスマホの画面で開き、全話を最後まで進めて、エラーや表示の崩れを数える）
+- 変更のあとは `node tools/check/smoke.mjs`（全サイトをスマホの画面で開き、全話を最後まで進めて、エラーや表示の崩れを数える。全部で約10分、`--quick` で2〜4分、`node tools/check/smoke.mjs gogo kodai` のようにサイトを選べる）
+- three.js の CDN はこの環境から届かないので、点検の道具は npm の同じ版（three@0.128.0）を `tools/check/.cache/` に取ってきて代わりに使う（.cache は git に入れない）
 - 見た目は Playwright でスクリーンショットを撮って確かめる。iPhone の画面（`devices['iPhone 13']`）で
 
 ## コミットと README
