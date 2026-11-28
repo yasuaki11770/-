@@ -1054,25 +1054,34 @@ function askPersist() {
 function protectHTML() {
   const has = doneCount() > 0 || Object.keys(OWN).length > 0;
   let st;
-  if (IS_HOME) st = '✓ ホーム画面から開いています。記録は、この端末の中に、消えにくい形で残ります。';
-  else if (IS_IOS) st = `iPhone・iPad の Safari は、しばらく開かなかったサイトの記録を、消してしまうことがあります。<b>${HOW_HOME}</b>をして、ホーム画面のアイコンから開くと、記録が消えにくくなります（${HOW_SHARE}）。`
+  // iPhone・iPad のブラウザ（Safari も Chrome も中身は同じ）は、Safari を使った日で数えて7日（iOS 18 からは、たいてい30日）、
+  // 開いて画面を押すことがなかったサイトの記録を消す。ホーム画面から開くアプリは、この削除の対象外（記録は Safari とは別）
+  if (IS_HOME) st = '✓ ホーム画面から開いています。記録は、この端末の中に、消えにくい形で残ります。<br>※ホーム画面のアイコンを削除すると、記録もいっしょに消えることがあります。';
+  else if (IS_IOS) st = `iPhone・iPad のブラウザ（Safari など）は、しばらく開かなかったサイトの記録を、消してしまうことがあります。<b>${HOW_HOME}</b>をして、ホーム画面のアイコンから開くと、記録が消えにくくなります（${HOW_SHARE}）。<br>このままブラウザで読むときは、週に一度は開いて、画面のどこかを押してください。`
     + (has ? '<br>※ホーム画面から開くと、記録は Safari とは別になります。いまの記録は、先に下の「記録を書き出す」でファイルにしてから、ホーム画面から開いて「記録を読みこむ」で移してください。' : '');
   else if (PERSIST) st = '✓ このブラウザは、記録を消さずに残す設定になっています。';
   else st = '記録は、このブラウザの中だけにあります。ブラウザの履歴やサイトのデータを消すと、いっしょに消えます。';
   return `<div class="protect" id="protect"><b>記録を守る</b><p>${st}<br>念のため、ときどき「記録を書き出す」で、ファイルにして残しておくと安心です。</p></div>`;
 }
-/* 本棚の上の案内（iPhone・iPad のブラウザで開いている人だけ。「わかった」を押すと、もう出さない） */
+/* 本棚の上の案内（「わかった」を押すと、もう出さない）
+   ・iPhone・iPad のブラウザで開いている人：「ホーム画面に追加」を勧める
+   ・iPhone・iPad のホーム画面から、記録がまだない状態で開いた人：ブラウザで読んだ記録を持ってくる方法（ホーム画面のアプリは記録が別なので） */
 function renderHomeTip() {
   let el = $('homeTip');
   if (!el) { el = document.createElement('div'); el.id = 'homeTip'; el.className = 'hometip'; $('shelfMsg').after(el); }
   let off = false;
   try { off = !!localStorage.getItem('okuri_home'); } catch (e) {}
-  el.hidden = off || !IS_IOS || IS_HOME;
-  if (el.hidden) return;
-  el.innerHTML = `<b>iPhone・iPad でお使いの方へ</b>
+  const has = doneCount() > 0 || Object.keys(OWN).length > 0;
+  const mode = off || !IS_IOS ? '' : !IS_HOME ? 'browser' : has ? '' : 'home';
+  el.hidden = !mode;
+  if (!mode) return;
+  el.innerHTML = mode === 'browser' ? `<b>iPhone・iPad でお使いの方へ</b>
     <p>読んだ記録が消えないように、<b>${HOW_HOME}</b>をして、次からはホーム画面のアイコンから開いてください。<br><small>${HOW_SHARE}</small></p>
-    <div class="row"><button class="btn" id="homeMore">くわしく</button><button class="btn" id="homeOk">わかった</button></div>`;
-  $('homeMore').onclick = () => $('protect').scrollIntoView({behavior: 'smooth', block: 'start'});
+    <div class="row"><button class="btn" id="homeMore">くわしく</button><button class="btn" id="homeOk">わかった</button></div>`
+    : `<b>ホーム画面から開きました</b>
+    <p>ここでの記録は、消えにくい形で残ります。Safari などのブラウザで読んだ記録があるときは、ブラウザで開いて「記録を書き出す」をしてから、ここで「記録を読みこむ」を押すと、続きから読めます。</p>
+    <div class="row"><button class="btn" id="homeMore">記録を読みこむ</button><button class="btn" id="homeOk">わかった</button></div>`;
+  $('homeMore').onclick = mode === 'browser' ? () => $('protect').scrollIntoView({behavior: 'smooth', block: 'start'}) : importData;
   $('homeOk').onclick = () => { try { localStorage.setItem('okuri_home', todayISO()); } catch (e) {} el.hidden = true; };
 }
 
