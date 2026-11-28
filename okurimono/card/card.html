@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>川村さんへの贈り物　カード</title>
+<!-- 印刷用のカード（はがき 100×148mm、表と裏の2ページ）。card.html?a4 で、A4 一枚に二つ折りの形で並べる。
+     QR コードは qr.svg（make_card.py で作りなおす）。PDF と PNG も make_card.py で作る。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Shippori+Mincho:wght@600;700;800&family=BIZ+UDPMincho:wght@400;700&display=swap" rel="stylesheet">
+<style id="pagesize">@page{size:100mm 148mm;margin:0}</style>
+<style>
+:root{
+  --night:#10191c;--lamp:#ffcf7a;--gold:#d9a441;--gold2:#b8862f;--paper:#f4ead4;--cream:#fbf6ea;
+  --ink:#2e2a26;--brown:#7a5028;--dark:#4a2c12;--mute:#6b5d4f;--rule:#dccdaa;
+  --mincho:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;
+  --udm:'BIZ UDPMincho','Hiragino Mincho ProN','Yu Mincho',serif;
+  --gothic:'Zen Maru Gothic','Hiragino Maru Gothic ProN',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#5d554d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{background:none}}
+.side{position:relative;width:100mm;height:148mm;overflow:hidden;break-after:page;page-break-after:always;background:var(--paper)}
+.side:last-of-type{break-after:auto;page-break-after:auto}
+@media screen{body:not(.shot) .side{margin:8mm auto;box-shadow:0 2mm 6mm #0008}}
+
+/* ---------- 表：夜更けの書斎 ---------- */
+.front .panel{position:absolute;inset:4.5mm;border-radius:1.2mm;overflow:hidden;
+  background:radial-gradient(ellipse 80mm 70mm at 50% 26%,#2a4148 0%,#18262a 48%,var(--night) 78%);
+  display:flex;flex-direction:column;align-items:center;text-align:center;color:#f3ead8}
+.front .sky{position:absolute;inset:0;width:100%;height:100%}
+.front .frame{position:absolute;inset:2.6mm;border:.35mm solid var(--gold);border-radius:.6mm;pointer-events:none;z-index:3}
+.front .frame::before{content:'';position:absolute;inset:.7mm;border:.15mm solid var(--gold);opacity:.65;border-radius:.3mm}
+.front .corner{position:absolute;width:3.2mm;height:3.2mm;z-index:4}
+.front .corner.tl{left:1mm;top:1mm}.front .corner.tr{right:1mm;top:1mm}.front .corner.bl{left:1mm;bottom:1mm}.front .corner.br{right:1mm;bottom:1mm}
+.front .master{position:relative;z-index:1;margin-top:11mm;width:34mm;height:34mm}
+.front .master::before{content:'';position:absolute;left:50%;top:52%;width:66mm;height:66mm;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#ffcf7a66 0%,#ffcf7a2e 30%,#ffcf7a0d 52%,#ffcf7a00 70%)}
+.front .mastersvg{position:relative;width:100%;height:100%;display:block}
+.front .kicker{position:relative;z-index:1;margin-top:5.6mm;font-family:var(--gothic);font-weight:700;font-size:9.5pt;letter-spacing:.35em;color:var(--lamp);padding-left:.35em}
+.front h1{position:relative;z-index:1;margin:2.8mm 0 0;font-family:var(--mincho);font-weight:800;font-size:28pt;line-height:1.24;letter-spacing:.08em;padding-left:.08em}
+.front .tag{position:relative;z-index:1;margin:3.8mm 0 0;font-family:var(--mincho);font-weight:600;font-size:10.5pt;letter-spacing:.06em;opacity:.92}
+.front .shelf{position:absolute;left:4.5mm;right:4.5mm;bottom:5.2mm;z-index:1}
+.front .shelfsvg{display:block;width:100%;height:auto}
+
+/* ---------- 裏：ひとことと、はじめかた ---------- */
+.back{background:var(--paper)}
+.back .sheet{position:absolute;inset:4.5mm;border-radius:1.2mm;background:var(--cream);color:var(--ink);font-family:var(--udm)}
+.back .frame{position:absolute;inset:2.6mm;border:.3mm solid var(--gold);border-radius:.6mm;pointer-events:none}
+.back .frame::before{content:'';position:absolute;inset:.7mm;border:.13mm solid var(--gold);opacity:.6;border-radius:.3mm}
+.back .inner{position:absolute;inset:7.4mm 6.6mm 6.6mm;display:flex;flex-direction:column}
+.back .orn{display:flex;align-items:center;justify-content:center;gap:2.2mm;color:var(--gold2)}
+.back .orn i{display:block;width:12mm;height:.2mm;background:currentColor;opacity:.7}
+.back .orn svg{width:3mm;height:3mm;display:block}
+.back .lines{margin-top:1.5mm}
+.back .lines i{display:block;height:9.2mm;border-bottom:.25mm solid var(--rule)}
+.back .how{margin-top:auto}
+.back h2{display:flex;align-items:center;gap:2.6mm;margin:0 0 3.4mm;font-weight:700;font-size:12.5pt;letter-spacing:.18em;color:var(--dark)}
+.back h2::before,.back h2::after{content:'';flex:1;height:.2mm;background:var(--gold2);opacity:.6}
+.back .row{display:flex;gap:4.2mm;align-items:flex-start}
+.back .qr{flex:none;width:31mm;height:31mm;padding:0;background:#fff;border-radius:1.4mm;box-shadow:0 0 0 .25mm var(--rule)}
+.back .qr img{display:block;width:100%;height:100%}
+.back ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.3mm;min-width:0}
+.back li{display:flex;gap:1.7mm;align-items:flex-start;font-size:10pt;line-height:1.5}
+.back li b{flex:none;width:4.8mm;height:4.8mm;margin-top:.35mm;border-radius:50%;background:var(--brown);color:#fff;font-size:9pt;line-height:4.8mm;text-align:center;font-weight:700}
+.back li small{display:block;margin-top:.6mm;font-size:9pt;line-height:1.45;color:var(--mute)}
+.back .p{display:inline-block}
+.back .ico{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .1em}
+.back .url{margin:2.6mm 0 0;font-size:9pt;letter-spacing:.02em;color:var(--mute);text-align:center;font-feature-settings:'palt'}
+.back .note{margin:2.2mm 0 0;font-size:9pt;line-height:1.6;color:var(--mute);text-align:center}
+.back .close{margin:3mm 0 0;font-family:var(--mincho);font-weight:700;font-size:10.5pt;letter-spacing:.08em;color:var(--brown);text-align:center}
+
+/* ---------- A4 一枚（二つ折り）：card.html?a4 ---------- */
+.a4sheet{position:relative;width:297mm;height:210mm;background:#fff;overflow:hidden}
+.a4sheet .pair{position:absolute;left:48.5mm;top:26mm;width:200mm;height:148mm;display:flex}
+.a4sheet .pair .side{margin:0;box-shadow:none;break-after:auto;page-break-after:auto}
+.a4sheet .marks{position:absolute;inset:0;width:297mm;height:210mm}
+.a4sheet .cap{position:absolute;left:0;right:0;top:186mm;margin:0;text-align:center;font-family:var(--udm);font-size:9pt;line-height:1.7;color:#777}
+@media screen{.a4sheet{margin:8mm auto;box-shadow:0 2mm 6mm #0008}}
+</style>
+</head>
+<body>
+
+<section class="side front" aria-label="表">
+  <div class="panel">
+    <svg class="sky" viewBox="0 0 91 139" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(70.5 6.2) scale(0.105)"><path d="M60 21.7A30 30 0 1 0 60 78.3A32 32 0 0 1 60 21.7Z" fill="#f4c85a"/></g><path d="M11.5 11.5Q11.5 13 13.0 13Q11.5 13 11.5 14.5Q11.5 13 10.0 13Q11.5 13 11.5 11.5Z" fill="#f4c85a" opacity="0.95"/><path d="M19.5 26.2Q19.5 27 20.3 27Q19.5 27 19.5 27.8Q19.5 27 18.7 27Q19.5 27 19.5 26.2Z" fill="#f4c85a" opacity="0.7"/><path d="M8.8 40.0Q8.8 41 9.8 41Q8.8 41 8.8 42.0Q8.8 41 7.800000000000001 41Q8.8 41 8.8 40.0Z" fill="#f4c85a" opacity="0.75"/><path d="M27 8.9Q27 9.5 27.6 9.5Q27 9.5 27 10.1Q27 9.5 26.4 9.5Q27 9.5 27 8.9Z" fill="#f4c85a" opacity="0.6"/><path d="M79.5 28.75Q79.5 30 80.75 30Q79.5 30 79.5 31.25Q79.5 30 78.25 30Q79.5 30 79.5 28.75Z" fill="#f4c85a" opacity="0.9"/><path d="M85 45.25Q85 46 85.75 46Q85 46 85 46.75Q85 46 84.25 46Q85 46 85 45.25Z" fill="#f4c85a" opacity="0.65"/><path d="M72.5 43.95Q72.5 44.5 73.05 44.5Q72.5 44.5 72.5 45.05Q72.5 44.5 71.95 44.5Q72.5 44.5 72.5 43.95Z" fill="#f4c85a" opacity="0.55"/><path d="M62.5 7.8Q62.5 8.5 63.2 8.5Q62.5 8.5 62.5 9.2Q62.5 8.5 61.8 8.5Q62.5 8.5 62.5 7.8Z" fill="#f4c85a" opacity="0.65"/><path d="M15.5 53.4Q15.5 54 16.1 54Q15.5 54 15.5 54.6Q15.5 54 14.9 54Q15.5 54 15.5 53.4Z" fill="#f4c85a" opacity="0.5"/><path d="M82.5 59.2Q82.5 60 83.3 60Q82.5 60 82.5 60.8Q82.5 60 81.7 60Q82.5 60 82.5 59.2Z" fill="#f4c85a" opacity="0.6"/></svg>
+    <div class="frame"></div>
+    <svg class="corner tl" viewBox="-5 -5 10 10" aria-hidden="true"><circle r="3.1" fill="#10191c"/><path d="M0 -4.4Q0 0 4.4 0Q0 0 0 4.4Q0 0 -4.4 0Q0 0 0 -4.4Z" fill="#d9a441"/></svg><svg class="corner tr" viewBox="-5 -5 10 10" aria-hidden="true"><circle r="3.1" fill="#10191c"/><path d="M0 -4.4Q0 0 4.4 0Q0 0 0 4.4Q0 0 -4.4 0Q0 0 0 -4.4Z" fill="#d9a441"/></svg><svg class="corner bl" viewBox="-5 -5 10 10" aria-hidden="true"><circle r="3.1" fill="#10191c"/><path d="M0 -4.4Q0 0 4.4 0Q0 0 0 4.4Q0 0 -4.4 0Q0 0 0 -4.4Z" fill="#d9a441"/></svg><svg class="corner br" viewBox="-5 -5 10 10" aria-hidden="true"><circle r="3.1" fill="#10191c"/><path d="M0 -4.4Q0 0 4.4 0Q0 0 0 4.4Q0 0 -4.4 0Q0 0 0 -4.4Z" fill="#d9a441"/></svg>
+    <div class="master"><svg class="mastersvg" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 100Q18 74 50 71Q82 74 84 100Z" fill="#3b2a21"/><path d="M41 72L50 94L59 72Z" fill="#f4efe6"/><path d="M39 76L50 81L39 86ZM61 76L50 81L61 86Z" fill="#b0362c"/><circle cx="50" cy="81" r="2.6" fill="#8a2a22"/><rect x="44" y="62" width="12" height="10" fill="#d9b08a"/><ellipse cx="29.5" cy="47" rx="3.5" ry="5.5" fill="#dcb48e"/><ellipse cx="70.5" cy="47" rx="3.5" ry="5.5" fill="#dcb48e"/><ellipse cx="50" cy="45" rx="20" ry="23" fill="#e8c4a0"/><path d="M29 46Q26 20 50 19Q74 20 71 46Q68 30 58 28Q50 34 42 28Q32 30 29 46Z" fill="#dcd6cc"/><circle cx="42" cy="47" r="6.2" fill="none" stroke="#3b2a21" stroke-width="2"/><circle cx="58" cy="47" r="6.2" fill="none" stroke="#3b2a21" stroke-width="2"/><path d="M48.2 46.5H51.8" stroke="#3b2a21" stroke-width="2"/><circle cx="42" cy="47.5" r="1.7" fill="#2b1d10"/><circle cx="58" cy="47.5" r="1.7" fill="#2b1d10"/><path d="M39 58Q44.5 54 50 57Q55.5 54 61 58Q55.5 62.5 50 59.5Q44.5 62.5 39 58Z" fill="#cfc8bd"/><path d="M44 63.5Q50 66.5 56 63.5" stroke="#a8745a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="kicker">こ れ か ら の 人 生 に</div>
+    <h1>川村さんへの<br>贈り物</h1>
+    <p class="tag">走る人へ。つくる人へ。迎える人へ。</p>
+    <div class="shelf"><svg class="shelfsvg" viewBox="0 0 82.0 33.0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b0f"/><stop offset="1" stop-color="#1a1009"/></linearGradient>
+<linearGradient id="topsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="sidesh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".08" stop-color="#000" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<linearGradient id="round" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".1" stop-color="#000" stop-opacity=".2"/><stop offset=".25" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>
+<linearGradient id="roundv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c89058"/><stop offset=".2" stop-color="#a06e3a"/><stop offset=".62" stop-color="#7a5028"/><stop offset="1" stop-color="#4a2c12"/></linearGradient>
+<radialGradient id="warm" cx="73.8" cy="17.150000000000002" r="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".42"/><stop offset=".45" stop-color="#ffcf7a" stop-opacity=".12"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="82.0" height="29.2" fill="url(#back)"/>
+<g opacity=".22" stroke="#6b4423" stroke-width=".22" fill="none"><path d="M0 4.2Q20 3.4 41 4.6T82 4.0"/><path d="M0 9.8Q24 10.8 46 9.6T82 10.4"/><path d="M0 16.4Q18 15.6 38 16.8T82 16.0"/><path d="M0 22.6Q26 23.4 50 22.2T82 23.0"/></g>
+<rect x="3.20" y="5.79" width="2.75" height="23.21" rx="0.45" fill="#d6c7a1"/><rect x="3.20" y="5.79" width="2.75" height="23.21" rx="0.45" fill="url(#round)"/><rect x="3.20" y="7.39" width="2.75" height="0.55" fill="#000" opacity=".35"/><rect x="3.20" y="7.09" width="2.75" height="0.3" fill="#fff" opacity=".18"/><rect x="3.20" y="14.15" width="2.75" height="0.55" fill="#000" opacity=".35"/><rect x="3.20" y="13.85" width="2.75" height="0.3" fill="#fff" opacity=".18"/><rect x="3.20" y="20.64" width="2.75" height="0.55" fill="#000" opacity=".35"/><rect x="3.20" y="20.34" width="2.75" height="0.3" fill="#fff" opacity=".18"/><rect x="3.20" y="26.60" width="2.75" height="0.55" fill="#000" opacity=".35"/><rect x="3.20" y="26.30" width="2.75" height="0.3" fill="#fff" opacity=".18"/><rect x="3.65" y="15.54" width="1.85" height="3.71" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="6.13" y="8.85" width="3.88" height="20.15" rx="0.45" fill="#2f4a6b"/><rect x="6.13" y="8.85" width="3.88" height="20.15" rx="0.45" fill="url(#round)"/><rect x="6.13" y="10.45" width="3.88" height="0.55" fill="#000" opacity=".35"/><rect x="6.13" y="10.15" width="3.88" height="0.3" fill="#fff" opacity=".18"/><rect x="6.13" y="16.10" width="3.88" height="0.55" fill="#000" opacity=".35"/><rect x="6.13" y="15.80" width="3.88" height="0.3" fill="#fff" opacity=".18"/><rect x="6.13" y="21.75" width="3.88" height="0.55" fill="#000" opacity=".35"/><rect x="6.13" y="21.45" width="3.88" height="0.3" fill="#fff" opacity=".18"/><rect x="6.13" y="26.60" width="3.88" height="0.55" fill="#000" opacity=".35"/><rect x="6.13" y="26.30" width="3.88" height="0.3" fill="#fff" opacity=".18"/><rect x="6.58" y="17.31" width="2.98" height="3.22" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="10.19" y="10.09" width="2.91" height="18.91" rx="0.45" fill="#9b6b3c"/><rect x="10.19" y="10.09" width="2.91" height="18.91" rx="0.45" fill="url(#round)"/><rect x="10.19" y="11.69" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="10.19" y="11.39" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="10.19" y="16.90" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="10.19" y="16.60" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="10.19" y="22.19" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="10.19" y="21.89" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="10.19" y="26.60" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="10.19" y="26.30" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="10.64" y="18.03" width="2.01" height="3.03" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="13.28" y="10.17" width="2.86" height="18.83" rx="0.45" fill="#24343b"/><rect x="13.28" y="10.17" width="2.86" height="18.83" rx="0.45" fill="url(#round)"/><rect x="13.28" y="11.77" width="2.86" height="0.55" fill="#000" opacity=".35"/><rect x="13.28" y="11.47" width="2.86" height="0.3" fill="#fff" opacity=".18"/><rect x="13.28" y="16.95" width="2.86" height="0.55" fill="#000" opacity=".35"/><rect x="13.28" y="16.65" width="2.86" height="0.3" fill="#fff" opacity=".18"/><rect x="13.28" y="22.22" width="2.86" height="0.55" fill="#000" opacity=".35"/><rect x="13.28" y="21.92" width="2.86" height="0.3" fill="#fff" opacity=".18"/><rect x="13.28" y="26.60" width="2.86" height="0.55" fill="#000" opacity=".35"/><rect x="13.28" y="26.30" width="2.86" height="0.3" fill="#fff" opacity=".18"/><rect x="13.73" y="18.08" width="1.96" height="3.01" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="16.32" y="9.24" width="2.69" height="19.76" rx="0.45" fill="#9b6b3c"/><rect x="16.32" y="9.24" width="2.69" height="19.76" rx="0.45" fill="url(#round)"/><rect x="16.32" y="10.84" width="2.69" height="0.55" fill="#000" opacity=".35"/><rect x="16.32" y="10.54" width="2.69" height="0.3" fill="#fff" opacity=".18"/><rect x="16.32" y="16.35" width="2.69" height="0.55" fill="#000" opacity=".35"/><rect x="16.32" y="16.05" width="2.69" height="0.3" fill="#fff" opacity=".18"/><rect x="16.32" y="21.89" width="2.69" height="0.55" fill="#000" opacity=".35"/><rect x="16.32" y="21.59" width="2.69" height="0.3" fill="#fff" opacity=".18"/><rect x="16.32" y="26.60" width="2.69" height="0.55" fill="#000" opacity=".35"/><rect x="16.32" y="26.30" width="2.69" height="0.3" fill="#fff" opacity=".18"/><rect x="16.77" y="17.54" width="1.79" height="3.16" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="19.19" y="5.34" width="2.90" height="23.66" rx="0.45" fill="#6f6a3a"/><rect x="19.19" y="5.34" width="2.90" height="23.66" rx="0.45" fill="url(#round)"/><rect x="19.19" y="23.80" width="2.90" height="2.4" fill="#f4efe2" opacity=".85"/><rect x="19.19" y="7.54" width="2.90" height="0.6" fill="#000" opacity=".25"/><rect x="22.27" y="6.28" width="4.23" height="22.72" rx="0.45" fill="#9b6b3c"/><rect x="22.27" y="6.28" width="4.23" height="22.72" rx="0.45" fill="url(#round)"/><rect x="22.27" y="7.88" width="4.23" height="0.55" fill="#000" opacity=".35"/><rect x="22.27" y="7.58" width="4.23" height="0.3" fill="#fff" opacity=".18"/><rect x="22.27" y="14.46" width="4.23" height="0.55" fill="#000" opacity=".35"/><rect x="22.27" y="14.16" width="4.23" height="0.3" fill="#fff" opacity=".18"/><rect x="22.27" y="20.82" width="4.23" height="0.55" fill="#000" opacity=".35"/><rect x="22.27" y="20.52" width="4.23" height="0.3" fill="#fff" opacity=".18"/><rect x="22.27" y="26.60" width="4.23" height="0.55" fill="#000" opacity=".35"/><rect x="22.27" y="26.30" width="4.23" height="0.3" fill="#fff" opacity=".18"/><rect x="22.72" y="15.82" width="3.33" height="3.64" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="26.68" y="5.85" width="2.56" height="23.15" rx="0.45" fill="#5b3a5e"/><rect x="26.68" y="5.85" width="2.56" height="23.15" rx="0.45" fill="url(#round)"/><rect x="26.68" y="23.80" width="2.56" height="2.4" fill="#f4efe2" opacity=".85"/><rect x="26.68" y="8.05" width="2.56" height="0.6" fill="#000" opacity=".25"/><rect x="29.42" y="10.09" width="4.29" height="18.91" rx="0.45" fill="#3d5a5c"/><rect x="29.42" y="10.09" width="4.29" height="18.91" rx="0.45" fill="url(#round)"/><rect x="29.42" y="11.69" width="4.29" height="0.55" fill="#000" opacity=".35"/><rect x="29.42" y="11.39" width="4.29" height="0.3" fill="#fff" opacity=".18"/><rect x="29.42" y="16.90" width="4.29" height="0.55" fill="#000" opacity=".35"/><rect x="29.42" y="16.60" width="4.29" height="0.3" fill="#fff" opacity=".18"/><rect x="29.42" y="22.19" width="4.29" height="0.55" fill="#000" opacity=".35"/><rect x="29.42" y="21.89" width="4.29" height="0.3" fill="#fff" opacity=".18"/><rect x="29.42" y="26.60" width="4.29" height="0.55" fill="#000" opacity=".35"/><rect x="29.42" y="26.30" width="4.29" height="0.3" fill="#fff" opacity=".18"/><rect x="29.87" y="18.03" width="3.39" height="3.03" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="33.89" y="11.34" width="2.91" height="17.66" rx="0.45" fill="#2f4a6b"/><rect x="33.89" y="11.34" width="2.91" height="17.66" rx="0.45" fill="url(#round)"/><rect x="33.89" y="12.94" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="33.89" y="12.64" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="33.89" y="17.70" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="33.89" y="17.40" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="33.89" y="22.64" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="33.89" y="22.34" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="33.89" y="26.60" width="2.91" height="0.55" fill="#000" opacity=".35"/><rect x="33.89" y="26.30" width="2.91" height="0.3" fill="#fff" opacity=".18"/><rect x="34.34" y="18.76" width="2.01" height="2.83" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="36.98" y="6.12" width="4.24" height="22.88" rx="0.45" fill="#6f6a3a"/><rect x="36.98" y="6.12" width="4.24" height="22.88" rx="0.45" fill="url(#round)"/><rect x="36.98" y="8.12" width="4.24" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="36.98" y="8.87" width="4.24" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="36.98" y="25.80" width="4.24" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="36.98" y="26.55" width="4.24" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="41.40" y="10.19" width="4.37" height="18.81" rx="0.45" fill="#5b3a5e"/><rect x="41.40" y="10.19" width="4.37" height="18.81" rx="0.45" fill="url(#round)"/><rect x="41.40" y="12.19" width="4.37" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="41.40" y="12.94" width="4.37" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="41.40" y="25.80" width="4.37" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="41.40" y="26.55" width="4.37" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="45.95" y="6.37" width="3.82" height="22.63" rx="0.45" fill="#7b2a22"/><rect x="45.95" y="6.37" width="3.82" height="22.63" rx="0.45" fill="url(#round)"/><rect x="45.95" y="7.97" width="3.82" height="0.55" fill="#000" opacity=".35"/><rect x="45.95" y="7.67" width="3.82" height="0.3" fill="#fff" opacity=".18"/><rect x="45.95" y="14.52" width="3.82" height="0.55" fill="#000" opacity=".35"/><rect x="45.95" y="14.22" width="3.82" height="0.3" fill="#fff" opacity=".18"/><rect x="45.95" y="20.85" width="3.82" height="0.55" fill="#000" opacity=".35"/><rect x="45.95" y="20.55" width="3.82" height="0.3" fill="#fff" opacity=".18"/><rect x="45.95" y="26.60" width="3.82" height="0.55" fill="#000" opacity=".35"/><rect x="45.95" y="26.30" width="3.82" height="0.3" fill="#fff" opacity=".18"/><rect x="46.40" y="15.87" width="2.92" height="3.62" fill="#2a1a0e" stroke="#e2bd66" stroke-width="0.18" opacity=".95"/><rect x="49.95" y="6.06" width="4.01" height="22.94" rx="0.45" fill="#8a5a2e"/><rect x="49.95" y="6.06" width="4.01" height="22.94" rx="0.45" fill="url(#round)"/><rect x="49.95" y="23.80" width="4.01" height="2.4" fill="#f4efe2" opacity=".85"/><rect x="49.95" y="8.26" width="4.01" height="0.6" fill="#000" opacity=".25"/><rect x="54.14" y="10.25" width="3.19" height="18.75" rx="0.45" fill="#3d5a5c"/><rect x="54.14" y="10.25" width="3.19" height="18.75" rx="0.45" fill="url(#round)"/><rect x="54.14" y="23.80" width="3.19" height="2.4" fill="#f4efe2" opacity=".85"/><rect x="54.14" y="12.45" width="3.19" height="0.6" fill="#000" opacity=".25"/><rect x="57.51" y="5.53" width="4.00" height="23.47" rx="0.45" fill="#8a5a2e"/><rect x="57.51" y="5.53" width="4.00" height="23.47" rx="0.45" fill="url(#round)"/><rect x="57.51" y="7.53" width="4.00" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="57.51" y="8.28" width="4.00" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="57.51" y="25.80" width="4.00" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="57.51" y="26.55" width="4.00" height="0.28" fill="#e2bd66" opacity=".9"/><rect x="61.69" y="10.45" width="3.51" height="18.55" rx="0.45" fill="#4a2c1a"/><rect x="61.69" y="10.45" width="3.51" height="18.55" rx="0.45" fill="url(#round)"/><rect x="61.69" y="23.80" width="3.51" height="2.4" fill="#f4efe2" opacity=".85"/><rect x="61.69" y="12.65" width="3.51" height="0.6" fill="#000" opacity=".25"/><rect x="63.60" y="26.45" width="10.50" height="2.60" rx="0.4" fill="#7b2a22"/><rect x="63.60" y="26.45" width="10.50" height="2.60" rx="0.4" fill="url(#roundv)"/><rect x="73.00" y="26.80" width="0.8" height="1.90" fill="#f4efe2" opacity=".55"/><rect x="63.95" y="23.90" width="9.60" height="2.30" rx="0.4" fill="#2f4a6b"/><rect x="63.95" y="23.90" width="9.60" height="2.30" rx="0.4" fill="url(#roundv)"/><rect x="72.45" y="24.25" width="0.8" height="1.60" fill="#f4efe2" opacity=".55"/><rect x="64.30" y="21.35" width="10.00" height="2.50" rx="0.4" fill="#c49a4a"/><rect x="64.30" y="21.35" width="10.00" height="2.50" rx="0.4" fill="url(#roundv)"/><rect x="73.20" y="21.70" width="0.8" height="1.80" fill="#f4efe2" opacity=".55"/>
+<rect x="0" y="0" width="82.0" height="29.0" fill="url(#warm)"/>
+<g transform="translate(68.6 11.350000000000001) scale(0.105)"><path d="M42 30Q50 14 58 30" stroke="#3a2716" stroke-width="3" fill="none"/><path d="M38 34H62L66 78H34Z" fill="#f4c85a" opacity=".95"/><path d="M36 33H64M33 79H67" stroke="#3a2716" stroke-width="4"/><path d="M50 46Q57 56 50 66Q43 56 50 46Z" fill="#fbf6ea"/></g>
+<rect x="0" y="0" width="82.0" height="6" fill="url(#topsh)"/>
+<rect x="0" y="0" width="82.0" height="29.0" fill="url(#sidesh)"/>
+<rect x="-0.5" y="29.0" width="83.0" height="3.6" rx="0.5" fill="url(#board)"/>
+<rect x="-0.5" y="29.0" width="83.0" height="0.35" fill="#ffd9a0" opacity=".7"/>
+<rect x="-0.5" y="32.1" width="83.0" height="0.5" fill="#000" opacity=".35"/>
+</svg></div>
+  </div>
+</section>
+
+<section class="side back" aria-label="裏">
+  <div class="sheet">
+    <div class="frame"></div>
+    <div class="inner">
+      <div class="orn"><i></i><svg viewBox="-5 -5 10 10" aria-hidden="true"><path d="M0 -4.6Q0 0 4.6 0Q0 0 0 4.6Q0 0 -4.6 0Q0 0 0 -4.6Z" fill="currentColor"/></svg><i></i></div>
+      <div class="lines"><i></i><i></i><i></i><i></i></div>
+      <div class="how">
+        <h2>はじめかた</h2>
+        <div class="row">
+          <div class="qr"><img src="qr.svg" alt="QRコード（川村さんへの贈り物）"></div>
+          <ol>
+            <li><b>1</b><span><span class="p">カメラで</span><span class="p">QRコードを</span><span class="p">読み取って</span><span class="p">開く</span></span></li>
+            <li><b>2</b><span><span class="p">共有ボタン<svg class="ico" viewBox="0 0 24 24" aria-label="共有ボタン" role="img"><path d="M8.2 9.4H6.6A1.6 1.6 0 0 0 5 11v8.4A1.6 1.6 0 0 0 6.6 21h10.8a1.6 1.6 0 0 0 1.6-1.6V11a1.6 1.6 0 0 0-1.6-1.6h-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2.6v11.6M8.4 6.1 12 2.5l3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>から</span><span class="p">「ホーム画面に追加」</span><small><span class="p">見つからないときは、</span><span class="p">「…」→「共有」から</span></small></span></li>
+            <li><b>3</b><span><span class="p">次からは、</span><span class="p">ホーム画面の</span><span class="p">アイコンから</span><span class="p">開く</span></span></li>
+          </ol>
+        </div>
+        <p class="url">https://yasuaki11770.github.io/-/okurimono/</p>
+        <p class="note"><span class="p">読んだ記録や栞は、</span><span class="p">このスマホの中に残ります。</span><br><span class="p">ホーム画面のアイコンから開くと、</span><span class="p">消えにくくなります。</span></p>
+        <p class="close">気になる一作から、どこからでも。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* card.html?a4 … A4 横一枚に「裏｜表」を並べ、トンボと折り印をつける（切り取って、まん中で山折り） */
+if (/[?&]a4\b/.test(location.search)) {
+  document.getElementById('pagesize').textContent = '@page{size:297mm 210mm;margin:0}';
+  const sheet = document.createElement('div'); sheet.className = 'a4sheet';
+  const pair = document.createElement('div'); pair.className = 'pair';
+  pair.append(document.querySelector('.side.back'), document.querySelector('.side.front'));
+  const X0 = 48.5, Y0 = 26, X1 = X0 + 200, Y1 = Y0 + 148, XM = X0 + 100, g = 2.5, L = 6;
+  const ln = (x1, y1, x2, y2, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width=".2"${dash ? ' stroke-dasharray="1 .8"' : ''}/>`;
+  let m = '';
+  for (const [x, sx] of [[X0, -1], [X1, 1]]) for (const [y, sy] of [[Y0, -1], [Y1, 1]]) {
+    m += ln(x + sx * g, y, x + sx * (g + L), y) + ln(x, y + sy * g, x, y + sy * (g + L));
+  }
+  m += ln(XM, Y0 - g, XM, Y0 - g - L, true) + ln(XM, Y1 + g, XM, Y1 + g + L, true);
+  sheet.innerHTML = `<svg class="marks" viewBox="0 0 297 210" xmlns="http://www.w3.org/2000/svg">${m}</svg>
+    <p class="cap">四すみの印（トンボ）に合わせて切り取り、上下の点線の印のところで、印刷した面が外になるように山折りにします。<br>右半分が表、左半分が裏の、二つ折りのカードになります。</p>`;
+  sheet.prepend(pair);
+  document.body.prepend(sheet);
+}
+</script>
+</body>
+</html>
