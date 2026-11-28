@@ -4,29 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ヤスの工房</title>
-<meta name="description" content="3Dダンジョンの一騎打ちRPG、救急対応のストーリー、名作の中に入る読書。ブラウザで遊べて読める作品の入口。">
+<meta name="description" content="三国志・野球・競馬・推理のゲーム、救急と防災と英語の物語、名作の中に入る読書。ブラウザで遊べて読める作品の入口。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* 作品の入口（工房の玄関）。作品を足したら、下の WORKS に1行足す（img/ に最初の画面の写真 390×520 を置く） */
+/* 作品の入口（工房の玄関）。作品を足したら、下の WORKS に1行足す（img/ に最初の画面の写真 390×520 を置く）。
+   贈り物（okurimono）は、個人あてなので載せない */
 :root{--night:#151c33;--lamp:#ffcf7a;--gold:#d9a441;--paper:#f6eedb;--ink:#2e2418;--mute:#6f6253;--line:#d9c9a6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--night);color:#efe6d2;font:16px/1.75 'Zen Maru Gothic',system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:'Shippori Mincho','Hiragino Mincho ProN',serif;margin:0;line-height:1.25;font-weight:800}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-header{padding:calc(36px + env(safe-area-inset-top)) 0 0;background:radial-gradient(ellipse at 50% 0%,#2b3762 0%,var(--night) 72%)}
+header{padding:calc(36px + env(safe-area-inset-top)) 0 8px;background:radial-gradient(ellipse at 50% 0%,#2b3762 0%,var(--night) 72%)}
 .kick{color:var(--lamp);font-weight:700;font-size:14px;letter-spacing:.2em}
 h1{font-size:clamp(40px,8vw,64px);margin-top:4px;letter-spacing:.04em}
 .lead{max-width:36em;margin:10px 0 0;font-size:16.5px}
-.shelf{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:230px;margin-top:22px;padding:0 6px;position:relative}
-.shelf::before{content:'';position:absolute;left:15%;right:15%;top:0;height:130px;background:radial-gradient(ellipse at 50% 0%,#ffcf7a33,#ffcf7a00 70%);pointer-events:none}
-.board{height:16px;border-radius:0 0 12px 12px;background:linear-gradient(#a8743f,#7a5129 60%,#5a3a1d)}
-.sp{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:52px;padding:10px 0 8px;border-radius:4px 4px 1px 1px;text-decoration:none;color:#f7efdc;background:linear-gradient(90deg,#0006,#0000 18%,#ffffff2a 32%,#0000 52%,#0000 80%,#0007),var(--c);box-shadow:0 2px 0 #0005;transition:transform .2s}
+.racks{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,3fr) minmax(0,3fr);gap:18px;margin-top:22px;align-items:end}
+.rl{font-size:13px;font-weight:700;color:var(--lamp);margin-bottom:6px}
+.shelf{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:210px;padding:0 4px;position:relative}
+.shelf::before{content:'';position:absolute;left:10%;right:10%;top:0;height:110px;background:radial-gradient(ellipse at 50% 0%,#ffcf7a2e,#ffcf7a00 70%);pointer-events:none}
+.board{height:14px;border-radius:0 0 10px 10px;background:linear-gradient(#a8743f,#7a5129 60%,#5a3a1d)}
+.sp{flex:1 1 0;max-width:54px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0 7px;border-radius:4px 4px 1px 1px;text-decoration:none;color:#f7efdc;background:linear-gradient(90deg,#0006,#0000 18%,#ffffff2a 32%,#0000 52%,#0000 80%,#0007),var(--c);box-shadow:0 2px 0 #0005;transition:transform .2s;overflow:hidden}
 .sp:hover,.sp:focus-visible{transform:translateY(-8px)}
-.sp i{display:block;width:100%;height:3px;background:var(--gold);opacity:.85}
-.sp span{writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;font-weight:800;font-size:15px;letter-spacing:.08em;line-height:1}
-.sp b{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.8}
+.sp i{display:block;width:100%;height:3px;background:var(--gold);opacity:.85;flex:none}
+.sp span{writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;font-weight:800;font-size:15px;letter-spacing:.06em;line-height:1;overflow:hidden;max-height:88%}
+.sp b{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.8;flex:none}
 main{background:var(--paper);color:var(--ink);padding:28px 0 36px}
 section+section{margin-top:30px}
 h2{font-size:28px;color:#3b2a18}
@@ -42,7 +45,8 @@ h2{font-size:28px;color:#3b2a18}
 .go{margin-top:auto;padding-top:6px;font-weight:700;color:#2f4f8f}
 footer{padding:22px 0 calc(28px + env(safe-area-inset-bottom));font-size:13.5px;color:#cfc4ad}
 footer p{margin:0 0 6px}
-@media(max-width:600px){.shelf{height:200px;gap:4px}.sp{width:40px}.sp span{font-size:13.5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body{padding:10px}.w h3{font-size:16px}.w p{font-size:13px;line-height:1.6}}
+@media(max-width:760px){.racks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}.racks>div:first-child{grid-column:1/-1}.shelf{height:170px;gap:3px}.sp span{font-size:13px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body{padding:10px}.w h3{font-size:16px}.w p{font-size:13px;line-height:1.6}.sp span{font-size:12.5px;letter-spacing:.02em}}
 @media(prefers-reduced-motion:reduce){.sp,.w{transition:none}}
 </style>
 </head>
@@ -51,9 +55,8 @@ footer p{margin:0 0 6px}
   <div class="wrap">
     <div class="kick">ブラウザで遊べる・読める</div>
     <h1>ヤスの工房</h1>
-    <p class="lead">3Dダンジョンの一騎打ち、救急のストーリー、名作の中に入る読書。スマホでも、そのまま開けます。背表紙を押すと、その作品へ。</p>
-    <div class="shelf" id="shelf"></div>
-    <div class="board"></div>
+    <p class="lead" id="lead">三国志に野球に競馬、推理。救急と防災と英語の物語。名作の中に入る読書。スマホでも、そのまま開けます。背表紙を押すと、その作品へ。</p>
+    <div class="racks" id="racks"></div>
   </div>
 </header>
 <main>
@@ -62,7 +65,7 @@ footer p{margin:0 0 6px}
 <footer>
   <div class="wrap">
     <p>記録や進み具合は、その端末のブラウザの中に保存されます。iPhone では、ホーム画面に追加して、そこから開くと消えにくくなります。</p>
-    <p>「その瞬間、あなたは」は、教育目的のフィクションです。実際の緊急時は119番（海の事故は118番）へ。</p>
+    <p>「その瞬間、あなたは」と「南海トラフ地震」の物語は、教育目的のフィクションです（人物と出来事は架空）。実際の緊急時は119番（海の事故は118番）へ。</p>
   </div>
 </footer>
 <script>
@@ -72,16 +75,26 @@ const WORKS = [
   ['magiccity', 'マジックシティ地下迷宮', 'マジックシティ', '../', '#7a2e2a', '坑道20階に挑む、3Dダンジョン×一騎打ちのRPG。ヤスとシュウの二人旅。', 'play'],
   ['leo', '地下迷宮 ヤスとレオ', 'ヤスとレオ', '../leo/', '#8a4b1f', '地下迷宮のもう一つの版。相棒はレオ。', 'play'],
   ['bushou', '武将迷宮 ヤスとレオ', '武将迷宮', '../bushou/', '#5e2f4f', '地下4階で、三国の武将34人と一騎打ち。最奥に呂布が待つ。', 'play'],
+  ['haou', '三国覇王伝', '三国覇王伝', '../haou/', '#9a3b22', '天下図で城を攻め、戦うたびに決戦・戦術・一騎打ちから戦い方を選ぶ三国志。', 'play'],
+  ['kessen', '三国英雄伝', '三国英雄伝', '../kessen/', '#7a6324', '桃園の誓いから晋の天下統一まで。全7章・113場面を、物語と3Dの合戦でたどる。', 'play'],
+  ['saihai', '逆転の采配', '逆転の采配', '../saihai/', '#3f4f7a', '桶狭間、カンナエ、鳴梁。不利な側が知略で勝った戦を、自分で指揮して勝つ。', 'play'],
+  ['haousaihai', '覇王の采配', '覇王の采配', '../haousaihai/', '#6a3a2a', '三国覇王伝の武将を一人選び、逆転の采配の合戦だけを十番勝負。', 'play'],
+  ['baseball', '白球ナイン', '白球ナイン', '../baseball/', '#3a6a4a', '四国の高校野球部の監督になって、3年以内の甲子園優勝をめざす。', 'play'],
+  ['keiba', '四十八駿', '四十八駿', '../keiba/', '#4f6a2e', '47都道府県の代表馬が日本一を争う。決勝では、アメリカからの招待馬が待つ。', 'play'],
+  ['abake', '完全犯罪を暴け', '完全犯罪を暴け', '../abake/', '#3a3a44', '「完全犯罪」に近かった実在の9事件を、捜査する側から追う推理ゲーム。', 'play'],
   ['kyukyu', 'その瞬間、あなたは', 'その瞬間', '../kyukyu/', '#2f5d50', '家族や友人の急病・事故・災害に、17歳の高校生として向き合う。判断で時間が進み、結末が変わる全17症例。', 'learn'],
+  ['tsunami', 'この美しいまちに住む、あなたへ', '南海トラフ', '../tsunami/', '#2f5d6a', '四万十・幡多の8人の物語で、南海トラフ地震と津波から生きのびる判断を学ぶ。', 'learn'],
+  ['yasu1', 'ヤスの1年目', 'ヤスの1年目', '../yasu1/', '#2a4f7a', 'アラバマ州バーミングハムの1年を、英語の会話で生き抜く。部屋探しの電話から竜巻警報まで。', 'learn'],
   ['dokusho', '名作のなかへ', '名作のなかへ', '../dokusho/', '#2a3f7a', '読書百選の158冊。本が読めなくても、名作の中に入って主人公になる。ふくろうのミネル先生が案内役。', 'read'],
   ['gogo', '午後の書斎', '午後の書斎', '../gogo/', '#6b4a2e', '人生の午後に、本・映画・漫画の中へ。夜更けの書斎のマスターが語る15作。', 'read'],
   ['kodai', '古代図書館', '古代図書館', '../kodai/', '#4a3f66', '三つの書斎の270作を、十の書庫に。ミネル先生とマスターが、作品ごとに案内する。', 'read'],
 ];
-const SHELVES = [['play', '遊ぶ', '3Dのダンジョンと一騎打ち'], ['learn', '学ぶ', 'いざというときに、体が動くように'], ['read', '読む', '読む前に、入ってみる']];
+const SHELVES = [['play', '遊ぶ', '三国志・野球・競馬・推理、そして3Dのダンジョン'], ['learn', '学ぶ', 'いざというとき、体が動くように。英語の暮らしも'], ['read', '読む', '読む前に、入ってみる']];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const H = [92, 86, 74, 70, 100, 84, 80];
-document.getElementById('shelf').innerHTML = WORKS.map((w, k) =>
-  `<a class="sp" href="${w[3]}" style="--c:${w[4]};height:${H[k]}%" aria-label="${esc(w[1])}"><i></i><span>${esc(w[2])}</span><b></b></a>`).join('');
+const H = k => 70 + ((k * 37) % 29);   // 背の高さを少しずつ変える（%）
+document.getElementById('racks').innerHTML = SHELVES.map(([id, name]) => `<div><div class="rl">${name}</div><div class="shelf">${
+  WORKS.filter(w => w[6] === id).map((w, k) => `<a class="sp" href="${w[3]}" style="--c:${w[4]};height:${H(k + id.length)}%" aria-label="${esc(w[1])}"><i></i><span>${esc(w[2])}</span><b></b></a>`).join('')
+}</div><div class="board"></div></div>`).join('');
 document.getElementById('sections').innerHTML = SHELVES.map(([id, name, sub]) => `<section id="${id}"><h2>${name}</h2><p class="sub">${sub}</p><div class="grid">${
   WORKS.filter(w => w[6] === id).map(w => `<a class="w" href="${w[3]}" style="--c:${w[4]}"><div class="shot"><img src="img/${w[0]}.jpg" alt="${esc(w[1])}の最初の画面" loading="lazy" width="390" height="520"></div><div class="body"><h3>${esc(w[1])}</h3><p>${esc(w[5])}</p><span class="go">開く ›</span></div></a>`).join('')
 }</div></section>`).join('');
