@@ -60,7 +60,7 @@ input[type=number]{width:8.5em;background:var(--bg2);border:1px solid var(--line
 .seg button{background:none;border:0;padding:6px 9px;min-height:40px;color:var(--mute);white-space:nowrap}
 .seg button.on{background:var(--bg3);color:var(--ink)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-block:12px 30px;max-width:1400px;width:100%;margin:0 auto}
-#map{height:min(112vw,600px);min-height:360px;background:radial-gradient(120% 90% at 40% 40%,#18211d,var(--bg));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map{height:min(112vw,600px);min-height:360px;background:#0c1418;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #rinfo{color:var(--mute);font-size:14px;min-height:1.6em;margin-top:6px}
 .side{display:grid;gap:14px;align-content:start}
 h2{font-family:"Zen Old Mincho",serif;font-size:20px;margin:0 0 6px}
@@ -96,6 +96,7 @@ h2{font-family:"Zen Old Mincho",serif;font-size:20px;margin:0 0 6px}
 .opt b{font-family:"Zen Old Mincho",serif;white-space:nowrap}
 .opt .pc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .opt.A b{color:var(--mute)}
+.opt b{max-width:7em;overflow-wrap:anywhere}
 .opt.B b{color:var(--red)}
 .opt.win{outline:2px solid var(--ink)}
 .pbar{position:relative;height:16px;border-radius:8px;background:var(--red);overflow:visible;margin:6px 0 16px}
@@ -141,7 +142,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 <section id="start">
   <div class="hero wrap"><div class="fig" id="pmap"></div>
     <div class="ttl"><h1>紙一重の三国志</h1>
-      <p class="lead">184年、黄巾の乱。そこから五丈原までの50年。史実の分かれ道は43か所。そのうえ大軍どうしの決戦、季節ごとの戦、武将の寿命もすべて運しだい。同じ歴史は二度と流れない。</p></div>
+      <p class="lead">184年、黄巾の乱。そこから五丈原までの50年。史実の分かれ道は43か所。そこへ史実にない「異聞」（刺客、謀反、縁組み、一騎打ち、異民族、蜂起…）と大軍どうしの決戦が割りこむ。同じ歴史は二度と流れない。</p></div>
   </div>
   <div class="wrap">
     <div class="modes">
@@ -339,7 +340,7 @@ function newChar(d){
   const c=Object.assign({},d,{alive:true,f:null,joined:false,loy:d.fl.includes('L')?100:d.fl.includes('d')?55:75});
   if(d.fl.includes('fix'))c.death=d.hd;
   else if(d.v)c.death=Math.max(d.hd+1,d.born+52+Math.floor(R()*24));
-  else c.death=Math.max(d.born+30,d.hd+Math.round(gauss()*2.3));
+  else c.death=d.hd+Math.floor(R()*R()*11);
   c.wait=d.fl.includes('wait');
   return c;
 }
@@ -350,7 +351,7 @@ function mkFac(id,o){
 const HT0={曹操:y=>y<200?['lubu','yuanshu','tao','kokin','zhangyang','dong']:y<207?['ys','yt','zhangyang','kong']:['liubiao','mateng','zhanglu','sun','liu'],袁紹:['gongsun','kong','zhangyang','kokin'],孫策:['liuyao','yuanshu','liubiao'],孫堅:['liubiao'],孫権:['liubiao','yuanshu'],劉備:['liuyan','zhanglu'],曹丕:['sun','liu'],諸葛亮:['cao'],公孫瓚:['kokin'],袁術:['tao','liubiao'],呂布:['tao','cao','yuanshu']};
 function setAggr(F){const n=F.lead;const c=S.C[n];F.aggr=n in AGG?AGG[n]:c?clamp(.08+(c.lead-50)/200,.04,.35):.15;if(F.flags.regent)F.aggr=Math.max(F.aggr,.48)}
 function newGame(seed,mode){
-  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,turn:0,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],flags:{},pend:[],done:{},pts:60,end:null,flash:{},acts:0,nid:0};
+  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,turn:0,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],ibs:[],ibcd:{},flags:{},pend:[],done:{},pts:60,end:null,flash:{},acts:0,nid:0};
   for(let i=0;i<7;i++)R();
   CH.forEach(d=>S.C[d.n]=newChar(d));
   REGS.forEach(([n,,,,b])=>S.reg[n]={o:'han',t:Math.round(b*.7*10)/10});
@@ -440,7 +441,7 @@ function battle(f,from,to,sent,force){
     const big=d&&(regs(d).length>=3||regs(f).length>=3||S.turn<30);
     log(`${who}が${to}を攻め取る${d&&d!=='han'&&d!=='kokin'||d==='kokin'?'（'+fname(d)+'から）':''}`,'war');
     if(cd&&R()<.1&&cd.n!==S.F[d].lead)kill(cd.n,`${to}の戦いで討たれる`);
-    else if(cd&&R()<.12&&cd.n!==S.F[d].lead){if(R()<.45&&cd.loy<100){cd.f=f;log(`${cd.n}は捕らわれ、${fname(f)}に降る`)}}
+    else if(cd&&R()<.12&&cd.n!==S.F[d].lead){if(R()<.45&&cd.loy<100){cd.f=f;log(`${cd.n}は捕らわれ、${fname(f)}に降る`)}else if(R()<.4)kill(cd.n,'捕らわれ、降らずに斬られる')}
     give(to,f,left);
     return true;
   }else{
@@ -457,7 +458,7 @@ async function bigBattle(f,from,to,sent){
   const A=sent*(1+(ca?ca.lead:40)/250),D=(S.reg[to].t*1.25+.4)*(S.F[d].cap===to?1.25:1)*(DL&&DL.lead>=90?1.15:1)*(1+(cd?cd.lead:40)/250);
   const p=clamp(A*A/(A*A+D*D),.08,.92);S.lastBig=S.y;S.big=(S.big||0)+1;
   const e={t:BF[to],q:`${fname(f)}の大軍${Math.round(sent)}万、${to}へ。${fname(d)}は守りきれるか`,g:[{t:`${fname(f)}の軍に追い風を`,c:10,d:.15},{t:`${fname(d)}に援軍を急がせる`,c:10,d:-.15},{t:`${ca?ca.n:fname(f)}の陣に疫病を`,c:15,d:-.2},{t:`${fname(d)}の城内に裏切りを`,c:15,d:.2}]};
-  const info={e,p,A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,generic:true,date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年 ${SEASON[S.s]}`};
   let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}S.pts-=cost;if(picks.length)S.acts+=picks.length;
   const r=roll(p,picks.map(i=>e.g[i]));if(r.res==='X')r.res='B';
   log(`【${e.t}】${info[r.res]}`,'big');if(picks.length)log(`天の手：${picks.map(i=>e.g[i].t).join('、')}`,'god');
@@ -486,7 +487,7 @@ async function landAI(F){
         if(F.flags.revenge&&o==='sun')sc*=1.6;
         if(F.flags.regent&&(m==='雍州'||m==='涼州'))sc*=1.35;
         if(o==='kokin'||F.id==='kokin')sc*=1.2;
-        if(o&&ht.includes(o))sc*=1.7;else if(o&&regs(o).length>=4)sc*=.8;
+        if(o&&ht.includes(o))sc*=1.35;else if(o&&regs(o).length>=4)sc*=.8;
         if(!best||sc>best.sc)best={sc,r,m,sent};
       }}
     if(best&&best.sc>1.1+R()*.5+(F.aggr<.16?.9:0)){const o=S.reg[best.m].o;
@@ -773,7 +774,7 @@ ev({id:'chouhi',y0:220,y1:222,t:'閬中',q:'張飛は部下に討たれるか',A
 ev({id:'iryo',y0:221,y1:223,t:'夷陵',q:'劉備の復讐は成るか',A:'陸遜の火攻めに、七百里の陣が燃えあがる',B:'劉備、荊州を取り戻す',p:()=>inF('陸遜','sun')?.62:.38,
  cond:()=>fa('liu')&&S.F.liu.flags.revenge&&isLead('劉備','liu')&&fa('sun')&&regs('sun').some(r=>adjF('liu',r)),
  g:[{t:'劉備に陣を山から出させない',c:20,d:-.2},{t:'陸遜を都督に推す',c:10,d:.1},{t:'夏の暑さを強める',c:10,d:.08}],
- a(){for(const r of regs('liu'))S.reg[r].t*=.45;const c=S.C['劉備'];c.death=Math.min(c.death,S.y+1);S.F.liu.flags.revenge=0;log('劉備は白帝城へ退く')},
+ a(){for(const r of regs('liu'))S.reg[r].t*=.45;const c=S.C['劉備'];c.death=Math.max(c.hd,Math.min(c.death,S.y+1));S.F.liu.flags.revenge=0;log('劉備は白帝城へ退く')},
  b(){for(const r of regs('sun'))if(JING.includes(r)&&adjF('liu',r))give(r,'liu',4);if(inF('陸遜','sun')&&R()<.3)kill('陸遜','夷陵で討たれる');S.F.liu.flags.revenge=0}});
 ev({id:'gaitei',y0:227,y1:230,t:'街亭',q:'街亭を守れるか',A:'馬謖は山の上に陣をしき、街亭を失う',B:'街亭は守られ、涼州が蜀に帰する',p:.6,
  cond:()=>fa('liu')&&!S.F.liu.guest&&lead('liu')!=='劉備'&&inF('諸葛亮','liu')&&inF('馬謖','liu')&&(adjF('liu','雍州')||adjF('liu','涼州'))&&!own('涼州','liu'),
@@ -819,6 +820,51 @@ ev({id:'tokan',y0:210,y1:212,t:'潼関',q:'曹操は馬超の槍から逃れら�
  g:[{t:'許褚に船を守らせる',c:15,d:.1},{t:'韓遂に馬超を疑わせる',c:10,d:.06},{t:'馬超の馬を速める',c:15,d:-.15}],
  a(){if(al('馬超'))S.C['馬超'].f=null;give('涼州','cao',S.reg['涼州'].t*.6);kill('馬騰','鄴で一族とともに斬られる');log('馬超は西の果てへ逃れる')},
  b(){kill('曹操','渭水で馬超に討たれる');const r=regs('cao').find(r=>RG[r].a.includes('涼州'));if(r)give(r,'mateng',6)}});
+
+const PEOPLE={徐庶:[65,90,72],張昭:[20,88,60],張紘:[20,85,55],虞翻:[30,85,50],鄧芝:[55,80,70],李厳:[70,75,78],楊修:[20,88,40],満寵:[60,82,80],臧覇:[82,50,75],文聘:[82,60,80],李典:[78,70,78],鍾繇:[30,85,60],陳羣:[20,88,60],孟達:[72,70,72],劉巴:[20,88,50],闞沢:[30,82,50],凌統:[88,55,78],朱桓:[82,65,82],徐盛:[85,65,82],歩騭:[40,80,70],陳到:[85,50,75],霍峻:[75,60,78],厳顔:[85,60,78],張嶷:[82,65,80],郝昭:[78,70,85],郭淮:[75,75,85],陳登:[60,85,75],田疇:[50,80,60],龐徳:[92,50,78],文鴦:[93,40,70]};
+const REBELS=['張燕','管亥','于毒','白繞','眭固','楊鳳','郭大','李大目','厳白虎','祖郎'];
+const TRIBE={幽州:'烏桓',涼州:'羌',并州:'匈奴',江東:'山越',益州:'南蛮',交州:'南蛮',遼東:'高句麗'};
+function person(n,f,st,loy){if(S.C[n])return null;const born=S.y-24-Math.floor(R()*14);const c={n,pref:[f],born,hd:born+58+Math.floor(R()*16),v:0,debut:S.y,war:st[0],int:st[1],lead:st[2],home:f&&regs(f)[0]||'司隷',fl:[],alive:true,f,joined:true,loy:loy||70,wait:false};c.death=c.hd;S.C[c.n]=c;return c}
+const LF=()=>landed().filter(F=>F.lead&&al(F.lead));
+const gensOf=(f,fn)=>Object.values(S.C).filter(c=>c.alive&&c.f===f&&c.n!==S.F[f].lead&&age(c)>=16&&!c.fl.includes('emp')&&(!fn||fn(c)));
+function hostilePair(){const L=shuffle(LF());for(const a of L)for(const b of shuffle(L))if(a!==b&&facAdj(a.id,b.id)&&!isAlly(a.id,b.id))return[a,b];return null}
+const IB=[
+ {id:'ishi',t:()=>'名医',cond(){const c=shuffle(LF().map(F=>S.C[F.lead])).find(c=>c.death<=S.y+1&&age(c)>=45);return c&&{c}},q:x=>`病の床にある${x.c.n}のもとへ、旅の名医があらわれる`,A:x=>`名医の手当てで、${x.c.n}は床をはなれる`,B:()=>'薬は効かず、名医は去っていく',la:()=>'治る',lb:()=>'治らない',p:()=>.5,a:x=>{x.c.death+=3+Math.floor(R()*8)},b:()=>{}},
+ {id:'shikaku',t:()=>'刺客',cond(){const h=hostilePair();return h&&{F:h[0],T:h[1].lead}},q:x=>`${fname(x.F.id)}の放った刺客が、${x.T}の寝所にしのびこむ`,A:x=>`${x.T}は気づき、刺客は捕らえられる`,B:x=>`${x.T}、刺客の刃に倒れる`,la:()=>'しくじる',lb:()=>'討つ',p:()=>.78,a:()=>{},b:x=>kill(x.T,'刺客に討たれる')},
+ {id:'muhon',t:()=>'謀反',cond(){for(const F of shuffle(LF())){if(regs(F.id).length<3)continue;const g=gensOf(F.id,c=>c.loy<85&&c.lead+c.int>=140&&!F.heirs.includes(c.n));if(g.length)return{F,g:pick(g),L:F.lead}}return null},q:x=>`${x.g.n}が、主の${x.L}に兵を向ける`,A:x=>`謀反はしずめられ、${x.g.n}は斬られる`,B:x=>`${x.g.n}が${x.L}を討ち、軍をうばう`,la:()=>'しずまる',lb:()=>'成る',p:()=>.62,
+  a:x=>kill(x.g.n,'謀反がしずまり斬られる'),b:x=>{if(!inF(x.g.n,x.F.id)||!al(x.L))return;x.F.heirs=[x.g.n].concat(x.F.heirs);kill(x.L,'家臣の謀反で討たれる')}},
+ {id:'konin',t:()=>'縁組み',cond(){const h=hostilePair();return h&&{A:h[0],B:h[1]}},q:x=>`${fname(x.A.id)}が${fname(x.B.id)}へ娘をとつがせ、手を結ぼうとする`,A:()=>'婚礼がととのい、両家は手を結ぶ',B:()=>'縁談はこわれ、かえって仲がこじれる',la:()=>'結ぶ',lb:()=>'こわれる',p:()=>.55,a:x=>{S.ally.push([x.A.id,x.B.id,S.y+6])},b:x=>{x.A.aggr+=.05}},
+ {id:'inago',t:()=>'蝗',cond(){const r=pick(REGS.map(r=>r[0]).filter(r=>S.reg[r].o&&S.reg[r].t>=3));return r&&{r}},q:x=>`${x.r}の空が、蝗の大群で暗くなる`,A:()=>'倉の備えで、民は冬を越す',B:x=>`${x.r}は飢饉となり、兵の多くが散っていく`,la:()=>'しのぐ',lb:()=>'飢える',p:()=>.5,a:x=>{S.reg[x.r].t*=.9},b:x=>{S.reg[x.r].t*=.5}},
+ {id:'ekibyo',t:()=>'疫病',cond(){const r=pick(REGS.map(r=>r[0]).filter(r=>S.reg[r].o&&S.reg[r].t>=6));return r&&{r}},q:x=>`${x.r}の軍中で、疫病がはやりはじめる`,A:()=>'疫病は冬とともにおさまる',B:x=>`疫病は${x.r}からとなりの州へも広がる`,la:()=>'おさまる',lb:()=>'広がる',p:()=>.55,a:x=>{S.reg[x.r].t*=.85},b:x=>{S.reg[x.r].t*=.6;for(const m of RG[x.r].a)S.reg[m].t*=.8}},
+ {id:'tribe',t:x=>x.tr,cond(){const r=pick(Object.keys(TRIBE).filter(r=>S.reg[r].o&&fa(S.reg[r].o)));return r&&{r,tr:TRIBE[r],o:S.reg[r].o}},q:x=>`${x.tr}の大軍が、${x.r}に攻めこむ`,A:x=>`${fname(x.o)}は${x.tr}を退け、降った兵を加える`,B:x=>`${x.tr}が${x.r}を荒らしまわる`,la:()=>'退ける',lb:()=>'荒らされる',p:x=>clamp(.35+S.reg[x.r].t/30,.3,.8),a:x=>{S.reg[x.r].t+=1.5},b:x=>{S.reg[x.r].t*=.45}},
+ {id:'ikki',t:()=>'一騎打ち',cond(){const h=hostilePair();if(!h)return null;const a=gensOf(h[0].id,c=>c.war>=88),b=gensOf(h[1].id,c=>c.war>=88);return a.length&&b.length&&{g1:pick(a),g2:pick(b)}},q:x=>`陣の前で、${x.g1.n}と${x.g2.n}が一騎打ちにのぞむ`,A:x=>`${x.g1.n}が${x.g2.n}を打ち負かす`,B:x=>`${x.g2.n}が${x.g1.n}を打ち負かす`,la:x=>x.g1.n,lb:x=>x.g2.n,p:x=>clamp(.5+(x.g1.war-x.g2.war)/25,.15,.85),
+  a:x=>{if(R()<.4)kill(x.g2.n,`一騎打ちで${x.g1.n}に討たれる`);else log(`${x.g2.n}は傷を負って退く`)},b:x=>{if(R()<.4)kill(x.g1.n,`一騎打ちで${x.g2.n}に討たれる`);else log(`${x.g1.n}は傷を負って退く`)}},
+ {id:'kenjin',t:()=>'賢人',cond(){const n=pick(Object.keys(PEOPLE).filter(n=>!S.C[n]));const L=LF();if(!n||L.length<2)return null;const F=pick(L);return{n,F,O:pick(L.filter(G=>G!==F))}},q:x=>`在野の${x.n}を、${x.F.lead}が三たびたずねて招く`,A:x=>`${x.n}は招きに応じ、${fname(x.F.id)}に仕える`,B:x=>`${x.n}は断り、${fname(x.O.id)}を選ぶ`,la:()=>'応じる',lb:()=>'断る',p:()=>.55,a:x=>person(x.n,x.F.id,PEOPLE[x.n]),b:x=>person(x.n,x.O.id,PEOPLE[x.n])},
+ {id:'mitsu',t:()=>'密詔',cond(){const H=fa(S.emp.h);if(S.emp.dep||!H||H.guest||!al('献帝'))return null;const g=gensOf(H.id,c=>c.loy<90&&c.lead>=60);return g.length&&{H,g:pick(g),L:H.lead}},q:x=>`献帝がひそかに${x.g.n}へ、${x.L}を討てとの密詔を下す`,A:x=>`計画は漏れ、${x.g.n}は一族とともに斬られる`,B:x=>`${x.g.n}が${x.L}を討ち、帝を奉じて立つ`,la:()=>'漏れる',lb:()=>'成る',p:()=>.7,
+  a:x=>kill(x.g.n,'密詔の計画が漏れ、斬られる'),b:x=>{if(!inF(x.g.n,x.H.id)||!al(x.L))return;x.H.heirs=[x.g.n].concat(x.H.heirs);kill(x.L,'密詔を受けた家臣に討たれる');S.emp.recv=x.H.lead}},
+ {id:'kouga',t:()=>'黄河',cond(){return['冀州','兗州','青州','司隷'].some(r=>S.reg[r].o)&&{}},q:()=>'長雨で、黄河の堤が切れかけている',A:()=>'堤は持ちこたえる',B:()=>'黄河があふれ、冀州・兗州・青州・司隷が水につかる',la:()=>'持つ',lb:()=>'切れる',p:()=>.55,a:()=>{},b:()=>{for(const r of['冀州','兗州','青州','司隷'])S.reg[r].t*=.7}},
+ {id:'kofuku',t:()=>'降伏',cond(){for(const W of shuffle(LF())){if(regs(W.id).length!==1)continue;const B=LF().find(G=>G!==W&&facAdj(G.id,W.id)&&troops(G.id)>troops(W.id)*4&&!isAlly(G.id,W.id));if(B)return{W,B}}return null},q:x=>`${fname(x.B.id)}の使者が、${x.W.lead}に降るようすすめる`,A:x=>`${x.W.lead}は国をあげて${fname(x.B.id)}に降る`,B:x=>`${x.W.lead}は使者を斬り、戦う道を選ぶ`,la:()=>'降る',lb:()=>'戦う',p:()=>.45,a:x=>surrender(x.W.id,x.B.id),b:x=>{for(const r of regs(x.W.id))S.reg[r].t+=1.5}},
+ {id:'atome',t:()=>'跡目',cond(){for(const F of shuffle(LF())){const L=S.C[F.lead];const hs=F.heirs.filter(h=>inF(h,F.id)&&age(S.C[h])>=16);if(age(L)>=58&&hs.length>=2&&regs(F.id).length>=3)return{F,h1:hs[0],h2:hs[1]}}return null},q:x=>`老いた${x.F.lead}の跡目をめぐり、${x.h1}と${x.h2}が争う`,A:x=>`${x.h1}が跡継ぎと定まり、家中はまとまる`,B:x=>`家中が割れ、${x.h2}が兵を挙げて自立する`,la:()=>'まとまる',lb:()=>'割れる',p:()=>.6,
+  a:x=>{x.F.heirs=[x.h1].concat(x.F.heirs.filter(h=>h!==x.h1))},b:x=>{const rs=regs(x.F.id).filter(r=>r!==x.F.cap);if(!rs.length)return;const id='x'+(++S.nid);mkFac(id,{lead:x.h2,col:['#d98f5c','#9ac46a','#6fb0d6','#c9a0dc','#e07a7a','#b8b860'][S.nid%6]});x.F.heirs=x.F.heirs.filter(h=>h!==x.h2);S.C[x.h2].f=id;const r=pick(rs);give(r,id,S.reg[r].t)}},
+ {id:'hoki',t:()=>'蜂起',cond(){for(const F of shuffle(LF())){const rs=regs(F.id).filter(r=>r!==F.cap);if(regs(F.id).length>=4&&rs.length){const n=REBELS.find(n=>!S.C[n]);if(n)return{F,r:pick(rs),n,who:pick(['黄巾の残党','豪族','山賊'])}}}return null},q:x=>`${x.r}で、${x.who}の${x.n}が民を集めて蜂起する`,A:x=>`${fname(x.F.id)}が乱をしずめる`,B:x=>`乱は広がり、${x.r}は${x.n}のものとなる`,la:()=>'しずまる',lb:()=>'広がる',p:()=>.62,
+  a:x=>{S.reg[x.r].t*=.85},b:x=>{const c=person(x.n,null,[75+Math.floor(R()*12),40,68],50);if(!c)return;const id='x'+(++S.nid);mkFac(id,{lead:x.n,col:['#d98f5c','#9ac46a','#6fb0d6','#c9a0dc','#e07a7a','#b8b860'][S.nid%6]});c.f=id;give(x.r,id,Math.max(3,S.reg[x.r].t*.6))}},
+ {id:'suisei',t:()=>'彗星',cond(){const F=pick(LF().filter(F=>regs(F.id).length>=3));return F&&{F}},q:x=>`${fname(x.F.id)}の空に、ほうき星があらわれる`,A:x=>`${x.F.lead}は「吉兆だ」と言いきり、兵の心をまとめる`,B:()=>'人の心がゆらぎ、将の一人が去っていく',la:()=>'吉兆',lb:()=>'凶兆',p:()=>.5,a:x=>{x.F.aggr+=.05},b:x=>{const g=gensOf(x.F.id,c=>c.loy<100);if(g.length){const c=pick(g);c.f=null;log(`${c.n}が${fname(x.F.id)}を去る`)}}},
+];
+async function fireIbun(ib,x){
+  const la=ib.la(x),lb=ib.lb(x),p=clamp(ib.p(x),.05,.95);
+  const e={t:ib.t(x),q:ib.q(x),g:[{t:`「${la}」へ天の力を`,c:10,d:.18},{t:`「${lb}」へ天の力を`,c:10,d:-.18}]};
+  const info={e,p,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年 ${SEASON[S.s]}`};
+  let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}S.pts-=cost;if(picks.length)S.acts+=picks.length;
+  const r=roll(p,picks.map(i=>e.g[i]));if(r.res==='X')r.res='B';
+  log(`【${e.t}】${info[r.res]}`,'ibun');if(picks.length)log(`天の手：${picks.map(i=>e.g[i].t).join('、')}`,'god');
+  S.ibs.push(ib.id+r.res);if(r.res==='A')ib.a(x);else ib.b(x);
+  await HOOK.result(info,r);
+}
+async function ibun(){
+  if(S.y<190||R()>.11)return;
+  const W={kouga:.35,inago:.55,ekibyo:.55,konin:.8,suisei:.7};
+  for(const b of shuffle(IB)){if(S.ibcd[b.id]>S.y||R()>(W[b.id]||1))continue;const x=b.cond();if(x){S.ibcd[b.id]=S.y+4;await fireIbun(b,x);return}}
+}
 const HIST_NOTE={};EV.forEach(e=>HIST_NOTE[e.id]=e.t);
 function val(x){return typeof x==='function'?x():x}
 function roll(p,gs){
@@ -830,7 +876,7 @@ function roll(p,gs){
 }
 async function fire(e){
   const p=clamp(val(e.p),.03,.97);
-  const info={e,p,A:val(e.A),B:val(e.B),X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
   let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);
   let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}
   S.pts-=cost;if(picks.length)S.acts+=picks.length;
@@ -876,7 +922,7 @@ function finish(w){
   log(txt,'dyn');
 }
 function fingerprint(){
-  const s=EV.map(e=>S.done[e.id]||'-').join('')+'|'+(S.bigs||[]).join('')+'|'+REGS.map(([r])=>S.reg[r].o?house(lead(S.reg[r].o)||'?'):'0').join('');
+  const s=EV.map(e=>S.done[e.id]||'-').join('')+'|'+(S.bigs||[]).join('')+'|'+S.ibs.join('')+'|'+REGS.map(([r])=>S.reg[r].o?house(lead(S.reg[r].o)||'?'):'0').join('');
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
   return (h>>>0).toString(36).toUpperCase().padStart(7,'0');
 }
@@ -886,6 +932,7 @@ async function turn(){
   joins();
   deaths();
   await events();if(S.end)return;
+  await ibun();if(S.end)return;
   for(const F of shuffle(Object.values(S.F).filter(F=>F.alive)))if(F.alive){if(F.guest)guestAI(F);else await landAI(F)}
   rebellion();growth();diplomacy();dynasties();
   if(S.y<190){if(!fa('kokin')){}}
@@ -904,26 +951,37 @@ function px(W,H,x,y){const p=26;return[p+(x-.5)/8.7*(W-2*p),p+(y-.25)/8.5*(H-2*p
 function smooth(pts){let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d}
 const HUANG=[[1.2,2.0],[2.5,1.05],[3.4,.9],[3.3,2.5],[4.6,2.65],[6.4,2.45],[7.4,1.75],[8.3,1.95]];
 const CHANG=[[.6,5.6],[2.3,5.95],[3.4,6.15],[4.9,6.1],[6.1,5.9],[7.0,6.0],[8.0,5.65],[9.3,5.75]];
-function drawMap(host,st){
+const LAND=[[0,1.6],[1.6,.4],[3.6,.1],[5.6,-.2],[7.6,-.1],[9.9,-.3],[9.9,1.4],[8.7,1.6],[8.5,2.0],[9.0,2.9],[8.4,3.5],[8.5,4.6],[9.1,5.6],[8.9,6.9],[8.0,7.7],[6.6,8.4],[5.2,9.1],[3.0,9.1],[1.6,8.1],[.2,7.0],[-.1,4.3]];
+function clipHalf(poly,a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];const f=q=>(q[0]-mx)*dx+(q[1]-my)*dy;const out=[];for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P),fq=f(Q);if(fp<=0)out.push(P);if((fp<0)!==(fq<0)&&fp!==fq){const t=fp/(fp-fq);out.push([P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t])}}return out}
+let cellCache={k:'',cells:null};
+function cellsFor(W,H){const k=W+'x'+H;if(cellCache.k===k)return cellCache.cells;const P=(x,y)=>px(W,H,x,y);const land=LAND.map(q=>P(...q));const sites=REGS.map(r=>P(r[2],r[3]));const cells=sites.map((p,i)=>{let c=land;sites.forEach((q,j)=>{if(j!==i)c=clipHalf(c,p,q)});return c});cellCache={k,cells};return cells}
+function drawMap(host,st){const keep=S;S=st;try{drawMap0(host,st)}finally{S=keep}}
+function drawMap0(host,st){
   const W=host.clientWidth,H=host.clientHeight;if(!W||!H)return;
-  const P=(x,y)=>px(W,H,x,y);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="勢力図">`;
-  s+=`<path d="${smooth(HUANG.map(p=>P(...p)))}" fill="none" stroke="#6b5a2e" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
-  s+=`<path d="${smooth(CHANG.map(p=>P(...p)))}" fill="none" stroke="var(--river)" stroke-width="6" stroke-linecap="round" opacity=".8"/>`;
-  const done=new Set();
-  for(const r of Object.values(RG))for(const m of r.a){const k=[r.n,m].sort().join();if(done.has(k))continue;done.add(k);const a=P(r.x,r.y),b=P(RG[m].x,RG[m].y);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2f3a34" stroke-width="1.5"/>`}
-  const base=Math.max(13,Math.min(24,W/30));
-  for(const r of Object.values(RG)){
-    const g=st.reg[r.n],F=g.o&&st.F[g.o];const [x,y]=P(r.x,r.y);
-    const rad=base*(.8+Math.min(1,g.t/18)*.5);const col=F?F.col:'#3a3f3c';
-    const hit=st.flash[r.n]!=null&&st.turn-st.flash[r.n]<=1;
-    if(hit)s+=`<circle cx="${x}" cy="${y}" r="${rad+6}" fill="none" stroke="var(--red)" stroke-width="3"/>`;
-    s+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" stroke="#0b0e0c" stroke-width="2.5" data-r="${r.n}" style="cursor:pointer"/>`;
-    s+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#0d100e" style="stroke:none;pointer-events:none">${Math.round(g.t)}</text>`;
-    s+=`<text x="${x}" y="${y+rad+15}" text-anchor="middle" font-size="13" fill="var(--ink)" style="pointer-events:none">${r.n}</text>`;
-    if(!st.emp.dep&&st.emp.h&&st.emp.at===r.n){s+=`<g style="pointer-events:none"><circle cx="${x-rad-2}" cy="${y-rad+2}" r="10" fill="var(--gold)" stroke="#0b0e0c" stroke-width="2"/><text x="${x-rad-2}" y="${y-rad+6.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#111" style="stroke:none">帝</text></g>`}
+  const P=(x,y)=>px(W,H,x,y);const cells=cellsFor(W,H);const wide=W>=560;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="勢力図">`;
+  s+=`<path d="M${LAND.map(q=>P(...q).join(',')).join('L')}Z" fill="#1a211d" stroke="#3a463f" stroke-width="2"/>`;
+  REGS.forEach(([n],i)=>{const g=st.reg[n],F=g.o&&st.F[g.o];const c=cells[i];if(c.length<3)return;
+    const hit=st.flash[n]!=null&&st.turn-st.flash[n]<=1;
+    s+=`<path d="M${c.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}Z" fill="${F?F.col:'#2b322e'}" fill-opacity="${F?.78:1}" stroke="${hit?'var(--red)':'#0d110f'}" stroke-width="${hit?3:1.6}" stroke-linejoin="round" data-r="${n}" style="cursor:pointer"/>`});
+  s+=`<path d="${smooth(HUANG.map(p=>P(...p)))}" fill="none" stroke="#d7c48a" stroke-width="3" stroke-linecap="round" opacity=".45" style="pointer-events:none"/>`;
+  s+=`<path d="${smooth(CHANG.map(p=>P(...p)))}" fill="none" stroke="#9fd0e6" stroke-width="4" stroke-linecap="round" opacity=".55" style="pointer-events:none"/>`;
+  const rad=Math.max(11,Math.min(16,W/34));
+  for(const r of Object.values(RG)){const g=st.reg[r.n];const [x,y]=P(r.x,r.y);
+    s+=`<g style="pointer-events:none"><circle cx="${x}" cy="${y}" r="${rad}" fill="#0f1311" fill-opacity=".82"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#f2ecdc" style="stroke:none">${Math.round(g.t)}</text>`;
+    if(wide)s+=`<text x="${x}" y="${y+rad+14}" text-anchor="middle" font-size="13" fill="#e9e3d2" opacity=".8">${r.n}</text>`;
+    s+='</g>';
+    if(!st.emp.dep&&st.emp.h&&st.emp.at===r.n)s+=`<g style="pointer-events:none"><circle cx="${x-rad-4}" cy="${y-rad+1}" r="10" fill="var(--gold)" stroke="#0b0e0c" stroke-width="2"/><text x="${x-rad-4}" y="${y-rad+5.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#111" style="stroke:none">帝</text></g>`;
     const gs=Object.values(st.F).filter(G=>G.alive&&G.guest&&G.at===r.n&&G.lead);
-    gs.forEach((G,i)=>{const gx=x+rad-2+i*20,gy=y-rad-2;s+=`<g style="pointer-events:none"><rect x="${gx-9}" y="${gy-9}" width="19" height="19" rx="4" fill="${G.col}" stroke="#0b0e0c" stroke-width="2"/><text x="${gx+.5}" y="${gy+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#0d100e" style="stroke:none">${esc(G.lead[0])}</text></g>`});
+    gs.forEach((G,i)=>{const gx=x+rad+6+i*21,gy=y-rad+2;s+=`<g style="pointer-events:none"><rect x="${gx-10}" y="${gy-10}" width="20" height="20" rx="4" fill="${G.col}" stroke="#0b0e0c" stroke-width="2"/><text x="${gx}" y="${gy+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#0d100e" style="stroke:none">${esc(G.lead[0])}</text></g>`});
   }
+  const fs=Object.values(st.F).filter(F=>F.alive&&!F.guest);
+  for(const F of fs){const rs=REGS.map((r,i)=>i).filter(i=>st.reg[REGS[i][0]].o===F.id);if(!rs.length)continue;
+    let cx=0,cy=0;rs.forEach(i=>{const q=P(REGS[i][2],REGS[i][3]);cx+=q[0];cy+=q[1]});cx/=rs.length;cy/=rs.length;
+    let best=rs[0],bd=1e9;rs.forEach(i=>{const q=P(REGS[i][2],REGS[i][3]);const d=(q[0]-cx)**2+(q[1]-cy)**2;if(d<bd){bd=d;best=i}});
+    const q=P(REGS[best][2],REGS[best][3]);const lx=q[0],ly=q[1]-rad-7;
+    const nm=fname(F.id);const fz=Math.round(Math.min(26,14+rs.length*1.6));
+    s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${fz}" font-weight="900" fill="#fff" style="pointer-events:none;stroke:#0b0e0c;stroke-width:${fz>18?6:5}px;font-family:'Zen Old Mincho',serif">${esc(nm)}</text>`}
   s+='</svg>';host.innerHTML=s;
 }
 function tick(){if(!S)return;
@@ -936,7 +994,7 @@ function tick(){if(!S)return;
 }
 function addLog(e){
   const li=document.createElement('li');
-  const mk=e.k==='big'?'<span class="mk h">戦</span>':e.k==='hist'?'<span class="mk h">史</span>':e.k==='div'?'<span class="mk d">異</span>':e.k==='god'?'<span class="mk g">神</span>':'';
+  const mk=e.k==='ibun'?'<span class="mk g" style="background:#6fa3c9">聞</span>':e.k==='big'?'<span class="mk h">戦</span>':e.k==='hist'?'<span class="mk h">史</span>':e.k==='div'?'<span class="mk d">異</span>':e.k==='god'?'<span class="mk g">神</span>':'';
   li.className='k-'+(e.k||'n');li.innerHTML=`<time>${e.y}年${SEASON[e.s]}</time><span>${mk}${esc(e.x)}</span>`;
   const ol=$('#log');ol.prepend(li);while(ol.children.length>400)ol.lastChild.remove();
 }
@@ -950,8 +1008,8 @@ HOOK.log=e=>{if(!busyRender)addLog(e)};let busyRender=false;
 HOOK.decide=async info=>{
   if(mode==='watch'&&speed===0)return[];
   const e=info.e;const card=$('#card');
-  card.innerHTML=`<div class="chead"><div class="seal">${esc(e.t.length>3?e.t.slice(0,3):e.t)}</div><div><small>${esc(info.date)}・${info.generic?'決戦':'分かれ道'}</small><h3>${esc(e.q)}</h3></div></div>
-  <div class="opts"><div class="opt A"><b>${info.generic?'攻め手':'史実'}</b><span>${esc(info.A)}</span><span class="pc" id="pa">${pctTxt(info.p)}</span></div><div class="opt B"><b>${info.generic?'守り手':'異説'}</b><span>${esc(info.B)}</span><span class="pc" id="pb">${pctTxt(1-info.p)}</span></div></div>
+  card.innerHTML=`<div class="chead"><div class="seal">${esc(e.t.length>3?e.t.slice(0,3):e.t)}</div><div><small>${esc(info.date)}・${{hist:'史実の分かれ道',big:'決戦',ibun:'異聞'}[info.kind]}</small><h3>${esc(e.q)}</h3></div></div>
+  <div class="opts"><div class="opt A"><b>${esc(info.la)}</b><span>${esc(info.A)}</span><span class="pc" id="pa">${pctTxt(info.p)}</span></div><div class="opt B"><b>${esc(info.lb)}</b><span>${esc(info.B)}</span><span class="pc" id="pb">${pctTxt(1-info.p)}</span></div></div>
   <div class="pbar"><i id="pi" style="width:${info.p*100}%"></i><span class="needle" id="nd"></span></div>
   <div id="cbody"></div>`;
   $('#v-card').hidden=false;
@@ -960,7 +1018,7 @@ HOOK.decide=async info=>{
   const body=$('#cbody');
   const draw=()=>{const cost=[...sel].reduce((s,i)=>s+e.g[i].c,0);let pp=info.p;let av=0;[...sel].forEach(i=>{const g=e.g[i];if(g.av!=null)av=1-(1-av)*(1-g.av*.85);else pp+=g.d*.85});pp=clamp(pp,.03,.97);
     $('#pi').style.width=pp*100+'%';$('#pa').textContent=pctTxt(pp);$('#pb').textContent=pctTxt(1-pp);
-    body.innerHTML=`<div class="gods">${e.g.map((g,i)=>`<button class="gd${sel.has(i)?' on':''}" data-i="${i}" ${!sel.has(i)&&cost+g.c>S.pts?'disabled':''}><span>${esc(g.t)}<span class="e">${g.av!=null?'この出来事そのものを起こさずにすむかも':info.generic?(g.d>0?'攻め手の側へ寄せる':'守り手の側へ寄せる'):g.d>0?'史実の側へ寄せる':'異説の側へ寄せる'}</span></span><span class="c">${g.c}</span></button>`).join('')}</div>
+    body.innerHTML=`<div class="gods">${e.g.map((g,i)=>`<button class="gd${sel.has(i)?' on':''}" data-i="${i}" ${!sel.has(i)&&cost+g.c>S.pts?'disabled':''}><span>${esc(g.t)}<span class="e">${g.av!=null?'この出来事そのものを起こさずにすむかも':`${g.d>0?esc(info.la):esc(info.lb)}の側へ寄せる`}</span></span><span class="c">${g.c}</span></button>`).join('')}</div>
     <p class="note">天意 ${S.pts}${cost?` → ${S.pts-cost}`:''}。${av?`起こらずにすむ見こみ 約${Math.round(av*100)}%。`:''}天の声がどれだけ届くかは、ふってみるまでわからない。</p>
     <div class="acts"><button class="btn red" id="go">天に委ねる</button></div>`;
     body.querySelectorAll('.gd').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});
@@ -1007,8 +1065,8 @@ function openHand(){
   const fo=facs.map(F=>`<option value="${F.id}">${esc(fname(F.id))}</option>`).join('');
   $('#hand').innerHTML=`<div class="chead"><div class="seal" style="background:var(--gold);color:#111">神</div><div><small>天意 ${S.pts}</small><h3>神の手</h3></div></div>
   <div class="hand">
-  <fieldset><legend>星に祈る（20）</legend><p>命の星に灯を足す。うまくいけば数年のびる。</p><div class="row"><select id="h-c1">${co}</select><button class="btn gold" data-a="pray">祈る</button></div></fieldset>
-  <fieldset><legend>凶星を落とす（30）</legend><p>その者の命を縮める。天はいつも聞き入れるとは限らない。</p><div class="row"><select id="h-c2">${co}</select><button class="btn gold" data-a="doom">落とす</button></div></fieldset>
+  <fieldset><legend>星に祈る（20）</legend><p>命の星に灯を足す。うまくいけば数年のびる。縮むことはない。</p><div class="row"><select id="h-c1">${co}</select><button class="btn gold" data-a="pray">祈る</button></div></fieldset>
+  <fieldset><legend>刺客を放つ（30）</legend><p>夜の闇にまぎれて、その者を討たせる。しくじれば刺客は捕らわれる。</p><div class="row"><select id="h-c2">${co}</select><button class="btn gold" data-a="doom">放つ</button></div></fieldset>
   <fieldset><legend>夢枕に立つ（20）</legend><p>主を見かぎり、別の陣営へ移るようささやく。</p><div class="row"><select id="h-c3">${co}</select><select id="h-f3">${fo}</select><button class="btn gold" data-a="dream">ささやく</button></div></fieldset>
   <fieldset><legend>疫病（15）・豊作（10）</legend><p>州の兵の数を、天の側から動かす。</p><div class="row"><select id="h-r">${regsO}</select><button class="btn gold" data-a="plague">疫病</button><button class="btn gold" data-a="harvest">豊作</button></div></fieldset>
   <fieldset><legend>盟約の夢（15）</legend><p>二つの陣営に、同じ夢を見せて手を結ばせる。</p><div class="row"><select id="h-f1">${fo}</select><select id="h-f2">${fo}</select><button class="btn gold" data-a="ally">結ばせる</button></div></fieldset>
@@ -1022,8 +1080,8 @@ function handAct(a){
   const cost={pray:20,doom:30,dream:20,plague:15,harvest:10,ally:15}[a];const out=$('#h-out');
   if(S.pts<cost){out.textContent='天意が足りない。';return}
   S.pts-=cost;S.acts++;const e=.4+R()*.9,back=R()<.1;let msg='';
-  if(a==='pray'){const c=S.C[$('#h-c1').value];if(back){c.death-=2;msg=`${c.n}の星はかえって翳った`}else if(R()<.6){const n=Math.max(1,Math.round((2+R()*7)*e));c.death+=n;msg=`${c.n}の命の星が明るくなった（およそ${n}年）`}else msg=`祈りは${c.n}の星に届かなかった`}
-  if(a==='doom'){const c=S.C[$('#h-c2').value];if(back){c.death+=2;msg=`凶星はそれ、${c.n}はかえって息を吹きかえした`}else if(R()<.35*e+.1){c.death=S.y;msg=`${c.n}の頭上に凶星が落ちた`}else msg=`凶星は${c.n}をそれた`}
+  if(a==='pray'){const c=S.C[$('#h-c1').value];if(back){msg=`祈りの灯は風に消えた`}else if(R()<.6){const n=Math.max(1,Math.round((2+R()*7)*e));c.death+=n;msg=`${c.n}の命の星が明るくなった（およそ${n}年）`}else msg=`祈りは${c.n}の星に届かなかった`}
+  if(a==='doom'){const c=S.C[$('#h-c2').value];if(back){msg=`刺客は捕らわれ、${c.n}の守りはかえって固くなった`}else if(R()<.3*e+.1){kill(c.n,'刺客に討たれる');msg=`刺客は${c.n}を討った`}else msg=`刺客は${c.n}を討ちもらした`}
   if(a==='dream'){const c=S.C[$('#h-c3').value],f=$('#h-f3').value;if(c.f===f){msg='すでにその陣営にいる';S.pts+=cost;S.acts--}else if(S.F[c.f]&&S.F[c.f].lead===c.n){msg='主その人は動かせない';S.pts+=cost;S.acts--}else if(back){kill(c.n,'主に謀反を疑われ、斬られる');msg=`夢は漏れ、${c.n}は主に疑われた`}else if(R()<(.25+(100-c.loy)/180)*e+.05){c.f=f;msg=`${c.n}は夢に従い、${fname(f)}へ走った`;log(`${c.n}、${fname(f)}へ寝返る`,'god')}else msg=`${c.n}は夢を一笑に付した`}
   if(a==='plague'){const r=$('#h-r').value,g=S.reg[r];const k=back?.9:Math.max(.35,1-.45*e);g.t=Math.max(.5,g.t*k);msg=back?`${r}の疫病はすぐにおさまった`:`${r}に疫病が広がる（兵 ${Math.round((1-k)*100)}% 減）`;if(!back&&R()<.15){const m=pick(RG[r].a);S.reg[m].t*=.8;msg+=`。${m}にも飛び火した`}}
   if(a==='harvest'){const r=$('#h-r').value,n=back?0:Math.round((2+R()*3)*e*10)/10;S.reg[r].t+=n;msg=back?`${r}はいなごに襲われ、何も実らなかった`:`${r}が豊作となる（兵 +${n}万）`}
@@ -1044,7 +1102,7 @@ let lastWorld=null;
 async function saveWorld(){
   const e=S.end;const w={id:'w'+Date.now().toString(36),seed:S.seed,mode,at:Date.now(),y:e.y,shape:e.shape,win:e.win,who:e.who,house:e.house,regions:e.regions,fp:e.fp,acts:S.acts,
     divs:S.hist.filter(h=>h.res!=='A').map(h=>({y:h.y,t:h.t,x:h.x})),nh:S.hist.length,
-    big:S.big||0,log:S.log.slice(-700).map(l=>`${l.y}年${SEASON[l.s]}　${l.k==='div'?'［異］':l.k==='hist'?'［史］':l.k==='god'?'［神］':l.k==='big'?'［戦］':''}${l.x}`),engi:''};
+    big:S.big||0,log:S.log.slice(-700).map(l=>`${l.y}年${SEASON[l.s]}　${l.k==='div'?'［異］':l.k==='hist'?'［史］':l.k==='god'?'［神］':l.k==='big'?'［戦］':l.k==='ibun'?'［聞］':''}${l.x}`),engi:''};
   lastWorld=w;await store.put(w);
 }
 function chronText(w){return`紙一重の三国志　世界${w.seed}（${w.mode==='god'?'神の視点':'天命のまま'}）\n結末：${w.y}年　${w.shape}　${w.who}\n世界の型：${w.fp}\n\n`+(w.engi?`―この世界の演義―\n${w.engi}\n\n`:'')+'―年代記―\n'+w.log.join('\n')}
@@ -1070,8 +1128,8 @@ function showEnd(w){
 }
 async function writeEngi(w,sample){
   const box=$('#engi-box');box.innerHTML='<div class="engi" id="engi-t">筆をとっています…</div>';const t=$('#engi-t');$('#e-engi').disabled=true;
-  const key=w.log.filter(l=>/［異］|［史］|［神］|［戦］|帝位|号す|譲る|滅び|統一|自立|跡を継ぐ|軍をまとめる|歳）/.test(l)).slice(0,170).join('\n');
-  const prompt=`あなたは三国志の語り部です。下の年代記は、184年の黄巾の乱から始まる「もう一つの三国志」の記録です。［史］は史実どおりに転んだ分かれ道、［異］は史実とちがう方へ転んだ分かれ道、［神］は天の手が加わった所、［戦］は大きな決戦です。
+  const key=w.log.filter(l=>/［異］|［史］|［神］|［戦］|［聞］|帝位|号す|譲る|滅び|統一|自立|跡を継ぐ|軍をまとめる|歳）/.test(l)).slice(0,170).join('\n');
+  const prompt=`あなたは三国志の語り部です。下の年代記は、184年の黄巾の乱から始まる「もう一つの三国志」の記録です。［史］は史実どおりに転んだ分かれ道、［異］は史実とちがう方へ転んだ分かれ道、［神］は天の手が加わった所、［戦］は大きな決戦、［聞］は史実にない出来事（異聞）です。
 この世界の物語を、講談や演義のような語り口の日本語で書いてください。
 ・全体で900〜1300字。4つほどの回に分け、各回の頭に「第一回　〇〇」のような回の題をつける
 ・史実とちがった所を山場として、人物の心の動きまで描く。年代記にない出来事や結末を作らない
