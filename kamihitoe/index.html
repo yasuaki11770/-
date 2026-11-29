@@ -53,7 +53,8 @@ input[type=number]{width:8.5em;background:var(--bg2);border:1px solid var(--line
 .pts{color:var(--gold);font-weight:700;white-space:nowrap}
 #d-mode{font-size:13px}
 @media(max-width:480px){#d-mode{display:none}}
-.ctrl{gap:6px;margin-top:6px;flex-wrap:nowrap}
+.ctrl{gap:6px;margin-top:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ctrl>*{flex:none}
 .ctrl .btn{min-height:40px;padding:6px 10px;white-space:nowrap}
 .ctrl .grow{flex:1}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -106,11 +107,44 @@ h2{font-family:"Zen Old Mincho",serif;font-size:20px;margin:0 0 6px}
 #card.mini>:not(.chead){display:none}
 #card.mini h3{font-size:18px}
 #v-fac{z-index:26}
+#v-oshi{z-index:26}
+#v-hand{background:transparent;pointer-events:none}
+#v-hand .sheet{pointer-events:auto;max-height:60svh;box-shadow:0 -10px 34px rgba(0,0,0,.7)}
+@media(min-width:900px){#v-hand{justify-content:flex-end;align-items:flex-start;padding:120px max(2vw,16px) 16px}#v-hand .sheet{width:460px;max-height:calc(100svh - 140px);border-radius:18px}}
+.oo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.oo button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.oo button.on{border-color:var(--gold);background:#2a2516}
+.oo img{width:40px;height:45px;border-radius:4px}
+.oo b{display:block;font-family:"Zen Old Mincho",serif;font-size:16px}
+.oo small{display:block;color:var(--mute);font-size:12.5px}
 #v-fac .sheet{max-height:80svh}
 body.carding .stage{padding-bottom:60svh}
 @media(min-width:900px){body.carding .stage{padding-bottom:30px}}
 #card .mini-b{margin-left:auto;flex:none;min-height:40px;padding:6px 10px;font-size:14px}
 @media(min-width:900px){#v-card{justify-content:flex-end;align-items:flex-start;padding:120px max(2vw,16px) 16px}#v-card .sheet{width:460px;max-height:calc(100svh - 140px);border-radius:18px}}
+.tg{pointer-events:none;fill:none;stroke:#0b0f0d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
+.tg .f{fill:#0b0f0d;stroke:none}
+#fuho{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(112px + env(safe-area-inset-top,0px));z-index:28;display:grid;gap:6px;width:min(300px,calc(100% - 20px));pointer-events:none}
+#fuho div{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:center;background:rgba(14,12,10,.92);border:1px solid #5a4a3a;border-left:4px solid #9aa0a6;border-radius:8px;padding:6px 8px;font-size:13.5px;animation:fu 4.6s forwards}
+#fuho img{width:38px;height:43px;border-radius:4px;filter:grayscale(.85)}
+#fuho b{display:block;color:#cfd4d8;font-size:12px;letter-spacing:.1em}
+@keyframes fu{0%{opacity:0;transform:translateX(20px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#mapfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#mapfx img{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;animation:mf 1.6s forwards;mix-blend-mode:screen}
+#mapfx .rain{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;background:repeating-linear-gradient(105deg,rgba(170,210,255,.0) 0 7px,rgba(170,210,255,.75) 7px 8px);animation:mf 1.8s forwards;border-radius:50%}
+#mapfx .flash{position:absolute;inset:0;background:#fff;animation:fl .5s forwards}
+@keyframes mf{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes fl{0%{opacity:.8}100%{opacity:0}}
+#war{position:fixed;inset:0;z-index:40;background:#05080a;display:flex;flex-direction:column}
+#war canvas{flex:1;width:100%;min-height:0;display:block}
+#war .wh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;background:linear-gradient(#000c,#0000)}
+#war .wh .s{display:flex;gap:8px;align-items:center;min-width:0}
+#war .wh .s.r{flex-direction:row-reverse;text-align:right}
+#war .wh img{width:48px;height:54px;border-radius:6px;border:2px solid var(--c)}
+#war .wh b{display:block;font-family:"Zen Old Mincho",serif;font-size:17px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#war .wh small{display:block;color:#e9dcbc;font-size:12.5px}
+#war .wh .vs{font-family:"Zen Old Mincho",serif;color:var(--red);font-size:22px}
+#war .wf{display:flex;justify-content:space-between;align-items:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));color:#e9dcbc;font-size:14px}
 #map svg .foc{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:12 7;animation:fd 1.1s linear infinite;pointer-events:none}
 @keyframes fd{to{stroke-dashoffset:-19}}
 .fac{cursor:pointer}
@@ -179,7 +213,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 <section id="start">
   <div class="hero wrap"><div class="fig" id="pmap"></div>
     <div class="ttl"><h1>紙一重の三国志</h1>
-      <p class="lead">184年、黄巾の乱。そこから五丈原までの50年。史実の分かれ道は43か所。大きくなりすぎた国には内通・大反乱・跡目争いが襲いかかり、形勢は何度でもひっくり返る。そこへ史実にない「異聞」（刺客、謀反、縁組み、一騎打ち、異民族、蜂起…）と大軍どうしの決戦が割りこむ。同じ歴史は二度と流れない。</p></div>
+      <p class="lead">184年、黄巾の乱。そこから五丈原までの50年。史実の分かれ道は43か所。大きくなりすぎた国には内通・大反乱・跡目争いが襲いかかり、形勢は何度でもひっくり返る。月ごとに進み、山や長江の守り、推しの国への命令、合戦の場面、天候を変える神の手もある。そこへ史実にない「異聞」（刺客、謀反、縁組み、一騎打ち、異民族、蜂起…）と大軍どうしの決戦が割りこむ。同じ歴史は二度と流れない。</p></div>
   </div>
   <div class="wrap">
     <div class="modes">
@@ -202,14 +236,16 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
     </div>
     <div class="row ctrl">
       <button class="btn" id="b-play" aria-label="再生と一時停止">止める</button>
-      <div class="seg" id="speed" aria-label="速さ"><button data-v="1400">遅</button><button data-v="650" class="on">普</button><button data-v="220">速</button><button data-v="0">一気</button></div>
+      <div class="seg" id="speed" aria-label="速さ"><button data-v="900">遅</button><button data-v="400" class="on">普</button><button data-v="140">速</button><button data-v="0">一気</button></div>
+      <button class="btn" id="b-oshi">推し</button>
+      <select id="warsel" aria-label="合戦を見る" style="min-height:40px;padding:6px 6px;font-size:14px"><option value="big">合戦：大戦</option><option value="oshi">合戦：推しも</option><option value="none">合戦：見ない</option></select>
       <span class="grow"></span>
       <button class="btn gold" id="b-hand" hidden>神の手</button>
       <button class="btn" id="b-quit">やめる</button>
     </div>
   </div>
   <div class="stage wrap">
-    <div><div class="fig" id="map"></div><div id="rinfo">州をさわると、くわしく見られる。</div></div>
+    <div><div class="fig" id="map"></div><div id="rinfo">州をさわると、くわしく見られる。山・関所・長江は守りやすく、平原は兵が増えやすい。</div></div>
     <div class="side">
       <div><h2>群雄 <small style="font-family:inherit;font-size:13px;color:var(--mute);font-weight:400">さわると所属の武将</small></h2><div id="share"></div><div class="facs" id="facs"></div></div>
       <div><h2>年代記</h2><ol id="log"></ol></div>
@@ -226,6 +262,8 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <div class="worlds" id="worlds"></div>
 </section>
 
+<div id="fuho"></div>
+<div class="veil" id="v-oshi" hidden><div class="sheet" id="oshi"></div></div>
 <div class="veil" id="v-fac" hidden><div class="sheet" id="fac"></div></div>
 <div class="veil" id="v-card" hidden><div class="sheet" id="card"></div></div>
 <div class="veil" id="v-hand" hidden><div class="sheet" id="hand"></div></div>
@@ -240,6 +278,15 @@ const REGS=[['涼州','武威',.9,2.6,5],['雍州','長安',2.5,3.5,7],['并州'
 const RG={};REGS.forEach(([n,c,x,y,b])=>RG[n]={n,c,x,y,b,a:[]});
 '涼州雍州 涼州漢中 雍州司隷 雍州漢中 雍州并州 并州司隷 并州冀州 并州幽州 幽州冀州 幽州遼東 遼東青州 冀州青州 冀州兗州 冀州司隷 青州兗州 青州徐州 司隷兗州 司隷豫州 司隷荊北 兗州豫州 兗州徐州 徐州豫州 徐州揚州 豫州揚州 豫州荊北 漢中益州 漢中荊北 益州荊北 益州荊南 益州交州 荊北揚州 荊北荊南 荊北江東 揚州江東 江東荊南 江東交州 荊南交州'.split(' ').forEach(p=>{const a=p.slice(0,2),b=p.slice(2);RG[a].a.push(b);RG[b].a.push(a)});
 const JING=['荊北','荊南'];
+const PM=p=>p>=1?1:p<=0?0:1-Math.pow(1-p,1/3);
+const TERR={涼州:'hills',雍州:'gate',并州:'mountain',幽州:'plain',遼東:'forest',冀州:'plain',青州:'hills',司隷:'castle',兗州:'plain',徐州:'river',豫州:'plain',漢中:'mountain',益州:'mountain',荊北:'river',揚州:'river',江東:'yangtze',荊南:'forest',交州:'forest'};
+const TDEF={mountain:1.45,gate:1.35,castle:1.3,yangtze:1.35,river:1.2,forest:1.15,hills:1.1,plain:1};
+const TGROW={plain:1.15,river:1.05,hills:1,castle:1,gate:.95,yangtze:1.05,forest:.9,mountain:.85};
+const TERN={mountain:'山岳',gate:'関所',castle:'都城',yangtze:'長江',river:'大河',forest:'密林',hills:'丘陵',plain:'平原'};
+const HORSE=['涼州','幽州','并州'];
+function tdef(f,to){const t=TERR[to];const br=S.wx&&S.wx.broken&&S.wx.broken[to]>=S.turn?.8:1;if(br<1)return(TDEF[t]||1)*br;if(t==='yangtze'&&f&&['荊北','荊南','揚州'].some(r=>S.reg[r].o===f))return 1.12;return TDEF[t]||1}
+function wxA(f,from,to){let m=1;const W=S.wx||{};if(W.wind&&W.wind.f===f&&S.turn<=W.wind.u)m*=1.25;if(W.rain&&W.rain[to]>=S.turn)m*=.78;if(from&&HORSE.includes(from)&&['plain','hills'].includes(TERR[to]))m*=1.1;return m}
+function wxD(d,to){let m=1;const W=S.wx||{};if(W.wind&&W.wind.f===d&&S.turn<=W.wind.u)m*=1.1;return m}
 const CH=`霊帝|han|156|189|0|184|20|30|20|司隷|heir,L,fix
 献帝|han|181|234|0|184|10|50|20|司隷|emp,L
 何進|han|140|189|1|184|50|40|60|豫州|
@@ -374,7 +421,7 @@ function era(y){
   let F=fa(S.emp.dyn);if(!F||!F.dyn){F=Object.values(S.F).filter(f=>f.alive&&f.dyn).sort((a,b)=>regs(b.id).length-regs(a.id).length)[0]}
   if(!F)return'';const d=F.dyn,list=DYNERA[d.n]||d.eras;const k=Math.floor((y-d.y)/6);return list[k%list.length]+kn((y-d.y)%6+1)+'年';
 }
-function log(x,k){S.log.push({y:S.y,s:S.s,x,k:k||''});HOOK.log(S.log[S.log.length-1])}
+function log(x,k){S.log.push({y:S.y,s:S.s,m:S.m,x,k:k||''});HOOK.log(S.log[S.log.length-1])}
 function newChar(d){
   const c=Object.assign({},d,{alive:true,f:null,joined:false,loy:d.fl.includes('L')?100:d.fl.includes('d')?55:75});
   if(d.fl.includes('fix'))c.death=d.hd;
@@ -395,7 +442,7 @@ function topF(){const L=landed().sort((a,b)=>regs(b.id).length-regs(a.id).length
 const shareOf=f=>regs(f).length/18;
 function distFrom(f,src){const d={};d[src]=0;const q=[src];while(q.length){const r=q.shift();for(const m of RG[r].a)if(d[m]==null&&S.reg[m].o===f){d[m]=d[r]+1;q.push(m)}}return d}
 function newGame(seed,mode){
-  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,turn:0,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],ibs:[],ibcd:{},forceIb:[],flags:{},pend:[],done:{},end:null,flash:{},acts:0,nid:0};
+  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,m:0,turn:0,wx:{rain:{},wind:null},oshi:null,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],ibs:[],ibcd:{},forceIb:[],flags:{},pend:[],done:{},end:null,flash:{},acts:0,nid:0};
   for(let i=0;i<7;i++)R();
   CH.forEach(d=>S.C[d.n]=newChar(d));
   REGS.forEach(([n,,,,b])=>S.reg[n]={o:'han',t:Math.round(b*.7*10)/10});
@@ -475,8 +522,8 @@ function rehost(F,ex){
 function cmd(f){const g=Object.values(S.C).filter(c=>c.alive&&c.f===f&&age(c)>=16&&!c.fl.includes('emp'));if(!g.length)return null;g.sort((a,b)=>b.lead-a.lead);return pick(g.slice(0,3))}
 function battle(f,from,to,sent,force){
   const d=S.reg[to].o,ca=cmd(f),cd=d?cmd(d):null;
-  const A=sent*(1+(ca?ca.lead:40)/250)*(.7+.6*R())*(regs(f).length>=9?.88:1);
-  const DL=d&&S.F[d]&&S.C[S.F[d].lead];const D=(S.reg[to].t*1.25+.4)*(d&&S.F[d]&&S.F[d].cap===to?1.25:1)*(DL&&DL.lead>=90?1.15:1)*(1+(cd?cd.lead:40)/250)*(.7+.6*R())*(d&&S.F[d]&&!S.F[d].guest&&regs(d).length<=2?1.25:1);
+  const A=sent*(1+(ca?ca.lead:40)/250)*(.7+.6*R())*(regs(f).length>=9?.88:1)*wxA(f,from,to);
+  const DL=d&&S.F[d]&&S.C[S.F[d].lead];const D=(S.reg[to].t*1.25+.4)*(d&&S.F[d]&&S.F[d].cap===to?1.25:1)*(DL&&DL.lead>=90?1.15:1)*(1+(cd?cd.lead:40)/250)*(.7+.6*R())*(d&&S.F[d]&&!S.F[d].guest&&regs(d).length<=2?1.25:1)*tdef(f,to)*wxD(d,to);
   if(from)S.reg[from].t=Math.max(.5,S.reg[from].t-sent);else S.F[f].tr=Math.max(0,S.F[f].tr-sent);
   const who=`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}`;
   const win=force==null?A>D:force;
@@ -500,9 +547,9 @@ const BF={涼州:'武威',雍州:'長安',并州:'晋陽',幽州:'易京',遼東
 async function bigBattle(f,from,to,sent){
   const d=S.reg[to].o,ca=cmd(f),cd=cmd(d);const DL=S.C[S.F[d].lead];
   const A=sent*(1+(ca?ca.lead:40)/250),D=(S.reg[to].t*1.25+.4)*(S.F[d].cap===to?1.25:1)*(DL&&DL.lead>=90?1.15:1)*(1+(cd?cd.lead:40)/250);
-  const Ae=Math.pow(A*(regs(f).length>=9?.88:1),1.4),De=Math.pow(D*(regs(d).length<=2?1.25:1),1.4);const p=clamp(Ae/(Ae+De),.12,.88);S.lastBig=S.y;S.big=(S.big||0)+1;
+  const Ae=Math.pow(A*(regs(f).length>=9?.88:1)*wxA(f,from,to),1.4),De=Math.pow(D*(regs(d).length<=2?1.25:1)*tdef(f,to)*wxD(d,to),1.4);const p=clamp(Ae/(Ae+De),.12,.88);S.lastBig=S.y;S.big=(S.big||0)+1;
   const e={t:BF[to],q:`${fname(f)}の大軍${Math.round(sent)}万、${to}へ。${fname(d)}は守りきれるか`,g:[{t:`${fname(f)}の軍に追い風を`,c:10,d:.15},{t:`${fname(d)}に援軍を急がせる`,c:10,d:-.15},{t:`${ca?ca.n:fname(f)}の陣に疫病を`,c:15,d:-.2},{t:`${fname(d)}の城内に裏切りを`,c:15,d:.2}]};
-  const info={e,p,q:e.q,big:{f,d,to,ca:ca&&ca.n,cd:cd&&cd.n},A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:e.q,big:{f,d,to,ca:ca&&ca.n,cd:cd&&cd.n},A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年${S.m+1}月`};
   const r=await decideRoll(info,p,false);
   log(`【${e.t}】${info[r.res]}`,'big');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.bigs=S.bigs||[];S.bigs.push(r.res);
@@ -516,17 +563,21 @@ async function landAI(F){
   const n=regs(F.id).length;if(!n)return;
   const tries=n>=7?2:1;
   for(let k=0;k<tries;k++){
-    let ag=(S.y>=190?Math.min(1,(S.y-189+S.s/4)/5):1)*F.aggr*.55*(F.id===S.topF&&shareOf(F.id)>=.4?.8:1)+(F.flags.north?.2:0)+(F.flags.revenge?.15:0);if(n>=7)ag*=.75;
+    let ag=(S.y>=190?Math.min(1,(S.y-189+S.m/12)/5):1)*F.aggr*.55*(F.id===S.topF&&shareOf(F.id)>=.4?.8:1)+(F.flags.north?.2:0)+(F.flags.revenge?.15:0);if(n>=7)ag*=.75;
     if(S.y<190&&F.id==='han')ag=.75;
     const h0=HT0[F.lead];const ht=typeof h0==='function'?h0(S.y):h0||[];
-    if(R()>ag)continue;
+    const OS=S.oshi&&S.oshi.f===F.id?S.oshi:null;
+    if(OS&&OS.o==='defend')return;
+    if(OS&&OS.o==='expand')ag*=1.6;if(OS&&OS.o==='attack'){ag*=1.8;if(OS.t&&isAlly(F.id,OS.t)){S.ally=S.ally.filter(p=>!(p.includes(F.id)&&p.includes(OS.t)));log(`${fname(F.id)}は${fname(OS.t)}との盟約を破り、兵を向ける`,'war')}}
+    if(R()>PM(Math.min(.95,ag)))continue;
     let best=null;
     for(const r of regs(F.id)){const t=S.reg[r].t;if(t<1.5)continue;
       for(const m of RG[r].a){const o=S.reg[m].o;if(o===F.id)continue;if(o&&isAlly(F.id,o))continue;
         if(o&&S.F[o]&&S.F[o].guest)continue;
         if(S.y<190&&!((F.id==='han'&&o==='kokin')||(F.id==='kokin'&&o==='han')))continue;
         for(const G of Object.values(S.F))if(G.alive&&G.guest&&G.host===F.id&&o===null);
-        const sent=t*.75;let sc=sent/(S.reg[m].t*1.3+.6);
+        const sent=t*.75;let sc=sent/(S.reg[m].t*1.3*tdef(F.id,m)+.6);
+        if(OS&&OS.o==='attack'&&OS.t){sc*=o===OS.t?2.2:.25}
         if(!o)sc*=1.6;
         if(F.flags.north&&o==='cao')sc*=1.5;
         if(F.flags.revenge&&o==='sun')sc*=1.6;
@@ -538,22 +589,22 @@ async function landAI(F){
         if(!best||sc>best.sc)best={sc,r,m,sent};
       }}
     if(best&&best.sc>1.1+R()*.5+(F.aggr<.16?.9:0)){const o=S.reg[best.m].o;
-      if(o&&S.y>=192&&S.lastBig!==S.y&&best.sent>=6&&regs(F.id).length>=3&&regs(o).length>=2)await bigBattle(F.id,best.r,best.m,best.sent);else battle(F.id,best.r,best.m,best.sent)}
+      if(o&&S.y>=192&&S.lastBig!==S.y&&best.sent>=6&&regs(F.id).length>=3&&regs(o).length>=2)await bigBattle(F.id,best.r,best.m,best.sent);else{const w=battle(F.id,best.r,best.m,best.sent);if(HOOK.war)await HOOK.war({f:F.id,d:o,to:best.m,from:best.r,win:w,sent:best.sent})}}
   }
 }
 function guestAI(F){
   if(!F.lead)return;
   if(!F.host||!fa(F.host)||S.F[F.host].guest)rehost(F);
   if(!F.host)return;
-  F.tr=Math.min(F.tr+.2,F.id==='liu'?4.5:6);
+  F.tr=Math.min(F.tr+.2/3,F.id==='liu'?4.5:6);
   if(S.reg[F.at].o!==F.host){const rs=regs(F.host);if(!rs.length){rehost(F);if(!F.host)return}else F.at=pick(rs)}
   if(S.y<190)return;
-  const LC=S.C[F.lead];if(R()<.13+(LC&&LC.fl.includes('treach')?.05:0)+(LC&&LC.lead>=85?.06:0)){
+  const LC=S.C[F.lead];if(R()<PM(.13+(LC&&LC.fl.includes('treach')?.05:0)+(LC&&LC.lead>=85?.06:0))){
     const opts=RG[F.at].a.filter(m=>{const o=S.reg[m].o;return o!==F.host&&(!o||(!isAlly(o,F.host)&&!(S.F[o]&&S.F[o].guest)))&&F.tr>S.reg[m].t*1.05});
     if(opts.length){const m=pick(opts);battle(F.id,null,m,F.tr*.9);return}
   }
-  if(S.C[F.lead]&&S.C[F.lead].fl.includes('treach')&&R()<.07&&S.reg[F.at].t<F.tr){const at=F.at,h=F.host;log(`${F.lead}が主の${fname(h)}を裏切り、${at}を奪う`,'war');give(at,F.id,F.tr);return}
-  if(R()<(F.id==='liu'&&S.y>=199&&F.host!=='liubiao'&&fa('liubiao')?.08:.03)){const old=F.host;rehost(F,old);if(F.host&&F.host!==old)log(`${F.lead}は${fname(old)}のもとを去り、${fname(F.host)}を頼る`)}
+  if(S.C[F.lead]&&S.C[F.lead].fl.includes('treach')&&R()<PM(.07)&&S.reg[F.at].t<F.tr){const at=F.at,h=F.host;log(`${F.lead}が主の${fname(h)}を裏切り、${at}を奪う`,'war');give(at,F.id,F.tr);return}
+  if(R()<PM(F.id==='liu'&&S.y>=199&&F.host!=='liubiao'&&fa('liubiao')?.08:.03)){const old=F.host;rehost(F,old);if(F.host&&F.host!==old)log(`${F.lead}は${fname(old)}のもとを去り、${fname(F.host)}を頼る`)}
 }
 function split(){
   const hj=!!S.flags.hejin;
@@ -610,27 +661,27 @@ function joins(){
   for(const c of Object.values(S.C)){
     if(!c.alive)continue;
     if(!c.joined){if(S.y<c.debut)continue;if(c.wait){if(S.y>=211||!al('劉備')){c.wait=false;c.debut=S.y}else continue}resolveJoin(c);continue}
-    if(c.f==null&&R()<.15){const o=S.reg[c.home]?S.reg[c.home].o:null;if(c.fl.includes('toLiu')&&fa('liu'))join(c.n,'liu');else if(o&&fa(o))join(c.n,o);else{const fs=Object.values(S.F).filter(F=>F.alive&&F.lead);if(fs.length)join(c.n,pick(fs).id)}}
-    if(c.fl.includes('toLiu')&&c.f&&c.f!=='liu'&&fa('liu')&&isLead('劉備','liu')&&!S.F.liu.guest&&R()<.08&&lead(c.f)!==c.n){c.f='liu';log(`${c.n}、劉備のもとへ駆けつける`)}
+    if(c.f==null&&R()<PM(.15)){const o=S.reg[c.home]?S.reg[c.home].o:null;if(c.fl.includes('toLiu')&&fa('liu'))join(c.n,'liu');else if(o&&fa(o))join(c.n,o);else{const fs=Object.values(S.F).filter(F=>F.alive&&F.lead);if(fs.length)join(c.n,pick(fs).id)}}
+    if(c.fl.includes('toLiu')&&c.f&&c.f!=='liu'&&fa('liu')&&isLead('劉備','liu')&&!S.F.liu.guest&&R()<PM(.08)&&lead(c.f)!==c.n){c.f='liu';log(`${c.n}、劉備のもとへ駆けつける`)}
   }
 }
 function deaths(){
   for(const c of Object.values(S.C)){
-    if(!c.alive||S.y<c.death||R()>.33)continue;
+    if(!c.alive||S.y<c.death||R()>PM(.33))continue;
     if(c.n==='諸葛亮'&&c.f==='liu'&&!S.done.gojo){if(!S.pend.includes('gojo'))S.pend.push('gojo');continue}
     kill(c.n,c.v&&S.y>c.hd?'病に倒れる':'病没');
   }
 }
 function growth(){
-  for(const [r] of REGS){const g=S.reg[r];if(!g.o)continue;const b=RG[r].b;let inc=.15+b*.035;if(S.emp.h===g.o&&!S.emp.dep)inc*=1.1;const LL=S.F[g.o]&&S.C[S.F[g.o].lead];if(LL&&LL.lead>=90)inc*=1.15;g.t=Math.min(b*2.2+2,g.t+inc)}
+  for(const [r] of REGS){const g=S.reg[r];if(!g.o)continue;const b=RG[r].b;let inc=(.15+b*.035)/3*(TGROW[TERR[r]]||1)*(S.oshi&&S.oshi.f===g.o&&S.oshi.o==='defend'?1.6:1)*(S.wx&&S.wx.rain&&S.wx.rain[r]>=S.turn?1.15:1);if(S.emp.h===g.o&&!S.emp.dep)inc*=1.1;const LL=S.F[g.o]&&S.C[S.F[g.o].lead];if(LL&&LL.lead>=90)inc*=1.15;g.t=Math.min(b*2.2+2,g.t+inc)}
   for(const F of Object.values(S.F)){if(!F.alive||F.guest)continue;
     for(const r of regs(F.id)){const g=S.reg[r];const front=RG[r].a.some(m=>S.reg[m].o!==F.id);if(front||g.t<=3)continue;
-      const to=RG[r].a.filter(m=>S.reg[m].o===F.id&&RG[m].a.some(k=>S.reg[k].o!==F.id));if(to.length){const m=pick(to);const mv=(g.t-2)*.5;g.t-=mv;S.reg[m].t+=mv}}}
+      const to=RG[r].a.filter(m=>S.reg[m].o===F.id&&RG[m].a.some(k=>S.reg[k].o!==F.id));if(to.length){const m=pick(to);const mv=(g.t-2)*.2;g.t-=mv;S.reg[m].t+=mv}}}
 }
 function diplomacy(){
   if(S.y<191)return;
-  S.ally=S.ally.filter(p=>{if(p[2]&&S.y>=p[2]&&p[3]!==1&&(p[0]==='cao'&&p[1]==='ys')){log('曹操と袁紹の仲が決裂する');return false}if(R()<.04&&!(p[2]&&S.y<p[2])){if(fa(p[0])&&fa(p[1]))log(`${fname(p[0])}と${fname(p[1])}の盟約がやぶれる`);return false}return fa(p[0])&&fa(p[1])});
-  if(S.s!==0)return;
+  S.ally=S.ally.filter(p=>{if(p[2]&&S.y>=p[2]&&p[3]!==1&&(p[0]==='cao'&&p[1]==='ys')){log('曹操と袁紹の仲が決裂する');return false}if(R()<PM(.04)&&!(p[2]&&S.y<p[2])){if(fa(p[0])&&fa(p[1]))log(`${fname(p[0])}と${fname(p[1])}の盟約がやぶれる`);return false}return fa(p[0])&&fa(p[1])});
+  if(S.m!==0)return;
   const L=Object.values(S.F).filter(F=>F.alive&&!F.guest&&regs(F.id).length);
   L.sort((a,b)=>regs(b.id).length-regs(a.id).length);
   const top=L[0];if(!top)return;
@@ -649,22 +700,22 @@ function declare(F,how){const n=dynName(F);F.dyn={n,y:S.y,eras:shuffle(ERAPOOL).
 function dynasties(){
   if(S.y<195)return;
   const H=fa(S.emp.h);
-  if(!S.emp.dep&&H&&!H.guest&&H.lead&&H.lead!==S.emp.recv&&regs(H.id).length>=4&&S.y>=205&&R()<.3){
+  if(!S.emp.dep&&H&&!H.guest&&H.lead&&H.lead!==S.emp.recv&&regs(H.id).length>=4&&S.y>=205&&R()<PM(.3)){
     S.emp.dep=true;const n=dynName(H);H.dyn={n,y:S.y,eras:shuffle(ERAPOOL).slice(0,4)};S.emp.dyn=H.id;
     log(`献帝は${H.lead}に位を譲る。四百年の漢はここに終わり、${n}が建つ`,'dyn');if(al('献帝'))S.C['献帝'].f=null;return;
   }
-  if(!S.emp.dep&&!S.emp.h&&S.y>=197){const o=S.reg[S.emp.at].o;if(o&&fa(o)&&!S.F[o].guest&&R()<.25)setEmp(o)}
+  if(!S.emp.dep&&!S.emp.h&&S.y>=197){const o=S.reg[S.emp.at].o;if(o&&fa(o)&&!S.F[o].guest&&R()<PM(.25))setEmp(o)}
   if(!S.emp.dep)return;
   for(const F of Object.values(S.F)){
     if(!F.alive||F.guest||F.dyn||!F.lead||regs(F.id).length<3)continue;
     const p=house(F.lead)==='劉'&&!Object.values(S.F).some(G=>G.dyn&&G.dyn.n==='漢')?.22:F.lead.startsWith('孫')?.06:.04;
-    if(R()<p)declare(F);
+    if(R()<PM(p))declare(F);
   }
 }
 function rebellion(){
   if(S.y<192)return;
   for(const F of Object.values(S.F)){
-    if(!F.alive||F.guest)continue;const rs=regs(F.id);if(rs.length<6||R()>.035*(rs.length-5)+(shareOf(F.id)>=.45?.05:0))continue;
+    if(!F.alive||F.guest)continue;const rs=regs(F.id);if(rs.length<6||R()>PM(.035*(rs.length-5)+(shareOf(F.id)>=.45?.05:0)))continue;
     const g=Object.values(S.C).filter(c=>c.alive&&c.f===F.id&&c.loy<75&&c.lead>=68&&c.n!==F.lead&&!F.heirs.includes(c.n));
     const r=rs.filter(x=>x!==F.cap);if(!g.length||!r.length)continue;
     const c=pick(g),at=pick(r);const id='x'+(++S.nid);
@@ -919,7 +970,7 @@ const IB=[
 async function fireIbun(ib,x){
   const la=ib.la(x),lb=ib.lb(x),p=clamp(ib.p(x),.05,.95);
   const e={t:ib.t(x),q:ib.q(x),g:[{t:`「${la}」へ天の力を`,c:10,d:.18},{t:`「${lb}」へ天の力を`,c:10,d:-.18}]};
-  const info={e,p,q:e.q,x,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:e.q,x,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年${S.m+1}月`};
   const r=await decideRoll(info,p,false);
   log(`【${e.t}】${info[r.res]}`,'ibun');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.ibs.push(ib.id+r.res);if(r.res==='A')ib.a(x);else ib.b(x);
@@ -930,8 +981,8 @@ async function ibun(){
   while(S.forceIb&&S.forceIb.length){const q=S.forceIb.shift();const b=IB.find(z=>z.id===q.id);const x=b&&b.prep?b.prep(q.x):null;if(x){await fireIbun(b,x);if(S.end)return}}
   const T=topF(),sh=T?shareOf(T.id):0;
   const D=['uragiri','ankun','taieki','gouju','eiyu','hanran'];
-  if(sh>=.44&&S.s===2&&R()<.45){for(const b of shuffle(IB.filter(b=>D.includes(b.id)))){if(S.ibcd[b.id]>S.y)continue;const x=b.cond();if(x){S.ibcd[b.id]=S.y+2;await fireIbun(b,x);return}}}
-  if(R()>.13+(sh>=.4?.12:0)+(sh>=.55?.12:0))return;
+  if(sh>=.44&&S.m===7&&R()<.45){for(const b of shuffle(IB.filter(b=>D.includes(b.id)))){if(S.ibcd[b.id]>S.y)continue;const x=b.cond();if(x){S.ibcd[b.id]=S.y+2;await fireIbun(b,x);return}}}
+  if(R()>PM(.13+(sh>=.4?.12:0)+(sh>=.55?.12:0)))return;
   const W={kouga:.35,inago:.55,ekibyo:.55,konin:.8,suisei:.7};
   for(const b of shuffle(IB)){if(b.id==='bunretsu'||S.ibcd[b.id]>S.y)continue;const w=D.includes(b.id)?(sh>=.4?1.8:sh>=.3?.9:.2):(W[b.id]||1)*(sh>=.4?.6:1);if(R()>w)continue;const x=b.cond();if(x){S.ibcd[b.id]=S.y+(D.includes(b.id)?3:4);await fireIbun(b,x);return}}
 }
@@ -951,7 +1002,7 @@ async function decideRoll(info,p,canSkip){
 }
 async function fire(e){
   const p=clamp(val(e.p),.03,.97);
-  const info={e,p,q:val(e.q),A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:val(e.q),A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年${S.m+1}月`};
   const r=await decideRoll(info,p,true);
   S.done[e.id]=r.res;S.hist.push({y:S.y,s:S.s,id:e.id,t:e.t,res:r.res,x:info[r.res],q:info.q,god:r.god?1:0});
   log(`【${e.t}】${info[r.res]}`,r.res==='A'?'hist':'div');
@@ -972,7 +1023,7 @@ function landed(){return Object.values(S.F).filter(F=>F.alive&&!F.guest&&regs(F.
 function checkEnd(){
   const L=landed();
   if(L.length===1&&S.y>=190&&regs(L[0].id).length===18){finish(L[0].id);return}
-  if(S.y===234&&S.s===3)finish(null);
+  if(S.y===234&&S.m===11)finish(null);
 }
 function shape(){
   const L=landed().map(F=>({id:F.id,n:regs(F.id).length})).sort((a,b)=>b.n-a.n);
@@ -1000,24 +1051,25 @@ function fingerprint(){
 }
 async function turn(){
   if(S.end)return;
-  if(S.y===190&&S.s===0)split();
+  if(S.y===190&&S.m===0)split();
   joins();
   deaths();
   await events();if(S.end)return;
   await ibun();if(S.end)return;
   for(const F of shuffle(Object.values(S.F).filter(F=>F.alive)))if(F.alive){if(F.guest)guestAI(F);else await landAI(F)}
   rebellion();growth();diplomacy();dynasties();
-  if(S.y>=192&&S.s===0){const L=landed().map(F=>[F.id,regs(F.id).length]).sort((a,b)=>b[1]-a[1]);if(L.length&&L[0][1]>=4&&L[0][1]>(L[1]?L[1][1]:0)){if(S.topF&&S.topF!==L[0][0]&&fa(S.topF))log(`形勢逆転――${fname(L[0][0])}が${fname(S.topF)}を抜き、天下第一の勢力となる`,'dyn');else if(S.topF&&S.topF!==L[0][0])log(`${fname(L[0][0])}が天下第一の勢力となる`,'dyn');S.topF=L[0][0]}}
+  if(S.y>=192&&S.m===0){const L=landed().map(F=>[F.id,regs(F.id).length]).sort((a,b)=>b[1]-a[1]);if(L.length&&L[0][1]>=4&&L[0][1]>(L[1]?L[1][1]:0)){if(S.topF&&S.topF!==L[0][0]&&fa(S.topF))log(`形勢逆転――${fname(L[0][0])}が${fname(S.topF)}を抜き、天下第一の勢力となる`,'dyn');else if(S.topF&&S.topF!==L[0][0])log(`${fname(L[0][0])}が天下第一の勢力となる`,'dyn');S.topF=L[0][0]}}
   if(S.y<190){if(!fa('kokin')){}}
   checkEnd();if(S.end)return;
-  S.turn++;S.s++;if(S.s>3){S.s=0;S.y++}
+  S.turn++;S.m++;if(S.m>11){S.m=0;S.y++}S.s=Math.floor(S.m/3);
+  if(S.oshi&&!fa(S.oshi.f)){log(`推しの${S.oshi.n||'国'}は滅びた`,'dyn');S.oshi=null}
 }
 /*ENDSIM*/
 
 /* ---------- UI ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let speed=650,paused=false,running=false,resumeFn=null,mode='watch',busy=false;
+let speed=400,paused=false,running=false,resumeFn=null,mode='watch',busy=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let snapS=null;
 function px(W,H,x,y){const p=26;return[p+(x-.5)/8.7*(W-2*p),p+(y-.25)/8.5*(H-2*p)]}
@@ -1039,6 +1091,15 @@ function drawMap0(host,st){
     s+=`<path d="M${c.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}Z" fill="${F?F.col:'#2b322e'}" fill-opacity="${F?.78:1}" stroke="${hit?'var(--red)':'#0d110f'}" stroke-width="${hit?3:1.6}" stroke-linejoin="round" data-r="${n}" style="cursor:pointer"/>`});
   s+=`<path d="${smooth(HUANG.map(p=>P(...p)))}" fill="none" stroke="#d7c48a" stroke-width="3" stroke-linecap="round" opacity=".45" style="pointer-events:none"/>`;
   s+=`<path d="${smooth(CHANG.map(p=>P(...p)))}" fill="none" stroke="#9fd0e6" stroke-width="4" stroke-linecap="round" opacity=".55" style="pointer-events:none"/>`;
+  {const gr=Math.max(10,Math.min(14,W/40));for(const r of Object.values(RG)){const [x,y]=P(r.x,r.y);const gx=x-gr*2.3,gy=y+gr*1.2;const t=TERR[r.n];let g='';
+    if(t==='mountain')g=`<path class="f" d="M${gx-gr},${gy+gr*.6} L${gx-gr*.35},${gy-gr*.5} L${gx+gr*.2},${gy+gr*.6}Z M${gx-gr*.1},${gy+gr*.6} L${gx+gr*.5},${gy-gr*.8} L${gx+gr*1.1},${gy+gr*.6}Z"/>`;
+    else if(t==='gate')g=`<path d="M${gx-gr},${gy+gr*.6} V${gy-gr*.4} H${gx+gr} V${gy+gr*.6} M${gx-gr*.4},${gy+gr*.6} V${gy} Q${gx},${gy-gr*.5} ${gx+gr*.4},${gy} V${gy+gr*.6}"/>`;
+    else if(t==='castle')g=`<path d="M${gx-gr},${gy+gr*.6} V${gy-gr*.3} h${gr*.4} v-${gr*.3} h${gr*.4} v${gr*.3} h${gr*.4} v-${gr*.3} h${gr*.4} v${gr*.3} h${gr*.4} V${gy+gr*.6}Z"/>`;
+    else if(t==='river'||t==='yangtze')g=`<path d="M${gx-gr},${gy-gr*.2} q${gr*.33},-${gr*.4} ${gr*.66},0 t${gr*.66},0 t${gr*.66},0 M${gx-gr},${gy+gr*.35} q${gr*.33},-${gr*.4} ${gr*.66},0 t${gr*.66},0 t${gr*.66},0"/>`;
+    else if(t==='forest')g=`<path class="f" d="M${gx-gr*.6},${gy-gr*.7} L${gx-gr*1.1},${gy+gr*.3} H${gx-gr*.1}Z M${gx+gr*.4},${gy-gr*.8} L${gx-gr*.1},${gy+gr*.3} H${gx+gr*.9}Z"/>`;
+    else if(t==='hills')g=`<path d="M${gx-gr},${gy+gr*.4} Q${gx-gr*.5},${gy-gr*.5} ${gx},${gy+gr*.4} Q${gx+gr*.5},${gy-gr*.5} ${gx+gr},${gy+gr*.4}"/>`;
+    else g=`<path d="M${gx-gr*.8},${gy+gr*.4} l${gr*.15},-${gr*.6} M${gx-gr*.2},${gy+gr*.4} l${gr*.15},-${gr*.7} M${gx+gr*.4},${gy+gr*.4} l${gr*.15},-${gr*.6}"/>`;
+    s+=`<g class="tg">${g}</g>`}}
   if(st===S&&FOCUS.length)REGS.forEach(([n],i)=>{if(!FOCUS.includes(n))return;const c=cells[i];s+=`<path class="foc" d="M${c.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}Z"/>`});
   const rad=Math.max(11,Math.min(16,W/34));
   for(const r of Object.values(RG)){const g=st.reg[r.n];const [x,y]=P(r.x,r.y);
@@ -1054,9 +1115,9 @@ function drawMap0(host,st){
     let cx=0,cy=0;rs.forEach(i=>{const q=P(REGS[i][2],REGS[i][3]);cx+=q[0];cy+=q[1]});cx/=rs.length;cy/=rs.length;
     let best=rs[0],bd=1e9;rs.forEach(i=>{const q=P(REGS[i][2],REGS[i][3]);const d=(q[0]-cx)**2+(q[1]-cy)**2;if(d<bd){bd=d;best=i}});
     const q=P(REGS[best][2],REGS[best][3]);const lx=q[0],ly=q[1]-rad-7;
-    const nm=fname(F.id);const fz=Math.round(Math.min(26,14+rs.length*1.6));
-    s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${fz}" font-weight="900" fill="#fff" style="pointer-events:none;stroke:#0b0e0c;stroke-width:${fz>18?6:5}px;font-family:'Zen Old Mincho',serif">${esc(nm)}</text>`}
-  s+='</svg>';host.innerHTML=s;
+    const nm=(st.oshi&&st.oshi.f===F.id?'★':'')+fname(F.id);const fz=Math.round(Math.min(26,14+rs.length*1.6));
+    s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${fz}" font-weight="900" fill="${st.oshi&&st.oshi.f===F.id?'#f6d98c':'#fff'}" style="pointer-events:none;stroke:#0b0e0c;stroke-width:${fz>18?6:5}px;font-family:'Zen Old Mincho',serif">${esc(nm)}</text>`}
+  s+='</svg>';host.innerHTML=s;if(host.id==='map'){const fx=document.createElement('div');fx.id='mapfx';host.appendChild(fx)}
 }
 let FOCUS=[];
 const HN={};try{HEROES.forEach(h=>{if(!HN[h.n])HN[h.n]=h})}catch(e){}
@@ -1105,25 +1166,25 @@ function facSheet(id){const F=S.F[id];if(!F)return;const ms=Object.values(S.C).f
   $('#v-fac').hidden=false;$('#fac-x').onclick=()=>$('#v-fac').hidden=true}
 $('#v-fac').addEventListener('click',e=>{if(e.target.id==='v-fac')$('#v-fac').hidden=true});
 function tick(){if(!S)return;
-  $('#d-y').textContent=`${S.y}年 ${SEASON[S.s]}`;$('#d-e').textContent=era(S.y);
+  $('#d-y').textContent=`${S.y}年 ${S.m+1}月`;$('#d-e').textContent=era(S.y);
   drawMap($('#map'),S);
   const L=Object.values(S.F).filter(F=>F.alive&&F.lead&&(F.guest||regs(F.id).length)).map(F=>({F,n:regs(F.id).length,t:troops(F.id)})).sort((a,b)=>b.n-a.n||b.t-a.t);
   $('#share').innerHTML=L.filter(x=>x.n).map(x=>`<i style="width:${x.n/18*100}%;background:${x.F.col}" title="${esc(fname(x.F.id))}"></i>`).join('');
-  $('#facs').innerHTML=L.slice(0,12).map(x=>`<div class="fac" data-f="${esc(x.F.id)}" title="所属の武将を見る"><span class="chip" style="background:${x.F.col}"></span><span class="nm"><b>${esc(fname(x.F.id))}</b><span class="fc">${Object.values(S.C).filter(c=>c.alive&&c.f===x.F.id&&!c.fl.includes('emp')).sort((a,b)=>(b.n===x.F.lead)-(a.n===x.F.lead)||(b.war+b.lead)-(a.war+a.lead)).slice(0,4).map(c=>`<img alt="" title="${esc(c.n)}" src="${face(c.n)}">`).join('')}</span>${x.F.dyn||x.F.id==='han'||x.F.id==='kokin'?`<em>${esc(x.F.lead||'')}</em>`:''}${x.F.guest?`<em>流浪・${esc(x.F.host?fname(x.F.host):'')}に身を寄せる</em>`:''}</span><span class="n">${x.n?x.n+'州':''}</span><span class="n">${Math.round(x.t)}万</span></div>`).join('');
+  $('#facs').innerHTML=L.slice(0,12).map(x=>`<div class="fac" data-f="${esc(x.F.id)}" title="所属の武将を見る"><span class="chip" style="background:${x.F.col}"></span><span class="nm"><b>${S.oshi&&S.oshi.f===x.F.id?'★':''}${esc(fname(x.F.id))}</b><span class="fc">${Object.values(S.C).filter(c=>c.alive&&c.f===x.F.id&&!c.fl.includes('emp')).sort((a,b)=>(b.n===x.F.lead)-(a.n===x.F.lead)||(b.war+b.lead)-(a.war+a.lead)).slice(0,4).map(c=>`<img alt="" title="${esc(c.n)}" src="${face(c.n)}">`).join('')}</span>${x.F.dyn||x.F.id==='han'||x.F.id==='kokin'?`<em>${esc(x.F.lead||'')}</em>`:''}${x.F.guest?`<em>流浪・${esc(x.F.host?fname(x.F.host):'')}に身を寄せる</em>`:''}</span><span class="n">${x.n?x.n+'州':''}</span><span class="n">${Math.round(x.t)}万</span></div>`).join('');
 }
 function addLog(e){
   const li=document.createElement('li');
   const mk=e.k==='ibun'?'<span class="mk g" style="background:#6fa3c9">聞</span>':e.k==='big'?'<span class="mk h">戦</span>':e.k==='hist'?'<span class="mk h">史</span>':e.k==='div'?'<span class="mk d">異</span>':e.k==='god'?'<span class="mk g">神</span>':'';
-  li.className='k-'+(e.k||'n');li.innerHTML=`<time>${e.y}年${SEASON[e.s]}</time><span>${mk}${esc(e.x)}</span>`;
+  li.className='k-'+(e.k||'n');li.innerHTML=`<time>${e.y}年${e.m!=null?(e.m+1)+'月':SEASON[e.s]}</time><span>${mk}${esc(e.x)}</span>`;
   const ol=$('#log');ol.prepend(li);while(ol.children.length>400)ol.lastChild.remove();
 }
 function show(id){['#start','#game','#book'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 function setPlay(){$('#b-play').textContent=paused?'進める':'止める'}
 async function waitIfPaused(){while(paused)await new Promise(r=>resumeFn=r)}
-function dur(ms){return speed===0?0:ms*(speed/650)}
+function dur(ms){return speed===0?0:ms*Math.max(.35,speed/400)}
 function pctTxt(p){return Math.round(p*100)+'%'}
 /* event card */
-HOOK.log=e=>{if(!busyRender)addLog(e);if(e.k==='dyn'&&speed!==0&&S&&!S.end){const m=e.x.match(/^形勢逆転――(.+)$/);const m2=/二つに割れ/.test(e.x);if(m||m2)banner(m?'形勢逆転':'国が割れる',m?m[1]:e.x)}};let busyRender=false;
+HOOK.log=e=>{if(!busyRender)addLog(e);if(e.k==='death'&&speed!==0&&S&&!S.end&&!$('#game').hidden)fuho(e.x);if(e.k==='dyn'&&speed!==0&&S&&!S.end){const m=e.x.match(/^形勢逆転――(.+)$/);const m2=/二つに割れ/.test(e.x);if(m||m2)banner(m?'形勢逆転':'国が割れる',m?m[1]:e.x)}};let busyRender=false;
 function banner(t,sub){const old=document.getElementById('banner');if(old)old.remove();const d=document.createElement('div');d.id='banner';d.innerHTML=`<b>${esc(t)}</b><span>${esc(sub)}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
 HOOK.decide=async info=>{
   if(mode==='watch'&&speed===0)return null;
@@ -1152,6 +1213,7 @@ HOOK.result=async(info,r)=>{
   $('#cbody').innerHTML=`<p class="res">${r.res==='X'?esc(info.X):esc(info[r.res])}</p>${fx}${mode==='god'?'<div class="acts"><button class="btn" id="nx">つづける</button></div>':''}`;
   if(mode==='god')await new Promise(res=>$('#nx').onclick=res);else await sleep(dur(1700));
   $('#v-card').hidden=true;document.body.classList.remove('carding');FOCUS=[];tick();
+  if(info.kind==='big'&&$('#warsel').value!=='none')await warView(Object.assign({},info.big,{win:r.res==='A'}));
 };
 async function loop(){
   if(running)return;running=true;
@@ -1159,7 +1221,7 @@ async function loop(){
     while(S&&!S.end){
       await waitIfPaused();if(!S)break;
       const st=S;await turn();if(S!==st)break;
-      if(speed===0){if(S.turn%4===0){tick();await sleep(0)}}else{tick();await sleep(speed)}
+      if(speed===0){if(S.turn%12===0){tick();await sleep(0)}}else{tick();await sleep(speed)}
     }
     if(S&&S.end){tick();await saveWorld();showEnd()}
   }finally{running=false}
@@ -1167,7 +1229,7 @@ async function loop(){
 function start(m,seed){
   mode=m;newGame(seed,m);$('#log').innerHTML='';S.log.forEach(addLog);
   $('#d-mode').textContent=(m==='god'?'神の視点':'天命のまま')+'・世界'+seed;
-  $('#b-hand').hidden=m!=='god';paused=false;setPlay();show('#game');tick();loop();
+  $('#b-hand').hidden=m!=='god';paused=false;setPlay();setOshiBtn();show('#game');tick();loop();
 }
 /* hand of heaven */
 function openHand(){
@@ -1183,12 +1245,14 @@ function openHand(){
   <fieldset><legend>刺客を放つ</legend><p>夜の闇にまぎれて、その者を討たせる。</p><div class="row"><select id="h-c2">${co}</select><button class="btn gold" data-a="doom">放つ</button></div></fieldset>
   <fieldset><legend>夢枕に立つ</legend><p>主を見かぎらせ、別の陣営へ移らせる。</p><div class="row"><select id="h-c3">${co}</select><select id="h-f3">${fo}</select><button class="btn gold" data-a="dream">ささやく</button></div></fieldset>
   <fieldset><legend>疫病・豊作</legend><p>州の兵の数を、天の側から動かす。</p><div class="row"><select id="h-r">${regsO}</select><button class="btn gold" data-a="plague">疫病</button><button class="btn gold" data-a="harvest">豊作</button></div></fieldset>
+  <fieldset><legend>天候と天変</legend><p>州を選ぶ（地図をさわっても選べる）。落雷は城門を焼き1年守りを弱め、雨は半年攻めにくくし兵を育て、火は兵を焼く。風は選んだ国に1年の追い風を吹かせる。</p><div class="row"><select id="h-wr">${regsO}</select><button class="btn gold" data-a="bolt">落雷</button><button class="btn gold" data-a="rain">雨</button><button class="btn gold" data-a="fire">火</button></div><div class="row" style="margin-top:8px"><select id="h-wf">${fo}</select><button class="btn gold" data-a="wind">風を変える</button></div></fieldset>
   <fieldset><legend>盟約の夢</legend><p>二つの陣営に、同じ夢を見せて手を結ばせる。</p><div class="row"><select id="h-f1">${fo}</select><select id="h-f2">${fo}</select><button class="btn gold" data-a="ally">結ばせる</button></div></fieldset>
   <p class="res" id="h-out" style="font-size:17px"></p>
   <div class="acts"><button class="btn" id="h-close">とじて再開</button></div></div>`;
   $('#v-hand').hidden=false;
-  $('#h-close').onclick=()=>{$('#v-hand').hidden=true;paused=false;setPlay();if(resumeFn)resumeFn();tick()};
+  $('#h-close').onclick=()=>{$('#v-hand').hidden=true;FOCUS=[];paused=false;setPlay();if(resumeFn)resumeFn();tick()};
   $('#hand').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>handAct(b.dataset.a));
+  ['#h-r','#h-wr'].forEach(q=>{const e=$(q);if(e)e.onchange=()=>{FOCUS=[e.value];drawMap($('#map'),S)}});
 }
 function handAct(a){
   const out=$('#h-out');let msg='';
@@ -1197,10 +1261,66 @@ function handAct(a){
   if(a==='dream'){const c=S.C[$('#h-c3').value],f=$('#h-f3').value;if(c.f===f)msg='すでにその陣営にいる';else if(S.F[c.f]&&S.F[c.f].lead===c.n)msg='主その人は動かせない';else{c.f=f;msg=`${c.n}は夢に従い、${fname(f)}へ走った`}}
   if(a==='plague'){const r=$('#h-r').value,g=S.reg[r];g.t=Math.max(.5,g.t*.5);msg=`${r}に疫病が広がる（兵が半分に）`}
   if(a==='harvest'){const r=$('#h-r').value;S.reg[r].t+=4;msg=`${r}が豊作となる（兵 +4万）`}
+  if(a==='bolt'){const r=$('#h-wr').value;S.wx.broken=S.wx.broken||{};S.wx.broken[r]=S.turn+12;S.reg[r].t*=.85;msg=`${r}に雷が落ち、城門が焼け落ちた（1年のあいだ守りが弱まる）`;mapFx(r,'bolt')}
+  if(a==='rain'){const r=$('#h-wr').value;S.wx.rain[r]=S.turn+6;msg=`${r}に長雨が降りはじめた（半年のあいだ攻めにくく、兵が育つ）`;mapFx(r,'rain')}
+  if(a==='fire'){const r=$('#h-wr').value;S.reg[r].t=Math.max(.5,S.reg[r].t*.6);msg=`${r}の陣に火が放たれ、兵の四割が焼けた`;mapFx(r,'fire')}
+  if(a==='wind'){const f=$('#h-wf').value;S.wx.wind={f,u:S.turn+12};msg=`風向きが変わり、${fname(f)}に追い風が吹く（1年）`;regs(f).forEach((r,i)=>setTimeout(()=>mapFx(r,'wind'),i*120))}
   if(a==='ally'){const x=$('#h-f1').value,y=$('#h-f2').value;if(x===y)msg='同じ陣営どうしは結べない';else{S.ally=S.ally.filter(p=>!(p.includes(x)&&p.includes(y)));S.ally.push([x,y,S.y+6]);msg=`${fname(x)}と${fname(y)}は同じ夢を見て、手を結んだ`}}
   if(msg&&!/すでに|動かせない|結べない/.test(msg)){S.acts++;log(`神の手：${msg}`,'god')}
   out.textContent=msg;tick();
 }
+function fuho(x){const n=x.split('、')[0];const box=$('#fuho');const d=document.createElement('div');d.innerHTML=`<img alt="" src="${face(n)}"><span><b>訃報</b>${esc(x)}</span>`;box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),4700)}
+function mapFx(r,kind){const host=$('#map');const fx=$('#mapfx');if(!fx||!RG[r])return;const W=host.clientWidth,H=host.clientHeight;const [x,y]=px(W,H,RG[r].x,RG[r].y);
+  if(kind==='bolt'){const f=document.createElement('div');f.className='flash';fx.appendChild(f);setTimeout(()=>f.remove(),600)}
+  let e;if(kind==='rain'){e=document.createElement('div');e.className='rain'}else{e=document.createElement('img');e.src={bolt:'fx/light.png',fire:'fx/flame.png',wind:'fx/twirl.png'}[kind];e.alt=''}
+  e.style.left=x+'px';e.style.top=y+'px';fx.appendChild(e);setTimeout(()=>e.remove(),1900)}
+function openOshi(){const L=Object.values(S.F).filter(F=>F.alive&&F.lead&&(F.guest||regs(F.id).length)).sort((a,b)=>regs(b.id).length-regs(a.id).length);
+  const O=S.oshi;const god=mode==='god';
+  const nb=O?Object.values(S.F).filter(G=>G.alive&&G.id!==O.f&&!G.guest&&regs(G.id).length&&(facAdj(G.id,O.f))):[];
+  const OR={auto:['任せる','いつもどおり、自分で考えて動く'],defend:['守る','攻めずに国を固め、兵と民を増やす（兵の伸び1.6倍）'],expand:['広く攻める','どこへでも、いつもより強く攻める'],attack:['この国を攻めよ','選んだ国を目の敵にして攻める']};
+  $('#oshi').innerHTML=`<div class="chead"><div><small>${god?'推しの一国に、かんたんな指示を出せる。いつでも変えられる':'天命のままでは命令はできない。推しの国を見守り、応援する'}</small><h3>推しの国 ${O?'：'+esc(fname(O.f)):''}</h3></div><button class="btn" style="margin-left:auto" id="os-x">とじる</button></div>
+  <div class="oo" style="margin-top:12px"><button data-o="" class="${O?'':'on'}"><span></span><span><b>推しなし</b><small>どこにも肩入れしない</small></span></button>${L.map(F=>`<button data-o="${esc(F.id)}" class="${O&&O.f===F.id?'on':''}"><img alt="" src="${face(F.lead)}"><span><b>${esc(fname(F.id))}</b><small>${F.guest?'流浪':regs(F.id).length+'州'}・${esc(F.lead)}</small></span></button>`).join('')}</div>
+  ${O&&god?`<h2 style="margin-top:14px">命令</h2><div class="gods">${Object.entries(OR).map(([k,v])=>`<button class="gd${O.o===k?' on':''}" data-k="${k}"><span>${v[0]}<span class="e">${v[1]}</span></span><span class="c">${O.o===k?'いま':''}</span></button>`).join('')}</div>${O.o==='attack'?`<div class="row" style="margin-top:8px"><label class="note" for="os-t">攻める国</label><select id="os-t">${nb.map(G=>`<option value="${G.id}" ${O.t===G.id?'selected':''}>${esc(fname(G.id))}（${regs(G.id).length}州）</option>`).join('')||'<option value="">となりに国がない</option>'}</select></div>`:''}`:''}`;
+  $('#v-oshi').hidden=false;$('#os-x').onclick=()=>{$('#v-oshi').hidden=true;tick()};
+  $('#oshi').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const id=b.dataset.o;S.oshi=id?{f:id,o:'auto',t:null,n:fname(id)}:null;if(id)log(`${fname(id)}を推しにする`,'god');setOshiBtn();openOshi();tick()});
+  $('#oshi').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{O.o=b.dataset.k;if(O.o==='attack'&&!O.t&&nb[0])O.t=nb[0].id;log(`推しの${fname(O.f)}に「${OR[O.o][0]}${O.o==='attack'&&O.t?'：'+fname(O.t):''}」と命じる`,'god');S.acts++;setOshiBtn();openOshi()});
+  const t=$('#os-t');if(t)t.onchange=()=>{O.t=t.value;log(`推しの${fname(O.f)}に「${fname(O.t)}を攻めよ」と命じる`,'god');setOshiBtn()}}
+function setOshiBtn(){const b=$('#b-oshi');if(!b)return;const O=S&&S.oshi;b.textContent=O?`推し：${fname(O.f)}${mode==='god'&&O.o!=='auto'?'・'+({defend:'守',expand:'攻',attack:'討'})[O.o]:''}`:'推し'}
+$('#v-oshi').addEventListener('click',e=>{if(e.target.id==='v-oshi'){$('#v-oshi').hidden=true;tick()}});
+const FXI={};['slash','spark','smoke','fire','light','star'].forEach(k=>{const i=new Image();i.src=`fx/${k}.png`;FXI[k]=i});
+HOOK.war=async o=>{if(speed===0||!S||$('#warsel').value!=='oshi'||!S.oshi)return;if(o.f!==S.oshi.f&&o.d!==S.oshi.f)return;if(!o.d)return;await warView(o)};
+function warView(o){return new Promise(res=>{
+  const a=o.ca||lead(o.f),b=o.cd||lead(o.d);const Fa=S.F[o.f],Fd=S.F[o.d]||{col:'#888'};const t=TERR[o.to];
+  const w=document.createElement('div');w.id='war';
+  w.innerHTML=`<div class="wh"><div class="s" style="--c:${Fa?Fa.col:'#888'}"><img alt="" src="${face(a)}"><div><b>${esc(a||'')}</b><small>攻め手・${esc(fname(o.f))}</small></div></div><div class="vs">対</div><div class="s r" style="--c:${Fd.col}"><img alt="" src="${face(b)}"><div><b>${esc(b||'')}</b><small>守り手・${esc(o.d?fname(o.d):'')}</small></div></div></div><canvas></canvas><div class="wf"><span>${esc(o.to)}・${TERN[t]}の戦い</span><button class="btn" id="w-skip">とばす</button></div>`;
+  document.body.appendChild(w);const cv=w.querySelector('canvas');const x=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);
+  let W=0,H=0;const fit=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)};fit();
+  const nA=clamp(Math.round((o.sent||6)*2.2),8,42),nD=clamp(Math.round(((S.reg[o.to]&&S.reg[o.to].t)||6)*2.2),8,42);const win=o.win;
+  const mk=(n,side)=>Array.from({length:n},(_,i)=>{const row=i%6,col=Math.floor(i/6);return{row,col,side,die:(side==='a')===win?(Math.random()<.28?1.8+Math.random()*1.6:99):(Math.random()<.72?1.6+Math.random()*1.9:99),j:Math.random()*6}});
+  const A=mk(nA,'a'),D=mk(nD,'d');const fx=[];let t0=null,done=false;const T=5.2;
+  const end=()=>{if(done)return;done=true;w.remove();res()};w.querySelector('#w-skip').onclick=end;w.addEventListener('click',e=>{if(e.target===cv)end()});
+  const sky=[['#f3c8c8','#7fa7c9'],['#9bd0f0','#4a8cc4'],['#f2c27a','#a2603a'],['#c8d0d8','#6d7884']][S.s];
+  function bg(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[1]);g.addColorStop(.6,sky[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
+    const gy=H*(H>W*1.3?.48:.6);x.fillStyle='#6b7b8a';x.globalAlpha=.55;x.beginPath();x.moveTo(0,gy);for(let i=0;i<=8;i++)x.lineTo(i*W/8,gy-30-((i*53)%40));x.lineTo(W,gy);x.fill();x.globalAlpha=1;
+    if(t==='mountain'||t==='gate'){x.fillStyle='#4d525a';x.beginPath();x.moveTo(W*.05,gy);x.lineTo(W*.25,gy-H*.3);x.lineTo(W*.45,gy);x.moveTo(W*.55,gy);x.lineTo(W*.78,gy-H*.36);x.lineTo(W,gy);x.fill();x.fillStyle='#e8eef2';x.beginPath();x.moveTo(W*.78,gy-H*.36);x.lineTo(W*.82,gy-H*.29);x.lineTo(W*.74,gy-H*.29);x.fill()}
+    x.fillStyle={plain:'#6f8a3e',hills:'#7a8a4a',river:'#5f7c44',yangtze:'#5b7444',forest:'#3e5e34',mountain:'#5e5a4a',gate:'#6a604a',castle:'#6a6a54'}[t]||'#6f8a3e';x.fillRect(0,gy,W,H-gy);
+    if(t==='river'||t==='yangtze'){x.fillStyle='#3f7fa8';x.fillRect(W*.47,gy,W*.06,H-gy);if(t==='yangtze'){x.fillStyle='#3a2414';x.fillRect(W*.45,gy+H*.12,W*.1,8)}}
+    if(t==='castle'||t==='gate'){x.fillStyle='#5b4a3c';x.fillRect(W*.8,gy-H*.16,W*.2,H*.16);for(let i=0;i<6;i++)x.fillRect(W*.8+i*W*.035,gy-H*.19,W*.02,H*.03)}
+    if(t==='forest')for(let i=0;i<10;i++){const tx=(i*97)%W,ty=gy+((i*31)%30);x.fillStyle='#2f4a2a';x.beginPath();x.moveTo(tx,ty-34);x.lineTo(tx-12,ty);x.lineTo(tx+12,ty);x.fill()}}
+  let K=1;function soldier(sx,sy,col,dead,flip){x.globalAlpha=dead;x.fillStyle=col;x.fillRect(sx-4*K,sy-12*K,8*K,12*K);x.fillStyle='#e2c49a';x.beginPath();x.arc(sx,sy-15*K,3.5*K,0,7);x.fill();x.strokeStyle='#ddd';x.lineWidth=1.2*K;x.beginPath();x.moveTo(sx+(flip?-5:5)*K,sy-4*K);x.lineTo(sx+(flip?-14:14)*K,sy-20*K);x.stroke();x.globalAlpha=1}
+  function flag(fx0,fy,col,ch){x.strokeStyle='#2a1a0e';x.lineWidth=2;x.beginPath();x.moveTo(fx0,fy);x.lineTo(fx0,fy-46);x.stroke();x.fillStyle=col;x.fillRect(fx0,fy-46,26,20);x.fillStyle='#fff';x.font='bold 14px serif';x.textAlign='center';x.fillText(ch,fx0+13,fy-31)}
+  function frame(ts){if(done)return;if(!t0)t0=ts;const tt=(ts-t0)/1000;if(cv.clientWidth!==W)fit();K=clamp(Math.min(H/380,W/360),1,1.9);bg();const gy=H*(H>W*1.3?.48:.6),cx=W*.5;
+    const adv=Math.min(1,tt/1.5),ret=Math.max(0,(tt-3.6)/1.2);
+    const loserA=!win;
+    A.forEach(u=>{const dead=tt>u.die?Math.max(0,1-(tt-u.die)*2):1;if(dead<=0)return;let bx=W*.06+u.col*16*K+adv*(cx-W*.1-u.col*0-W*.06);if(tt>1.5&&tt<3.6)bx+=Math.sin(tt*9+u.j)*3;if(loserA)bx-=ret*W*.4;else bx+=ret*W*.08;soldier(bx,gy+10*K+u.row*13*K,Fa?Fa.col:'#888',dead,false)});
+    D.forEach(u=>{const dead=tt>u.die?Math.max(0,1-(tt-u.die)*2):1;if(dead<=0)return;const hold=t==='castle'||t==='gate'?0:.35;let bx=W*.94-u.col*16*K-adv*hold*(W*.94-cx-W*.08);if(tt>1.5&&tt<3.6)bx+=Math.sin(tt*9+u.j)*3;if(!loserA)bx+=ret*W*.4;else bx-=ret*W*.08;soldier(bx,gy+10*K+u.row*13*K,Fd.col,dead,true)});
+    flag(W*.06+adv*(cx-W*.16)-(loserA?ret*W*.4:0),gy+4,Fa?Fa.col:'#888',fname(o.f)[0]);flag(W*.9-(!loserA?-ret*W*.4:0),gy+4,Fd.col,o.d?fname(o.d)[0]:'？');
+    if(tt>.6&&tt<2.2){x.strokeStyle='rgba(30,20,10,.7)';x.lineWidth=1;for(let i=0;i<8;i++){const p=((tt*1.4+i*.13)%1);const sx=W*.85-p*W*.35,sy=gy-40-Math.sin(p*Math.PI)*60+i*3;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx-8,sy+2);x.stroke()}}
+    if(tt>1.4&&tt<3.8&&Math.random()<.35){const k=['slash','spark','smoke','spark'][Math.floor(Math.random()*4)];fx.push({k,x:cx+(Math.random()-.5)*W*.18,y:gy+Math.random()*70,t:tt,s:40+Math.random()*40})}
+    for(let i=fx.length-1;i>=0;i--){const f=fx[i];const a=1-(tt-f.t)/.6;if(a<=0){fx.splice(i,1);continue}const im=FXI[f.k];x.globalAlpha=a;if(im&&im.complete&&im.naturalWidth){x.globalCompositeOperation='lighter';x.drawImage(im,f.x-f.s/2,f.y-f.s/2,f.s,f.s);x.globalCompositeOperation='source-over'}else{x.fillStyle='#fff6c0';x.beginPath();x.arc(f.x,f.y,f.s/5,0,7);x.fill()}x.globalAlpha=1}
+    if(tt>3.7){x.globalAlpha=Math.min(1,(tt-3.7)*2);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.2,W,70);x.fillStyle='#fff';x.font='900 30px "Zen Old Mincho",serif';x.textAlign='center';x.fillText(win?`${fname(o.f)}、${o.to}を落とす`:`${o.d?fname(o.d):''}、${o.to}を守りぬく`,W/2,H*.2+46);x.globalAlpha=1}
+    if(tt>=T){end();return}requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)})}
 /* storage: 神書 */
 const store={db:null,uid:null,ready:null,
   init(){if(this.ready)return this.ready;this.ready=(async()=>{try{const c=window.claude;if(!c||!c.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(db&&user){const id=await user.id();if(id){this.db=db;this.uid=id}}}catch(e){}})();return this.ready},
@@ -1215,7 +1335,7 @@ let lastWorld=null;
 async function saveWorld(){
   const e=S.end;const w={id:'w'+Date.now().toString(36),seed:S.seed,mode,at:Date.now(),y:e.y,shape:e.shape,win:e.win,who:e.who,house:e.house,regions:e.regions,fp:e.fp,acts:S.acts,
     divs:S.hist.filter(h=>h.res!=='A').map(h=>({y:h.y,t:h.t,x:h.x})),nh:S.hist.length,
-    big:S.big||0,log:S.log.slice(-700).map(l=>`${l.y}年${SEASON[l.s]}　${l.k==='div'?'［異］':l.k==='hist'?'［史］':l.k==='god'?'［神］':l.k==='big'?'［戦］':l.k==='ibun'?'［聞］':''}${l.x}`),engi:''};
+    big:S.big||0,log:S.log.slice(-900).map(l=>`${l.y}年${l.m!=null?(l.m+1)+'月':SEASON[l.s]}　${l.k==='div'?'［異］':l.k==='hist'?'［史］':l.k==='god'?'［神］':l.k==='big'?'［戦］':l.k==='ibun'?'［聞］':''}${l.x}`),engi:''};
   lastWorld=w;await store.put(w);
 }
 function chronText(w){return`紙一重の三国志　世界${w.seed}（${w.mode==='god'?'神の視点':'天命のまま'}）\n結末：${w.y}年　${w.shape}　${w.who}\n世界の型：${w.fp}\n\n`+(w.engi?`―この世界の演義―\n${w.engi}\n\n`:'')+'―年代記―\n'+w.log.join('\n')}
@@ -1290,13 +1410,15 @@ $('#b-bookback').onclick=()=>show('#start');
 $('#b-play').onclick=()=>{paused=!paused;setPlay();if(!paused&&resumeFn)resumeFn()};
 $('#speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{speed=+b.dataset.v;$('#speed').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#b-hand').onclick=openHand;
+$('#b-oshi').onclick=()=>{if(S)openOshi()};
 $('#facs').addEventListener('click',e=>{const d=e.target.closest('[data-f]');if(d&&S)facSheet(d.dataset.f)});
 $('#b-quit').onclick=()=>{if($('#b-quit').dataset.k){S=null;paused=false;if(resumeFn)resumeFn();$('#b-quit').dataset.k='';$('#b-quit').textContent='やめる';$('#v-card').hidden=true;show('#start')}else{$('#b-quit').dataset.k=1;$('#b-quit').textContent='もう一度';setTimeout(()=>{$('#b-quit').dataset.k='';$('#b-quit').textContent='やめる'},3000)}};
-$('#map').addEventListener('click',ev=>{const r=ev.target.dataset&&ev.target.dataset.r;if(!r||!S)return;const g=S.reg[r],F=g.o&&S.F[g.o];const gs=Object.values(S.F).filter(G=>G.alive&&G.guest&&G.at===r).map(G=>G.lead+'（流浪）');
-  $('#rinfo').textContent=`${r}（${RG[r].c}）　${F?fname(F.id)+(F.lead&&fname(F.id)!==F.lead?'・'+F.lead:''):'主なし'}　兵 ${Math.round(g.t*10)/10}万${gs.length?'　'+gs.join('、'):''}${!S.emp.dep&&S.emp.at===r?'　献帝がいる':''}`;if(F){const b=document.createElement('button');b.className='btn';b.textContent=`${fname(F.id)}の武将`;b.onclick=()=>facSheet(F.id);$('#rinfo').appendChild(b)}});
+$('#map').addEventListener('click',ev=>{const r=ev.target.dataset&&ev.target.dataset.r;if(!r||!S)return;if(!$('#v-hand').hidden){['#h-r','#h-wr'].forEach(q=>{const e=$(q);if(e)e.value=r});FOCUS=[r];drawMap($('#map'),S)}const g=S.reg[r],F=g.o&&S.F[g.o];const gs=Object.values(S.F).filter(G=>G.alive&&G.guest&&G.at===r).map(G=>G.lead+'（流浪）');
+  $('#rinfo').textContent=`${r}（${RG[r].c}・${TERN[TERR[r]]}：守り×${TDEF[TERR[r]]}${TGROW[TERR[r]]!==1?'・兵の伸び'+(TGROW[TERR[r]]>1?'+':'')+Math.round((TGROW[TERR[r]]-1)*100)+'%':''}）　${F?fname(F.id)+(F.lead&&fname(F.id)!==F.lead?'・'+F.lead:''):'主なし'}　兵 ${Math.round(g.t*10)/10}万${gs.length?'　'+gs.join('、'):''}${!S.emp.dep&&S.emp.at===r?'　献帝がいる':''}`;if(F){const b=document.createElement('button');b.className='btn';b.textContent=`${fname(F.id)}の武将`;b.onclick=()=>facSheet(F.id);$('#rinfo').appendChild(b)}});
 const roMap=new ResizeObserver(()=>{if(S)drawMap($('#map'),S)});roMap.observe($('#map'));
 /* start preview */
 {const keep=S;newGame(184,'watch');const pv=S;const pm=$('#pmap');const ro=new ResizeObserver(()=>drawMap(pm,pv));ro.observe(pm);drawMap(pm,pv);S=keep}
+window.__K={get S(){return S},turn,tick,warView,fuho,landed,regs,RG,drawMap};
 }
 </script>
 </body></html>
