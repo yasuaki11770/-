@@ -91,7 +91,40 @@ h2{font-family:"Zen Old Mincho",serif;font-size:20px;margin:0 0 6px}
 .seal{flex:none;width:64px;height:64px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"Zen Old Mincho",serif;font-weight:900;font-size:22px;line-height:1;text-align:center;padding:4px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
 .chead small{color:var(--mute);display:block}
 .chead h3{font-family:"Zen Old Mincho",serif;font-size:24px;line-height:1.25;margin:2px 0 0}
-.opts{display:grid;gap:8px;margin:16px 0 10px}
+.opts{display:grid;gap:8px;margin:12px 0 10px}
+.scene{position:relative;height:156px;border-radius:12px;overflow:hidden;margin:0 0 12px;background:#123}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .pp{position:absolute;bottom:6px;width:92px;text-align:center}
+.scene .pp img{width:74px;height:84px;border-radius:8px;border:2px solid var(--c,#888);box-shadow:0 6px 16px rgba(0,0,0,.55);background:#111;display:block;margin:0 auto}
+.scene .pp b{display:block;font-family:"Zen Old Mincho",serif;font-size:15px;line-height:1.2;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:3px;white-space:nowrap}
+.scene .pp small{display:block;font-size:12px;color:#f3e6c4;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene .l{left:8px}.scene .r{right:8px}
+.scene .seal{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.scene .place{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:10px;white-space:nowrap}
+#v-card{background:transparent;pointer-events:none}
+#v-card .sheet{pointer-events:auto;max-height:58svh;box-shadow:0 -10px 34px rgba(0,0,0,.7)}
+#card.mini>:not(.chead){display:none}
+#card.mini h3{font-size:18px}
+#v-fac{z-index:26}
+#v-fac .sheet{max-height:80svh}
+body.carding .stage{padding-bottom:60svh}
+@media(min-width:900px){body.carding .stage{padding-bottom:30px}}
+#card .mini-b{margin-left:auto;flex:none;min-height:40px;padding:6px 10px;font-size:14px}
+@media(min-width:900px){#v-card{justify-content:flex-end;align-items:flex-start;padding:120px max(2vw,16px) 16px}#v-card .sheet{width:460px;max-height:calc(100svh - 140px);border-radius:18px}}
+#map svg .foc{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:12 7;animation:fd 1.1s linear infinite;pointer-events:none}
+@keyframes fd{to{stroke-dashoffset:-19}}
+.fac{cursor:pointer}
+.fac:hover{background:var(--bg3)}
+.fac .fc{display:inline-flex;margin-left:6px;vertical-align:-6px}
+.fac .fc img{width:22px;height:25px;border-radius:3px;margin-right:2px;border:1px solid #0008}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rc{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;background:var(--bg3);border-radius:10px;padding:6px 8px}
+.rc img{width:46px;height:52px;border-radius:5px}
+.rc b{display:block;font-family:"Zen Old Mincho",serif;font-size:16px;line-height:1.2}
+.rc small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.rc em{font-style:normal;font-size:11.5px;color:#111;background:var(--gold);border-radius:4px;padding:0 5px;margin-left:4px}
+#rinfo button{margin-left:8px;min-height:34px;padding:4px 10px;font-size:14px}
+@media(prefers-reduced-motion:reduce){#map svg .foc{animation:none}}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--bg3)}
 .opt b{font-family:"Zen Old Mincho",serif;white-space:nowrap}
 .opt .pc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -178,7 +211,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <div class="stage wrap">
     <div><div class="fig" id="map"></div><div id="rinfo">州をさわると、くわしく見られる。</div></div>
     <div class="side">
-      <div><h2>群雄</h2><div id="share"></div><div class="facs" id="facs"></div></div>
+      <div><h2>群雄 <small style="font-family:inherit;font-size:13px;color:var(--mute);font-weight:400">さわると所属の武将</small></h2><div id="share"></div><div class="facs" id="facs"></div></div>
       <div><h2>年代記</h2><ol id="log"></ol></div>
     </div>
   </div>
@@ -193,10 +226,12 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <div class="worlds" id="worlds"></div>
 </section>
 
+<div class="veil" id="v-fac" hidden><div class="sheet" id="fac"></div></div>
 <div class="veil" id="v-card" hidden><div class="sheet" id="card"></div></div>
 <div class="veil" id="v-hand" hidden><div class="sheet" id="hand"></div></div>
 <div class="veil" id="v-end" hidden><div class="sheet" id="end"></div></div>
 
+<script src="data.js"></script>
 <script>
 {
 /*SIM*/
@@ -354,6 +389,8 @@ function mkFac(id,o){
 }
 const HT0={曹操:y=>y<200?['lubu','yuanshu','tao','kokin','zhangyang','dong']:y<207?['ys','yt','zhangyang','kong']:['liubiao','mateng','zhanglu','sun','liu'],袁紹:['gongsun','kong','zhangyang','kokin'],孫策:['liuyao','yuanshu','liubiao'],孫堅:['liubiao'],孫権:['liubiao','yuanshu'],劉備:['liuyan','zhanglu'],曹丕:['sun','liu'],諸葛亮:['cao'],公孫瓚:['kokin'],袁術:['tao','liubiao'],呂布:['tao','cao','yuanshu']};
 function setAggr(F){const n=F.lead;const c=S.C[n];F.aggr=n in AGG?AGG[n]:c?clamp(.08+(c.lead-50)/200,.04,.35):.15;if(F.flags.regent)F.aggr=Math.max(F.aggr,.48)}
+const LN=id=>(S.F[id]&&S.F[id].lead)||fname(id);
+const bestGen=(f,ex)=>{const g=Object.values(S.C).filter(c=>c.alive&&c.f===f&&age(c)>=16&&!c.fl.includes('emp')&&c.n!==ex&&c.n!==lead(f)).sort((a,b)=>(b.war+b.lead)-(a.war+a.lead));return g[0]?g[0].n:LN(f)};
 function topF(){const L=landed().sort((a,b)=>regs(b.id).length-regs(a.id).length||troops(b.id)-troops(a.id));return L[0]||null}
 const shareOf=f=>regs(f).length/18;
 function distFrom(f,src){const d={};d[src]=0;const q=[src];while(q.length){const r=q.shift();for(const m of RG[r].a)if(d[m]==null&&S.reg[m].o===f){d[m]=d[r]+1;q.push(m)}}return d}
@@ -465,7 +502,7 @@ async function bigBattle(f,from,to,sent){
   const A=sent*(1+(ca?ca.lead:40)/250),D=(S.reg[to].t*1.25+.4)*(S.F[d].cap===to?1.25:1)*(DL&&DL.lead>=90?1.15:1)*(1+(cd?cd.lead:40)/250);
   const Ae=Math.pow(A*(regs(f).length>=9?.88:1),1.4),De=Math.pow(D*(regs(d).length<=2?1.25:1),1.4);const p=clamp(Ae/(Ae+De),.12,.88);S.lastBig=S.y;S.big=(S.big||0)+1;
   const e={t:BF[to],q:`${fname(f)}の大軍${Math.round(sent)}万、${to}へ。${fname(d)}は守りきれるか`,g:[{t:`${fname(f)}の軍に追い風を`,c:10,d:.15},{t:`${fname(d)}に援軍を急がせる`,c:10,d:-.15},{t:`${ca?ca.n:fname(f)}の陣に疫病を`,c:15,d:-.2},{t:`${fname(d)}の城内に裏切りを`,c:15,d:.2}]};
-  const info={e,p,A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:e.q,big:{f,d,to,ca:ca&&ca.n,cd:cd&&cd.n},A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年 ${SEASON[S.s]}`};
   const r=await decideRoll(info,p,false);
   log(`【${e.t}】${info[r.res]}`,'big');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.bigs=S.bigs||[];S.bigs.push(r.res);
@@ -668,7 +705,7 @@ ev({id:'rikaku',y0:194,y1:195,t:'長安',q:'李傕と郭汜は争うか',A:'李�
  cond:()=>fa('dong')&&lead('dong')==='李傕'&&inF('郭汜','dong'),
  g:[{t:'賈詡に二人の仲を取りもたせる',c:15,d:-.2},{t:'楊奉に帝を連れ出させる',c:10,d:.1}],
  a(){for(const r of regs('dong'))S.reg[r].t=Math.max(1,S.reg[r].t*.5);if(S.emp.h==='dong'&&!S.emp.dep){S.emp.h=null;S.emp.at='司隷'}if(R()<.5)kill('郭汜','部下に討たれる')},b(){for(const r of regs('dong'))S.reg[r].t+=1}});
-ev({id:'seishu',y0:192,y1:192,t:'青州兵',q:'曹操は青州の黄巾を従えられるか',A:'曹操、降った黄巾三十万から精兵を選び「青州兵」とする',B:'曹操は黄巾に苦しみ、兵を失う',p:.8,
+ev({id:'seishu',y0:192,y1:192,t:'青州兵',q:()=>`${LN('cao')}は青州の黄巾を従えられるか`,A:()=>`${LN('cao')}、降った黄巾三十万から精兵を選び「青州兵」とする`,B:()=>`${LN('cao')}は黄巾に苦しみ、兵を失う`,p:.8,
  cond:()=>fa('cao')&&own('兗州','cao')&&!fa('kokin'),
  g:[{t:'黄巾の頭目に曹操の夢を見せる',c:10,d:.1}],
  a(){S.reg['兗州'].t+=5},b(){S.reg['兗州'].t=Math.max(1,S.reg['兗州'].t-2)}});
@@ -681,12 +718,12 @@ ev({id:'tao',push:1,t:'徐州',q:'陶謙の遺言を、劉備は受けるか',A:
  cond:()=>fa('liu')&&isLead('劉備','liu')&&fa('tao')&&own('徐州','tao'),
  g:[{t:'糜竺に強く推させる',c:10,d:.1},{t:'劉備に遠慮の心を強める',c:15,d:-.2}],
  a(){const tr=S.F.liu.tr;const t=S.reg['徐州'].t;if(own('徐州','tao')){surrender('tao','liu',true);give('徐州','liu',t+tr)}else collapse('tao')},b(){collapse('tao')}});
-ev({id:'koto',y0:194,y1:197,t:'江東',q:'孫策は江東を平らげられるか',A:'孫策、袁術から兵を借りて長江を渡り、江東を平らげる',B:'劉繇の守りは固く、孫策は退く',p:.78,
+ev({id:'koto',y0:194,y1:197,t:'江東',q:'孫策は江東を平らげられるか',A:()=>`孫策、${LN('yuanshu')}から兵を借りて長江を渡り、江東を平らげる`,B:'劉繇の守りは固く、孫策は退く',p:.78,
  cond:()=>fa('sun')&&S.F.sun.guest&&isLead('孫策','sun')&&fa('liuyao')&&own('江東','liuyao'),
  g:[{t:'周瑜を孫策のもとへ急がせる',c:10,d:.1},{t:'太史慈に孫策を討たせる',c:20,d:-.2}],
  a(){if(S.flags.jade==='sun')S.flags.jade='yuanshu';const t=S.F.sun.tr+2;if(inF('太史慈','liuyao'))S.C['太史慈'].f='sun';give('江東','sun',t);if(al('劉繇')&&fa('liuyao'))kill('劉繇','豫章へ逃れ、病没')},
  b(){S.F.sun.tr=Math.max(1,S.F.sun.tr-1)}});
-ev({id:'hogei',y0:196,y1:196,t:'奉迎',q:'長安を逃れた献帝を、だれが迎えるか',A:'曹操が献帝を迎え、許を都とする',B:()=>fa('ys')?'袁紹が献帝を鄴に迎える':'献帝は荒れた洛陽にとどまる',p:()=>isLead('曹操','cao')?.62:.4,
+ev({id:'hogei',y0:196,y1:196,t:'奉迎',q:'長安を逃れた献帝を、だれが迎えるか',A:()=>`${LN('cao')}が献帝を迎え、許を都とする`,B:()=>fa('ys')?`${LN('ys')}が献帝を鄴に迎える`:'献帝は荒れた洛陽にとどまる',p:()=>isLead('曹操','cao')?.62:.4,
  cond:()=>!S.emp.dep&&fa('cao')&&!S.F.cao.guest&&S.emp.h!=='cao'&&(!S.emp.h||S.emp.h==='dong')&&(adjF('cao','司隷')||own('司隷','cao')),
  g:[{t:'荀彧の声を曹操に届ける',c:15,d:.15},{t:'沮授の言葉を袁紹に聞かせる',c:15,d:-.2}],
  a(){setEmp('cao');if(!own('豫州','cao')&&adjF('cao','豫州')){give('豫州','cao',S.reg['豫州'].t*.6+3);S.emp.at='豫州';log('曹操は許に都をおく')}},b(){if(fa('ys')&&!S.F.ys.guest)setEmp('ys')}});
@@ -702,20 +739,20 @@ ev({id:'enjutsu',y0:197,y1:197,t:'仲',q:'袁術は帝を名乗るか',A:'袁術
  cond:()=>isLead('袁術','yuanshu')&&regs('yuanshu').length>0&&!S.emp.dep,
  g:[{t:'閻象の諫言を強める',c:10,d:-.2},{t:'空に吉兆の星を見せる',c:10,d:.12}],
  a(){declare(S.F.yuanshu,'袁術、寿春で皇帝を名乗り、国を仲と号す。諸侯はこぞって背を向ける');for(const r of regs('yuanshu'))S.reg[r].t*=.7;if(fa('sun')&&S.F.sun.guest&&S.F.sun.host==='yuanshu')rehost(S.F.sun,'yuanshu');S.F.yuanshu.aggr=.2},b(){}});
-ev({id:'kahi',y0:198,y1:199,t:'白門楼',q:'下邳の呂布は落ちるか',A:'呂布、水攻めの下邳で捕らわれ、白門楼で斬られる',B:'下邳は落ちず、曹操は兵を引く',p:.68,
+ev({id:'kahi',y0:198,y1:199,t:'白門楼',q:'下邳の呂布は落ちるか',A:'呂布、水攻めの下邳で捕らわれ、白門楼で斬られる',B:()=>`下邳は落ちず、${LN('cao')}は兵を引く`,p:.68,
  cond:()=>fa('lubu')&&!S.F.lubu.guest&&isLead('呂布','lubu')&&fa('cao')&&facAdj('cao','lubu'),
  g:[{t:'陳宮の策を呂布に聞かせる',c:20,d:-.25},{t:'泗水と沂水を城に流しこむ',c:10,d:.1}],
  a(){if(inF('張遼','lubu'))join('張遼','cao');kill('陳宮','曹操の誘いを断り、斬られる');kill('高順','斬られる');for(const r of regs('lubu')){S.reg[r].o='cao';S.flash[r]=S.turn;S.reg[r].t*=.6}S.F.lubu.alive=false;cleanup('lubu');kill('呂布','白門楼で斬られる')},
  b(){for(const r of regs('cao'))if(RG[r].a.some(m=>S.reg[m].o==='lubu'))S.reg[r].t=Math.max(1,S.reg[r].t-3)}});
-ev({id:'sonsaku',y0:200,y1:200,t:'丹徒',q:'孫策は刺客の矢を逃れられるか',A:'孫策、狩りの最中に許貢の食客に襲われ、その傷で世を去る',B:'孫策、刺客を退け、曹操の留守の許を狙う',p:.55,X:'孫策は狩りに出ず、何ごとも起こらない',
+ev({id:'sonsaku',y0:200,y1:200,t:'丹徒',q:'孫策は刺客の矢を逃れられるか',A:'孫策、狩りの最中に許貢の食客に襲われ、その傷で世を去る',B:()=>`孫策、刺客を退け、${LN('cao')}の留守の都を狙う`,p:.55,X:'孫策は狩りに出ず、何ごとも起こらない',
  cond:()=>isLead('孫策','sun')&&!S.F.sun.guest,
  g:[{t:'狩りに出ぬよう夢で告げる',c:20,av:.5},{t:'孫策の馬を速くして供から離す',c:10,d:.1},{t:'程普をそばにつける',c:10,d:-.15}],
  a(){kill('孫策','刺客の傷がもとで世を去る')},b(){S.F.sun.flags.north=1}});
-ev({id:'kanto1',y0:200,y1:201,s:1,t:'官渡',q:'許攸は曹操に寝返るか',A:'許攸、曹操の陣に走り、烏巣の兵糧のありかを告げる',B:'許攸は袁紹のもとにとどまる',p:.55,
+ev({id:'kanto1',y0:200,y1:201,s:1,t:'官渡',q:()=>`許攸は${LN('cao')}に寝返るか`,A:()=>`許攸、${LN('cao')}の陣に走り、烏巣の兵糧のありかを告げる`,B:'許攸は袁紹のもとにとどまる',p:.55,
  cond:()=>isLead('袁紹','ys')&&fa('cao')&&!S.F.cao.guest&&!S.F.ys.guest&&facAdj('ys','cao')&&inF('許攸','ys'),
  g:[{t:'袁紹に許攸の言葉を聞かせる',c:20,d:-.25},{t:'審配に許攸の家族を捕らえさせる',c:10,d:.12}],
  a(){S.flags.ukasu=1;S.C['許攸'].f='cao';S.pend.push('kanto2')},b(){S.flags.ukasu=0;S.pend.push('kanto2')}});
-ev({id:'kanto2',y0:200,y1:202,s:2,t:'官渡',q:'官渡の決着',A:'曹操、烏巣を焼き、袁紹の大軍を打ち破る',B:'袁紹、数にまかせて曹操を押しつぶす',p:()=>S.flags.ukasu===1?.85:S.flags.ukasu===0?.33:.5,
+ev({id:'kanto2',y0:200,y1:202,s:2,t:'官渡',q:'官渡の決着',A:()=>`${LN('cao')}、烏巣を焼き、袁紹の大軍を打ち破る`,B:()=>`袁紹、数にまかせて${LN('cao')}を押しつぶす`,p:()=>S.flags.ukasu===1?.85:S.flags.ukasu===0?.33:.5,
  cond:()=>isLead('袁紹','ys')&&fa('cao')&&!S.F.cao.guest&&!S.F.ys.guest&&facAdj('ys','cao'),
  g:[{t:'烏巣に風を吹かせる',c:20,d:.15},{t:'曹操の陣に疫病を',c:20,d:-.2},{t:'田豊の策を袁紹に聞かせる',c:20,d:-.15}],
  a(){for(const r of regs('ys'))S.reg[r].t*=.45;kill('顔良','白馬で討たれる');kill('文醜','延津で討たれる');kill('沮授','捕らわれ、逃げようとして斬られる');kill('田豊','獄中で斬られる');if(inF('張郃','ys'))join('張郃','cao');const r=regs('cao')[0];if(r)S.reg[r].t+=3},
@@ -729,22 +766,22 @@ ev({id:'sanko',y0:206,y1:209,t:'三顧',q:'諸葛亮は劉備に仕えるか',A:
  cond:()=>{const c=S.C['諸葛亮'];const L=fa('liu');return c.alive&&c.wait&&!c.joined&&L&&isLead('劉備','liu')&&(L.guest?JING.includes(L.at)||JING.some(j=>RG[j].a.includes(L.at)):regs('liu').some(r=>JING.includes(r)||JING.some(j=>RG[j].a.includes(r))))},
  g:[{t:'徐庶に推挙させる',c:10,d:.1},{t:'雪の日にたどり着かせる',c:10,d:.08},{t:'張飛にしびれを切らさせる',c:10,d:-.15}],
  a(){S.C['諸葛亮'].wait=false;join('諸葛亮','liu',true);S.F.liu.aggr+=.05},b(){const c=S.C['諸葛亮'];c.wait=false;c.debut=S.y+2}});
-ev({id:'keishu',y0:207,y1:211,t:'荊州',q:'劉表の死後、荊州は戦うか',A:'劉琮、戦わずして曹操に降る',B:'蔡瑁らが抗戦を決め、荊州は門を閉ざす',p:.7,
+ev({id:'keishu',y0:207,y1:211,t:'荊州',q:'劉表の死後、荊州は戦うか',A:()=>`劉琮、戦わずして${LN('cao')}に降る`,B:'蔡瑁らが抗戦を決め、荊州は門を閉ざす',p:.7,
  cond:()=>fa('liubiao')&&lead('liubiao')==='劉琮'&&!S.F.liubiao.guest&&fa('cao')&&!S.F.cao.guest&&regs('liubiao').some(r=>JING.includes(r)&&adjF('cao',r)),
  g:[{t:'劉琮に父の遺志を思い出させる',c:15,d:-.2},{t:'蔡瑁に降伏を説かせる',c:10,d:.1}],
  a(){const here=fa('liu')&&S.F.liu.guest&&S.F.liu.host==='liubiao';['黄忠','魏延'].forEach(n=>{if(inF(n,'liubiao'))S.C[n].f=null});surrender('liubiao','cao');if(here){S.F.liu.host=null;S.pend.push('chouhan')}},
  b(){for(const r of regs('liubiao'))S.reg[r].t+=2}});
-ev({id:'chouhan',push:1,t:'長坂',q:'長坂で、劉備は逃げきれるか',A:'趙雲は阿斗を抱いて敵中を駆け、劉備は江夏へ逃れる',B:'劉備、長坂で曹操の騎兵に追いつかれる',p:.75,
+ev({id:'chouhan',push:1,t:'長坂',q:'長坂で、劉備は逃げきれるか',A:'趙雲は阿斗を抱いて敵中を駆け、劉備は江夏へ逃れる',B:()=>`劉備、長坂で${LN('cao')}の騎兵に追いつかれる`,p:.75,
  cond:()=>fa('liu')&&isLead('劉備','liu')&&S.F.liu.guest,
  g:[{t:'張飛に長坂橋を守らせる',c:15,d:.1},{t:'趙雲の槍に力を',c:10,d:.08},{t:'虎豹騎を速める',c:15,d:-.15}],
  a(){const L=S.F.liu;L.tr=Math.max(1,L.tr*.6);if(fa('sun')&&!S.F.sun.guest){L.host='sun';L.at=regs('sun').find(r=>RG[r].a.includes('荊北'))||regs('sun')[0]}else rehost(L,'cao')},
  b(){kill('劉備','長坂で討たれる');if(R()<.5)kill('劉禅','長坂の乱戦で行方知れずとなる')}});
-ev({id:'sonryu',y0:208,y1:210,t:'柴桑',q:'孫氏は曹操と戦うか',A:()=>`魯粛と周瑜の言に、${lead('sun')}は机を斬って戦いを決める`,B:'張昭らの言に従い、孫氏は曹操に降る',p:()=>(inF('周瑜','sun')||inF('魯粛','sun'))?.72:.45,
+ev({id:'sonryu',y0:208,y1:210,t:'柴桑',q:()=>`${LN('sun')}は、${LN('cao')}と戦うか`,A:()=>`魯粛と周瑜の言に、${lead('sun')}は机を斬って戦いを決める`,B:()=>`張昭らの言に従い、${LN('sun')}は${LN('cao')}に降る`,p:()=>(inF('周瑜','sun')||inF('魯粛','sun'))?.72:.45,
  cond:()=>fa('cao')&&!S.F.cao.guest&&JING.some(j=>own(j,'cao')&&adjF('sun',j))&&fa('sun')&&!S.F.sun.guest&&!S.done.sekiheki,
  g:[{t:'周瑜を鄱陽から呼び戻す',c:10,d:.1},{t:'諸葛亮を柴桑へ送る',c:10,d:.08},{t:'曹操の大軍を大きく見せる',c:15,d:-.15}],
  a(){if(fa('liu'))S.ally.push(['sun','liu',S.y+8]);S.pend.push('sekiheki')},
  b(){const L=fa('liu');surrender('sun','cao');if(L&&L.guest)rehost(L,'cao')}});
-ev({id:'sekiheki',push:1,t:'赤壁',q:'東南の風は吹くか',A:'黄蓋の火船が、曹操の大船団を焼きつくす',B:'風は吹かず、曹操の大軍が長江を渡る',p:()=>clamp(.55+(inF('周瑜','sun')?0:-.12)+(inF('黄蓋','sun')?0:-.1)+(inF('諸葛亮','liu')?.04:0),.1,.9),
+ev({id:'sekiheki',push:1,t:'赤壁',q:'東南の風は吹くか',A:()=>`${inF('黄蓋','sun')?'黄蓋':bestGen('sun')}の火船が、${LN('cao')}の大船団を焼きつくす`,B:()=>`風は吹かず、${LN('cao')}の大軍が長江を渡る`,p:()=>clamp(.55+(inF('周瑜','sun')?0:-.12)+(inF('黄蓋','sun')?0:-.1)+(inF('諸葛亮','liu')?.04:0),.1,.9),
  cond:()=>fa('cao')&&fa('sun')&&!S.F.sun.guest,
  g:[{t:'東南の風を呼ぶ',c:25,d:.2},{t:'曹操の陣に疫病を広める',c:15,d:.1},{t:'程昱に火計を見抜かせる',c:20,d:-.2}],
  a(){for(const j of JING)if(own(j,'cao'))S.reg[j].t*=.3;for(const r of regs('cao'))if(r!=='荊北')S.reg[r].t*=.85;
@@ -755,12 +792,12 @@ ev({id:'nyushoku',y0:211,y1:214,t:'入蜀',q:'劉璋は劉備を蜀に招くか'
  cond:()=>isLead('劉備','liu')&&!S.F.liu.guest&&fa('liuyan')&&lead('liuyan')==='劉璋'&&adjF('liu','益州')&&own('益州','liuyan'),
  g:[{t:'張松に地図を届けさせる',c:10,d:.1},{t:'黄権の諫めを強める',c:15,d:-.2}],
  a(){if(inF('法正','liuyan'))join('法正','liu');if(inF('龐統','liu'))S.pend.push('rakuho');else{kill('張任','雒城で捕らわれ斬られる');surrender('liuyan','liu')}},b(){}});
-ev({id:'rakuho',push:1,t:'落鳳坡',q:'龐統は落鳳坡を越えられるか',A:'龐統、落鳳坡で流れ矢に倒れる。劉備はそれでも成都を囲む',B:'龐統は張任の伏兵を見抜き、雒城を落とす',p:.5,
+ev({id:'rakuho',push:1,t:'落鳳坡',q:'龐統は落鳳坡を越えられるか',A:()=>`龐統、落鳳坡で流れ矢に倒れる。${LN('liu')}はそれでも成都を囲む`,B:'龐統は張任の伏兵を見抜き、雒城を落とす',p:.5,
  cond:()=>inF('龐統','liu')&&fa('liuyan'),
  g:[{t:'龐統に白馬を降りさせる',c:15,d:-.2},{t:'張任の弓兵を増やす',c:10,d:.1}],
  a(){kill('龐統','落鳳坡で討たれる');kill('張任','雒城で捕らわれ斬られる');surrender('liuyan','liu')},
  b(){kill('張任','雒城で捕らわれ斬られる');surrender('liuyan','liu');S.reg['益州'].t+=2}});
-ev({id:'choro',y0:213,y1:216,t:'陽平関',q:'張魯は降るか',A:'張魯、陽平関を破られて曹操に降る',B:'陽平関は落ちず、曹操は兵を引く',p:.7,
+ev({id:'choro',y0:213,y1:216,t:'陽平関',q:'張魯は降るか',A:()=>`張魯、陽平関を破られて${LN('cao')}に降る`,B:()=>`陽平関は落ちず、${LN('cao')}は兵を引く`,p:.7,
  cond:()=>isLead('張魯','zhanglu')&&fa('cao')&&!S.F.cao.guest&&adjF('cao','漢中'),
  g:[{t:'夜に鹿の群れを陣に走らせる',c:10,d:.1},{t:'張衛に関を固く守らせる',c:15,d:-.2}],
  a(){surrender('zhanglu','cao')},b(){for(const r of regs('cao'))if(RG[r].a.includes('漢中'))S.reg[r].t=Math.max(1,S.reg[r].t-2)}});
@@ -768,7 +805,7 @@ ev({id:'gappi',y0:214,y1:216,t:'合肥',q:'張遼の八百騎から、孫権は�
  cond:()=>isLead('孫権','sun')&&inF('張遼','cao')&&own('揚州','cao')&&adjF('sun','揚州'),
  g:[{t:'孫権の馬に橋を跳ばせる',c:10,d:.08},{t:'張遼の騎兵を増やす',c:15,d:-.12}],
  a(){for(const r of regs('sun'))if(RG[r].a.includes('揚州'))S.reg[r].t=Math.max(1,S.reg[r].t-2)},b(){kill('孫権','逍遥津で討たれる')}});
-ev({id:'teigun',y0:217,y1:219,t:'定軍山',q:'漢中はだれのものに',A:'黄忠、定軍山で夏侯淵を斬り、漢中は劉備のものに',B:'夏侯淵、定軍山を守りぬく',p:()=>clamp(.55+(inF('黄忠','liu')?.05:-.1)+(inF('法正','liu')?.05:0),.2,.9),
+ev({id:'teigun',y0:217,y1:219,t:'定軍山',q:'漢中はだれのものに',A:()=>`${inF('黄忠','liu')?'黄忠':bestGen('liu')}、定軍山で夏侯淵を斬り、漢中は劉備のものに`,B:'夏侯淵、定軍山を守りぬく',p:()=>clamp(.55+(inF('黄忠','liu')?.05:-.1)+(inF('法正','liu')?.05:0),.2,.9),
  cond:()=>isLead('劉備','liu')&&own('益州','liu')&&own('漢中','cao')&&inF('夏侯淵','cao'),
  g:[{t:'法正に攻めどきを告げさせる',c:10,d:.1},{t:'夏侯淵に前へ出させない',c:15,d:-.2}],
  a(){kill('夏侯淵','定軍山で討たれる');give('漢中','liu',4);log('劉備、漢中王を名乗る')},b(){S.reg['益州'].t=Math.max(1,S.reg['益州'].t-3)}});
@@ -781,7 +818,7 @@ ev({id:'chouhi',y0:220,y1:222,t:'閬中',q:'張飛は部下に討たれるか',A
  cond:()=>inF('張飛','liu')&&fa('liu').flags.revenge,
  g:[{t:'張飛の酒を絶たせる',c:15,d:-.25}],
  a(){kill('張飛','部下の范彊・張達に討たれる')},b(){}});
-ev({id:'iryo',y0:221,y1:223,t:'夷陵',q:'劉備の復讐は成るか',A:'陸遜の火攻めに、七百里の陣が燃えあがる',B:'劉備、荊州を取り戻す',p:()=>inF('陸遜','sun')?.62:.38,
+ev({id:'iryo',y0:221,y1:223,t:'夷陵',q:'劉備の復讐は成るか',A:()=>`${inF('陸遜','sun')?'陸遜':bestGen('sun')}の火攻めに、七百里の陣が燃えあがる`,B:'劉備、荊州を取り戻す',p:()=>inF('陸遜','sun')?.62:.38,
  cond:()=>fa('liu')&&S.F.liu.flags.revenge&&isLead('劉備','liu')&&fa('sun')&&regs('sun').some(r=>adjF('liu',r)),
  g:[{t:'劉備に陣を山から出させない',c:20,d:-.2},{t:'陸遜を都督に推す',c:10,d:.1},{t:'夏の暑さを強める',c:10,d:.08}],
  a(){for(const r of regs('liu'))S.reg[r].t*=.45;const c=S.C['劉備'];c.death=Math.max(c.hd,Math.min(c.death,S.y+1));S.F.liu.flags.revenge=0;log('劉備は白帝城へ退く')},
@@ -800,7 +837,7 @@ ev({id:'kaikyo',y0:191,y1:192,t:'界橋',q:'白馬義従は袁紹を破るか',A
  cond:()=>isLead('袁紹','ys')&&!S.F.ys.guest&&fa('gongsun')&&facAdj('ys','gongsun'),
  g:[{t:'麴義の弩に力を',c:10,d:.1},{t:'白馬の脚を速める',c:10,d:-.12}],
  a(){for(const r of regs('gongsun'))S.reg[r].t*=.6},b(){for(const r of regs('ys'))S.reg[r].t*=.6;for(const r of regs('gongsun'))S.reg[r].t+=2}});
-ev({id:'kanchu',y0:197,y1:200,t:'関中',q:'長安の李傕は討たれるか',A:'曹操の命を受けた関中の将たちが李傕を討ち、長安は曹操に従う',B:'李傕はなお長安に立てこもる',p:.72,
+ev({id:'kanchu',y0:197,y1:200,t:'関中',q:()=>`長安の${LN('dong')}は討たれるか`,A:()=>`${LN('cao')}の命を受けた関中の将たちが${LN('dong')}を討ち、長安は${LN('cao')}に従う`,B:()=>`${LN('dong')}はなお長安に立てこもる`,p:.72,
  cond:()=>fa('dong')&&!isLead('董卓','dong')&&!S.F.dong.guest&&fa('cao')&&!S.F.cao.guest&&S.emp.h==='cao'&&regs('dong').some(r=>adjF('cao',r)||r==='雍州'),
  g:[{t:'段煨に李傕を裏切らせる',c:10,d:.1},{t:'賈詡に李傕を守る策を',c:15,d:-.2}],
  a(){const L=lead('dong');for(const r of regs('dong'))give(r,'cao',S.reg[r].t*.7);kill(L,'一族とともに討たれる')},b(){for(const r of regs('dong'))S.reg[r].t+=1}});
@@ -812,16 +849,16 @@ ev({id:'jushun',y0:199,y1:202,t:'寿春',q:'袁術の国は崩れるか',A:'袁�
  cond:()=>fa('yuanshu')&&!S.F.yuanshu.guest&&S.y>=199&&fa('cao')&&!S.F.cao.guest&&facAdj('cao','yuanshu'),
  g:[{t:'寿春に飢饉を',c:10,d:.1},{t:'寿春の倉を満たす',c:10,d:-.15}],
  a(){for(const r of regs('yuanshu')){const to=fa('sun')&&!S.F.sun.guest&&adjF('sun',r)&&R()<.45?'sun':'cao';give(r,to,S.reg[r].t*.6)}if(al('袁術'))kill('袁術','血を吐いて世を去る')},b(){for(const r of regs('yuanshu'))S.reg[r].t+=2}});
-ev({id:'kahoku',y0:203,y1:207,t:'鄴',q:'河北は曹操のものになるか',A:'曹操、鄴を水攻めで落とし、河北を平らげる',B:'袁家の残党が鄴を守りぬく',p:.75,
+ev({id:'kahoku',y0:203,y1:207,t:'鄴',q:()=>`河北は${LN('cao')}のものになるか`,A:()=>`${LN('cao')}、鄴を水攻めで落とし、河北を平らげる`,B:'袁家の残党が鄴を守りぬく',p:.75,
  cond:()=>S.done.kanto2==='A'&&fa('cao')&&!S.F.cao.guest&&((fa('ys')&&!S.F.ys.guest&&facAdj('cao','ys'))||(fa('yt')&&facAdj('cao','yt'))),
  g:[{t:'漳水の流れを鄴に向ける',c:10,d:.1},{t:'審配の守りを固める',c:15,d:-.2}],
  a(){for(const f of['yt','ys'])if(fa(f)&&!S.F[f].guest)for(const r of regs(f))give(r,'cao',S.reg[r].t*.6);kill('審配','鄴で斬られる');kill('袁譚','南皮で討たれる');if(al('袁尚')&&fa('gsd')){S.C['袁尚'].f='gsd';log('袁尚は遼東の公孫氏のもとへ逃れる')}},
  b(){for(const f of['yt','ys'])if(fa(f))for(const r of regs(f))S.reg[r].t+=2}});
-ev({id:'ryoto',y0:205,y1:209,t:'遼東',q:'公孫氏は袁尚をどうするか',A:'公孫康、袁尚の首を曹操に送る',B:'公孫康は袁尚をかくまい、曹操と対する',p:.7,
+ev({id:'ryoto',y0:205,y1:209,t:'遼東',q:'公孫氏は袁尚をどうするか',A:()=>`${LN('gsd')}、袁尚の首を${LN('cao')}に送る`,B:()=>`${LN('gsd')}は袁尚をかくまい、${LN('cao')}と対する`,p:.7,
  cond:()=>inF('袁尚','gsd')&&fa('cao'),
  g:[{t:'曹操に兵を引かせる',c:10,d:.1},{t:'公孫康に袁尚を哀れませる',c:10,d:-.2}],
  a(){kill('袁尚','遼東で斬られる')},b(){S.F.gsd.heirs.push('袁尚')}});
-ev({id:'shishou',y0:209,y1:212,t:'交州',q:'南の士燮は孫氏に従うか',A:'士燮、孫氏に従い、交州は孫氏のものに',B:'士燮は南の地を固く守る',p:.7,
+ev({id:'shishou',y0:209,y1:212,t:'交州',q:()=>`南の士燮は${LN('sun')}に従うか`,A:()=>`士燮、${LN('sun')}に従い、交州は${fname('sun')}のものに`,B:'士燮は南の地を固く守る',p:.7,
  cond:()=>isLead('士燮','shixie')&&fa('sun')&&!S.F.sun.guest&&adjF('sun','交州'),
  g:[{t:'歩騭を交州へ送る',c:10,d:.1}],
  a(){surrender('shixie','sun')},b(){S.reg['交州'].t+=1}});
@@ -882,7 +919,7 @@ const IB=[
 async function fireIbun(ib,x){
   const la=ib.la(x),lb=ib.lb(x),p=clamp(ib.p(x),.05,.95);
   const e={t:ib.t(x),q:ib.q(x),g:[{t:`「${la}」へ天の力を`,c:10,d:.18},{t:`「${lb}」へ天の力を`,c:10,d:-.18}]};
-  const info={e,p,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:e.q,x,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年 ${SEASON[S.s]}`};
   const r=await decideRoll(info,p,false);
   log(`【${e.t}】${info[r.res]}`,'ibun');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.ibs.push(ib.id+r.res);if(r.res==='A')ib.a(x);else ib.b(x);
@@ -914,9 +951,9 @@ async function decideRoll(info,p,canSkip){
 }
 async function fire(e){
   const p=clamp(val(e.p),.03,.97);
-  const info={e,p,A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
+  const info={e,p,q:val(e.q),A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
   const r=await decideRoll(info,p,true);
-  S.done[e.id]=r.res;S.hist.push({y:S.y,s:S.s,id:e.id,t:e.t,res:r.res,x:info[r.res],q:e.q,god:r.god?1:0});
+  S.done[e.id]=r.res;S.hist.push({y:S.y,s:S.s,id:e.id,t:e.t,res:r.res,x:info[r.res],q:info.q,god:r.god?1:0});
   log(`【${e.t}】${info[r.res]}`,r.res==='A'?'hist':'div');
   if(r.god)log('天の意志により、この道が選ばれた','god');
   if(r.res==='A')e.a();else if(r.res==='B')e.b();
@@ -1002,6 +1039,7 @@ function drawMap0(host,st){
     s+=`<path d="M${c.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}Z" fill="${F?F.col:'#2b322e'}" fill-opacity="${F?.78:1}" stroke="${hit?'var(--red)':'#0d110f'}" stroke-width="${hit?3:1.6}" stroke-linejoin="round" data-r="${n}" style="cursor:pointer"/>`});
   s+=`<path d="${smooth(HUANG.map(p=>P(...p)))}" fill="none" stroke="#d7c48a" stroke-width="3" stroke-linecap="round" opacity=".45" style="pointer-events:none"/>`;
   s+=`<path d="${smooth(CHANG.map(p=>P(...p)))}" fill="none" stroke="#9fd0e6" stroke-width="4" stroke-linecap="round" opacity=".55" style="pointer-events:none"/>`;
+  if(st===S&&FOCUS.length)REGS.forEach(([n],i)=>{if(!FOCUS.includes(n))return;const c=cells[i];s+=`<path class="foc" d="M${c.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}Z"/>`});
   const rad=Math.max(11,Math.min(16,W/34));
   for(const r of Object.values(RG)){const g=st.reg[r.n];const [x,y]=P(r.x,r.y);
     s+=`<g style="pointer-events:none"><circle cx="${x}" cy="${y}" r="${rad}" fill="#0f1311" fill-opacity=".82"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#f2ecdc" style="stroke:none">${Math.round(g.t)}</text>`;
@@ -1020,12 +1058,58 @@ function drawMap0(host,st){
     s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${fz}" font-weight="900" fill="#fff" style="pointer-events:none;stroke:#0b0e0c;stroke-width:${fz>18?6:5}px;font-family:'Zen Old Mincho',serif">${esc(nm)}</text>`}
   s+='</svg>';host.innerHTML=s;
 }
+let FOCUS=[];
+const HN={};try{HEROES.forEach(h=>{if(!HN[h.n])HN[h.n]=h})}catch(e){}
+const PCACHE={};
+function sealFace(n){const h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0);const hue=h%360;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="144"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},28%,32%)"/><stop offset="1" stop-color="hsl(${hue},30%,12%)"/></linearGradient></defs><rect width="128" height="144" fill="url(#g)"/><ellipse cx="64" cy="66" rx="30" ry="34" fill="#d9b991"/><path d="M6 144Q12 108 44 104L84 104Q116 108 122 144Z" fill="hsl(${hue},35%,26%)"/><path d="M34 52Q64 18 94 52L94 40Q64 10 34 40Z" fill="#1c1410"/><text x="64" y="138" text-anchor="middle" font-size="30" font-family="serif" fill="#f4e6c4">${n[0]}</text></svg>`;
+  return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function face(n){if(!n)return sealFace('？');if(PCACHE[n])return PCACHE[n];let u='';const h=HN[n];if(h&&typeof portrait==='function'){try{u=portrait(h)}catch(e){u=''}}if(!u)u=sealFace(n);PCACHE[n]=u;return u}
+const WHO={kokin:['皇甫嵩','張角'],kashin:['何進','董卓'],keiyo:['曹操','董卓'],gyokuji:['孫堅',null],kenzan:['孫堅','黄祖'],renkan:['呂布','董卓'],rikaku:['李傕','郭汜'],seishu:['cao',null],bokuyo:['曹操','呂布'],tao:['劉備','陶謙'],koto:['孫策','劉繇'],hogei:['cao','ys'],shuhai:['呂布','張飛'],enjo:['曹操','典韋'],enjutsu:['袁術',null],kahi:['cao','呂布'],sonsaku:['孫策',null],kanto1:['許攸','ys'],kanto2:['cao','袁紹'],enke:['袁譚','袁尚'],sanko:['劉備','諸葛亮'],keishu:['劉琮','cao'],chouhan:['趙雲','cao'],sonryu:['sun','cao'],sekiheki:['sun','cao'],nyushoku:['劉璋','劉備'],rakuho:['龐統','張任'],choro:['張魯','cao'],gappi:['張遼','孫権'],teigun:['liu','夏侯淵'],hanjo:['呂蒙','関羽'],chouhi:['張飛',null],iryo:['sun','劉備'],gaitei:['馬謖','諸葛亮'],gojo:['魏延','諸葛亮'],kaikyo:['袁紹','公孫瓚'],kanchu:['cao','dong'],ekikei:['袁紹','公孫瓚'],jushun:['yuanshu','cao'],kahoku:['cao','ys'],ryoto:['gsd','袁尚'],shishou:['士燮','sun'],tokan:['曹操','馬超']};
+const EVR={kokin:'冀州',kashin:'司隷',keiyo:'司隷',gyokuji:'司隷',kenzan:'荊北',renkan:'雍州',rikaku:'雍州',seishu:'青州',bokuyo:'兗州',tao:'徐州',koto:'江東',hogei:'司隷',shuhai:'徐州',enjo:'荊北',enjutsu:'揚州',kahi:'徐州',sonsaku:'江東',kanto1:'兗州',kanto2:'兗州',enke:'冀州',sanko:'荊北',keishu:'荊北',chouhan:'荊北',sonryu:'江東',sekiheki:'荊北',nyushoku:'益州',rakuho:'益州',choro:'漢中',gappi:'揚州',teigun:'漢中',hanjo:'荊北',chouhi:'益州',iryo:'荊南',gaitei:'涼州',gojo:'雍州',kaikyo:'冀州',kanchu:'雍州',ekikei:'幽州',jushun:'揚州',kahoku:'冀州',ryoto:'遼東',shishou:'交州',tokan:'雍州'};
+const TER={涼州:'hills',雍州:'gate',并州:'mountain',幽州:'plain',遼東:'forest',冀州:'plain',青州:'hills',司隷:'castle',兗州:'plain',徐州:'river',豫州:'plain',漢中:'mountain',益州:'mountain',荊北:'river',揚州:'river',江東:'yangtze',荊南:'forest',交州:'forest'};
+function resolveWho(v){if(!v)return null;if(S.F[v])return S.F[v].lead||null;return v}
+function whoOf(info){
+  if(info.kind==='hist'){const w=WHO[info.e.id]||[null,null];return w.map(resolveWho)}
+  if(info.kind==='big'){const b=info.big;return[b.ca||lead(b.f),b.cd||lead(b.d)]}
+  const x=info.x||{},out=[];
+  for(const k of ['g','R','c','g1','g2','T','F','W','G','A','B','O','H']){const v=x[k];if(!v)continue;const n=v.lead!==undefined&&v.id?v.lead:v.n;if(n&&!out.includes(n))out.push(n)}
+  if(typeof x.n==='string'&&!out.includes(x.n))out.splice(out.length?1:0,0,x.n);
+  for(const k of ['T','L'])if(typeof x[k]==='string'&&!out.includes(x[k]))out.push(x[k]);
+  return[out[0]||null,out[1]||null]}
+function regionOf(info){if(info.kind==='hist')return EVR[info.e.id]?[EVR[info.e.id]]:[];if(info.kind==='big'){const b=info.big;return[b.to].concat(RG[b.to].a.filter(m=>S.reg[m].o===b.f).slice(0,1))}
+  const x=info.x||{};const out=[];for(const k of ['r','r2'])if(x[k])out.push(x[k]);
+  if(!out.length)for(const k of ['T','F','W','G']){const F=x[k];if(F&&F.id&&regs(F.id).length){out.push(F.cap&&own(F.cap,F.id)?F.cap:regs(F.id)[0]);break}}
+  if(!out.length){const n=whoOf(info)[0];const c=n&&S.C[n];if(c&&c.f&&regs(c.f).length)out.push(regs(c.f)[0])}
+  return out}
+function colOf(n){const c=n&&S.C[n];const F=c&&c.f&&S.F[c.f];return F?F.col:'#9a937f'}
+function facOf(n){const c=n&&S.C[n];return c&&c.alive&&c.f&&S.F[c.f]?fname(c.f):c&&!c.alive?'故人':'在野'}
+function sceneSVG(reg){const t=TER[reg]||'plain';const sky=[['#f3c8c8','#7fa7c9'],['#9bd0f0','#4a8cc4'],['#f2c27a','#a2603a'],['#c8d0d8','#6d7884']][S.s];
+  const fold=(a,b,c,d,col,op)=>`<path d="M0,${a} C150,${b} 250,${c} 400,${d} L400,160 L0,160Z" fill="${col}" opacity="${op}"/>`;
+  let mid='';
+  if(t==='river'||t==='yangtze')mid=`<path d="M0,118 C120,104 260,132 400,112 L400,138 C260,152 120,128 0,142Z" fill="#3f7fa8" opacity=".9"/><path d="M40,124 l30,-2 M220,132 l40,-3 M300,120 l30,-2" stroke="#cfe8f5" stroke-width="2" opacity=".7"/>`+(t==='yangtze'?`<path d="M150,108 l26,0 l-6,8 l-14,0Z M240,114 l30,0 l-7,8 l-16,0Z" fill="#3a2414"/>`:'');
+  else if(t==='castle'||t==='gate')mid=`<rect x="120" y="88" width="160" height="46" fill="#5b4a3c"/><path d="M120,88 ${Array.from({length:8},(_,i)=>`h10 v-8 h10 v8`).join(' ')}" fill="#5b4a3c"/><rect x="185" y="104" width="30" height="30" rx="12" fill="#2a1d14"/><path d="M170,64 L200,46 L230,64Z" fill="#7a2a20"/><rect x="176" y="64" width="48" height="24" fill="#6a5644"/>`;
+  else if(t==='forest')mid=Array.from({length:14},(_,i)=>{const x=i*30+(i%2)*10,h=34+(i*37%20);return`<path d="M${x},${140-h} l14,${h} h-28Z" fill="#2f5a34"/>`}).join('');
+  else if(t==='mountain')mid=`<path d="M60,140 L140,58 L200,120 L250,70 L340,140Z" fill="#5a5e66"/><path d="M140,58 L156,76 L124,76Z M250,70 L264,86 L236,86Z" fill="#e8eef2"/>`;
+  else if(t==='hills')mid=`<path d="M0,128 Q100,90 200,124 T400,112 L400,160 L0,160Z" fill="#7a8a4a"/>`;
+  return`<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[0]}"/></linearGradient></defs><rect width="400" height="160" fill="url(#sk)"/>${fold(80,60,90,70,'#6b7b8a',.55)}${fold(104,86,112,96,'#4f6050',.7)}${mid}<rect y="138" width="400" height="22" fill="#3c3424"/></svg>`}
+function sceneHTML(info){const[a,b]=whoOf(info);const rg=regionOf(info);const reg=rg[0];
+  const pp=(n,side)=>n?`<div class="pp ${side}" style="--c:${colOf(n)}"><img alt="" src="${face(n)}"><b>${esc(n)}</b><small>${esc(facOf(n))}</small></div>`:'';
+  return`<div class="scene">${sceneSVG(reg)}${pp(a,'l')}${pp(b,'r')}<div class="seal">${esc(info.e.t.length>3?info.e.t.slice(0,3):info.e.t)}</div>${reg?`<div class="place">${esc(reg)}・${esc(RG[reg].c)}</div>`:''}</div>`}
+function focusOn(info){FOCUS=info?regionOf(info):[];drawMap($('#map'),S);if(info&&matchMedia('(max-width:899px)').matches){const m=$('#map');const y=m.getBoundingClientRect().top+scrollY-70;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
+function facSheet(id){const F=S.F[id];if(!F)return;const ms=Object.values(S.C).filter(c=>c.alive&&c.f===id&&!c.fl.includes('emp')).sort((a,b)=>(b.n===F.lead)-(a.n===F.lead)||(F.heirs.includes(b.n)-F.heirs.includes(a.n))||(b.war+b.int+b.lead)-(a.war+a.int+a.lead));
+  const al=S.ally.filter(p=>p[0]===id||p[1]===id).map(p=>fname(p[0]===id?p[1]:p[0]));
+  $('#fac').innerHTML=`<div class="chead"><img alt="" src="${face(F.lead)}" style="width:60px;height:68px;border-radius:8px;border:2px solid ${F.col}"><div><small>${F.guest?'流浪の軍・'+esc(F.host?fname(F.host):'')+'に身を寄せる':regs(id).length+'州・兵'+Math.round(troops(id))+'万'}${al.length?'・同盟 '+esc(al.join('・')):''}</small><h3>${esc(fname(id))}<span style="font-size:16px;color:var(--mute)">　${esc(F.lead||'')}</span></h3></div><button class="btn" style="margin-left:auto" id="fac-x">とじる</button></div>
+  <p class="note" style="margin:10px 0">${regs(id).length?'領地：'+esc(regs(id).join('・')):''}</p>
+  <div class="roster">${ms.map(c=>`<div class="rc"><img alt="" src="${face(c.n)}"><div><b>${esc(c.n)}${c.n===F.lead?'<em>君主</em>':F.heirs.includes(c.n)?'<em>跡継ぎ</em>':''}</b><small>武${c.war} 知${c.int} 統${c.lead}・${S.y-c.born+1}歳</small></div></div>`).join('')||'<p class="note">名のある将はいない。</p>'}</div>`;
+  $('#v-fac').hidden=false;$('#fac-x').onclick=()=>$('#v-fac').hidden=true}
+$('#v-fac').addEventListener('click',e=>{if(e.target.id==='v-fac')$('#v-fac').hidden=true});
 function tick(){if(!S)return;
   $('#d-y').textContent=`${S.y}年 ${SEASON[S.s]}`;$('#d-e').textContent=era(S.y);
   drawMap($('#map'),S);
   const L=Object.values(S.F).filter(F=>F.alive&&F.lead&&(F.guest||regs(F.id).length)).map(F=>({F,n:regs(F.id).length,t:troops(F.id)})).sort((a,b)=>b.n-a.n||b.t-a.t);
   $('#share').innerHTML=L.filter(x=>x.n).map(x=>`<i style="width:${x.n/18*100}%;background:${x.F.col}" title="${esc(fname(x.F.id))}"></i>`).join('');
-  $('#facs').innerHTML=L.slice(0,12).map(x=>`<div class="fac"><span class="chip" style="background:${x.F.col}"></span><span class="nm"><b>${esc(fname(x.F.id))}</b>${x.F.dyn||x.F.id==='han'||x.F.id==='kokin'?`<em>${esc(x.F.lead||'')}</em>`:''}${x.F.guest?`<em>流浪・${esc(x.F.host?fname(x.F.host):'')}に身を寄せる</em>`:''}</span><span class="n">${x.n?x.n+'州':''}</span><span class="n">${Math.round(x.t)}万</span></div>`).join('');
+  $('#facs').innerHTML=L.slice(0,12).map(x=>`<div class="fac" data-f="${esc(x.F.id)}" title="所属の武将を見る"><span class="chip" style="background:${x.F.col}"></span><span class="nm"><b>${esc(fname(x.F.id))}</b><span class="fc">${Object.values(S.C).filter(c=>c.alive&&c.f===x.F.id&&!c.fl.includes('emp')).sort((a,b)=>(b.n===x.F.lead)-(a.n===x.F.lead)||(b.war+b.lead)-(a.war+a.lead)).slice(0,4).map(c=>`<img alt="" title="${esc(c.n)}" src="${face(c.n)}">`).join('')}</span>${x.F.dyn||x.F.id==='han'||x.F.id==='kokin'?`<em>${esc(x.F.lead||'')}</em>`:''}${x.F.guest?`<em>流浪・${esc(x.F.host?fname(x.F.host):'')}に身を寄せる</em>`:''}</span><span class="n">${x.n?x.n+'州':''}</span><span class="n">${Math.round(x.t)}万</span></div>`).join('');
 }
 function addLog(e){
   const li=document.createElement('li');
@@ -1044,12 +1128,12 @@ function banner(t,sub){const old=document.getElementById('banner');if(old)old.re
 HOOK.decide=async info=>{
   if(mode==='watch'&&speed===0)return null;
   const e=info.e;const card=$('#card');
-  card.innerHTML=`<div class="chead"><div class="seal">${esc(e.t.length>3?e.t.slice(0,3):e.t)}</div><div><small>${esc(info.date)}・${{hist:'史実の分かれ道',big:'決戦',ibun:'異聞'}[info.kind]}</small><h3>${esc(e.q)}</h3></div></div>
+  card.classList.remove('mini');card.innerHTML=`<div class="chead"><div><small>${esc(info.date)}・${{hist:'史実の分かれ道',big:'決戦',ibun:'異聞'}[info.kind]}</small><h3>${esc(info.q||val(e.q))}</h3></div><button class="btn mini-b" id="c-mini">地図を見る</button></div>${sceneHTML(info)}
   <div class="opts"><div class="opt A"><b>${esc(info.la)}</b><span>${esc(info.A)}</span><span class="pc" id="pa">${pctTxt(info.p)}</span></div><div class="opt B"><b>${esc(info.lb)}</b><span>${esc(info.B)}</span><span class="pc" id="pb">${pctTxt(1-info.p)}</span></div></div>
   <div class="pbar"><i id="pi" style="width:${info.p*100}%"></i><span class="needle" id="nd"></span></div>
   <div id="cbody"></div>`;
-  $('#v-card').hidden=false;
-  if(mode==='watch'){await sleep(dur(1500));return null}
+  $('#v-card').hidden=false;document.body.classList.add('carding');card.scrollTop=0;focusOn(info);$('#c-mini').onclick=()=>{const m=card.classList.toggle('mini');$('#c-mini').textContent=m?'カードを開く':'地図を見る'};
+  if(mode==='watch'){await sleep(dur(1900));return null}
   const body=$('#cbody');
   body.innerHTML=`<p class="note">天として、この分かれ道の行方を決められる。天の意志は絶対。ただし、その先の歴史までは決められない。</p>
   <div class="gods"><button class="gd" data-f="A"><span>「${esc(info.la)}」とする</span><span class="c">天命</span></button><button class="gd" data-f="B"><span>「${esc(info.lb)}」とする</span><span class="c">天命</span></button>${info.canSkip?`<button class="gd" data-f="X"><span>起こさない<span class="e">${esc(info.X)}</span></span><span class="c">天命</span></button>`:''}</div>
@@ -1058,6 +1142,7 @@ HOOK.decide=async info=>{
 };
 HOOK.result=async(info,r)=>{
   if(mode==='watch'&&speed===0){return}
+  $('#card').classList.remove('mini');const cm=$('#c-mini');if(cm)cm.textContent='地図を見る';
   $('#pi').style.width=r.pp*100+'%';$('#pa').textContent=pctTxt(r.pp);$('#pb').textContent=pctTxt(1-r.pp);
   const nd=$('#nd');
   if(r.r!=null){nd.style.opacity=1;requestAnimationFrame(()=>nd.style.left=`calc(${r.r*100}% - 1px)`)}
@@ -1066,7 +1151,7 @@ HOOK.result=async(info,r)=>{
   const fx=r.god?'<p class="fx" style="padding:0">天の意志により、こう定まった。</p>':'';
   $('#cbody').innerHTML=`<p class="res">${r.res==='X'?esc(info.X):esc(info[r.res])}</p>${fx}${mode==='god'?'<div class="acts"><button class="btn" id="nx">つづける</button></div>':''}`;
   if(mode==='god')await new Promise(res=>$('#nx').onclick=res);else await sleep(dur(1700));
-  $('#v-card').hidden=true;tick();
+  $('#v-card').hidden=true;document.body.classList.remove('carding');FOCUS=[];tick();
 };
 async function loop(){
   if(running)return;running=true;
@@ -1205,9 +1290,10 @@ $('#b-bookback').onclick=()=>show('#start');
 $('#b-play').onclick=()=>{paused=!paused;setPlay();if(!paused&&resumeFn)resumeFn()};
 $('#speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{speed=+b.dataset.v;$('#speed').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#b-hand').onclick=openHand;
+$('#facs').addEventListener('click',e=>{const d=e.target.closest('[data-f]');if(d&&S)facSheet(d.dataset.f)});
 $('#b-quit').onclick=()=>{if($('#b-quit').dataset.k){S=null;paused=false;if(resumeFn)resumeFn();$('#b-quit').dataset.k='';$('#b-quit').textContent='やめる';$('#v-card').hidden=true;show('#start')}else{$('#b-quit').dataset.k=1;$('#b-quit').textContent='もう一度';setTimeout(()=>{$('#b-quit').dataset.k='';$('#b-quit').textContent='やめる'},3000)}};
 $('#map').addEventListener('click',ev=>{const r=ev.target.dataset&&ev.target.dataset.r;if(!r||!S)return;const g=S.reg[r],F=g.o&&S.F[g.o];const gs=Object.values(S.F).filter(G=>G.alive&&G.guest&&G.at===r).map(G=>G.lead+'（流浪）');
-  $('#rinfo').textContent=`${r}（${RG[r].c}）　${F?fname(F.id)+(F.lead&&fname(F.id)!==F.lead?'・'+F.lead:''):'主なし'}　兵 ${Math.round(g.t*10)/10}万${gs.length?'　'+gs.join('、'):''}${!S.emp.dep&&S.emp.at===r?'　献帝がいる':''}`});
+  $('#rinfo').textContent=`${r}（${RG[r].c}）　${F?fname(F.id)+(F.lead&&fname(F.id)!==F.lead?'・'+F.lead:''):'主なし'}　兵 ${Math.round(g.t*10)/10}万${gs.length?'　'+gs.join('、'):''}${!S.emp.dep&&S.emp.at===r?'　献帝がいる':''}`;if(F){const b=document.createElement('button');b.className='btn';b.textContent=`${fname(F.id)}の武将`;b.onclick=()=>facSheet(F.id);$('#rinfo').appendChild(b)}});
 const roMap=new ResizeObserver(()=>{if(S)drawMap($('#map'),S)});roMap.observe($('#map'));
 /* start preview */
 {const keep=S;newGame(184,'watch');const pv=S;const pm=$('#pmap');const ro=new ResizeObserver(()=>drawMap(pm,pv));ro.observe(pm);drawMap(pm,pv);S=keep}
