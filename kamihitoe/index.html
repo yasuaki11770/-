@@ -104,7 +104,16 @@ h2{font-family:"Zen Old Mincho",serif;font-size:20px;margin:0 0 6px}
 .scene .place{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:10px;white-space:nowrap}
 #v-card{background:transparent;pointer-events:none}
 #v-card .sheet{pointer-events:auto;max-height:58svh;box-shadow:0 -10px 34px rgba(0,0,0,.7)}
-#card.mini>:not(.chead){display:none}
+#card.mini>:not(.chead):not(.cact){display:none}
+.opt.pick{cursor:pointer;width:100%;text-align:left;border:1px solid var(--line);font:inherit;color:inherit;min-height:52px}
+.opt.pick:hover,.opt.pick:focus-visible{border-color:var(--gold);outline:none}
+.opt.pick .tap{display:block;font-size:12px;color:var(--gold);margin-top:2px}
+.cact{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));margin:10px calc(-1*max(18px,env(safe-area-inset-left,0px))) -18px;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 16px rgba(0,0,0,.35);z-index:2}
+.cact:empty{display:none}
+.cact .res{margin:0 0 8px;font-size:18px}
+.cact .acts{display:flex;gap:8px;justify-content:flex-end}
+.cact .acts .btn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.scene{height:124px}.scene .pp img{width:60px;height:68px}}
 #card.mini h3{font-size:18px}
 #v-fac{z-index:26}
 #v-oshi{z-index:26}
@@ -1190,16 +1199,13 @@ HOOK.decide=async info=>{
   if(mode==='watch'&&speed===0)return null;
   const e=info.e;const card=$('#card');
   card.classList.remove('mini');card.innerHTML=`<div class="chead"><div><small>${esc(info.date)}・${{hist:'史実の分かれ道',big:'決戦',ibun:'異聞'}[info.kind]}</small><h3>${esc(info.q||val(e.q))}</h3></div><button class="btn mini-b" id="c-mini">地図を見る</button></div>${sceneHTML(info)}
-  <div class="opts"><div class="opt A"><b>${esc(info.la)}</b><span>${esc(info.A)}</span><span class="pc" id="pa">${pctTxt(info.p)}</span></div><div class="opt B"><b>${esc(info.lb)}</b><span>${esc(info.B)}</span><span class="pc" id="pb">${pctTxt(1-info.p)}</span></div></div>
+  <div class="opts">${['A','B'].map(k=>{const tag=mode==='god'?'button':'div';return`<${tag} class="opt ${k}${mode==='god'?' pick':''}" ${mode==='god'?`data-f="${k}"`:''}><b>${esc(k==='A'?info.la:info.lb)}</b><span>${esc(info[k])}${mode==='god'?'<span class="tap">この行方にする</span>':''}</span><span class="pc" id="p${k.toLowerCase()}">${pctTxt(k==='A'?info.p:1-info.p)}</span></${tag}>`}).join('')}</div>
   <div class="pbar"><i id="pi" style="width:${info.p*100}%"></i><span class="needle" id="nd"></span></div>
-  <div id="cbody"></div>`;
+  <div id="cbody"></div><div class="cact" id="cact"></div>`;
   $('#v-card').hidden=false;document.body.classList.add('carding');card.scrollTop=0;focusOn(info);$('#c-mini').onclick=()=>{const m=card.classList.toggle('mini');$('#c-mini').textContent=m?'カードを開く':'地図を見る'};
   if(mode==='watch'){await sleep(dur(1900));return null}
-  const body=$('#cbody');
-  body.innerHTML=`<p class="note">天として、この分かれ道の行方を決められる。天の意志は絶対。ただし、その先の歴史までは決められない。</p>
-  <div class="gods"><button class="gd" data-f="A"><span>「${esc(info.la)}」とする</span><span class="c">天命</span></button><button class="gd" data-f="B"><span>「${esc(info.lb)}」とする</span><span class="c">天命</span></button>${info.canSkip?`<button class="gd" data-f="X"><span>起こさない<span class="e">${esc(info.X)}</span></span><span class="c">天命</span></button>`:''}</div>
-  <div class="acts" style="margin-top:12px"><button class="btn red" data-f="">天に委ねる（運にまかせる）</button></div>`;
-  return await new Promise(r=>body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>r(b.dataset.f||null)));
+  $('#cact').innerHTML=`<div class="acts" style="margin-bottom:8px"><button class="btn gold" data-f="A">${esc(info.la)} ${pctTxt(info.p)}</button><button class="btn gold" data-f="B">${esc(info.lb)} ${pctTxt(1-info.p)}</button></div><div class="acts">${info.canSkip?`<button class="btn" data-f="X" title="${esc(info.X)}">起こさない</button>`:''}<button class="btn red" data-f="">天に委ねる</button></div>`;
+  return await new Promise(r=>card.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{card.querySelectorAll('[data-f]').forEach(x=>x.disabled=true);r(b.dataset.f||null)}));
 };
 HOOK.result=async(info,r)=>{
   if(mode==='watch'&&speed===0){return}
@@ -1210,7 +1216,7 @@ HOOK.result=async(info,r)=>{
   await sleep(r.god?150:mode==='god'?1200:dur(1100));
   const box=r.res==='A'?'.opt.A':r.res==='B'?'.opt.B':null;if(box)$(box).classList.add('win');
   const fx=r.god?'<p class="fx" style="padding:0">天の意志により、こう定まった。</p>':'';
-  $('#cbody').innerHTML=`<p class="res">${r.res==='X'?esc(info.X):esc(info[r.res])}</p>${fx}${mode==='god'?'<div class="acts"><button class="btn" id="nx">つづける</button></div>':''}`;
+  $('#cbody').innerHTML=fx;$('#cact').innerHTML=`<p class="res">${r.res==='X'?esc(info.X):esc(info[r.res])}</p>${mode==='god'?'<div class="acts"><button class="btn red" id="nx">つづける</button></div>':''}`;
   if(mode==='god')await new Promise(res=>$('#nx').onclick=res);else await sleep(dur(1700));
   $('#v-card').hidden=true;document.body.classList.remove('carding');FOCUS=[];tick();
   if(info.kind==='big'&&$('#warsel').value!=='none')await warView(Object.assign({},info.big,{win:r.res==='A'}));
