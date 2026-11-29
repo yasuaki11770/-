@@ -29,6 +29,7 @@
 | `keiba/` | 四十八駿（競馬） | 1ファイル。企画メモは `keiba/README.md` |
 | `tsunami/` | この美しいまちに住む、あなたへ ―南海トラフ地震 | `python3 tsunami/build.py` で `tsunami/src/` から `index.html` を作る。通しプレイは `node tsunami/tools/playall.js` |
 | `yasu1/` | ヤスの1年目（英語の会話） | `src.html` が原稿（データと音声の索引が入る前のもの）。英語の音声は `python3 yasu1/tools/make_audio.py` で Kokoro から作る（`audio/*.mp3` と、index.html の索引を書きかえる。4コアで1時間ほど） |
+| `kamihitoe/` | 紙一重の三国志（184〜234年、分かれ道で毎回ちがう三国志） | 1ファイル。claude.ai のアーティファクト版が元（外枠を付けて置いた）。結末の数は `node kamihitoe/tools/count_worlds.mjs` で数える |
 
 2026-11-28 に、`claude/…` ブランチに眠っていた9本をすべて main に取りこんだ（フォルダだけを取りこみ、説明は README に移した）。
 セッションで作ったものは、そのブランチに入り、main に取りこむまで公開されない。新しく作る前と、公開の相談のときは、`git branch -r` と `git log origin/main..origin/<ブランチ>` で、取りこまれていない作品がないか確かめる。
