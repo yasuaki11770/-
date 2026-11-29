@@ -147,7 +147,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <div class="wrap">
     <div class="modes">
       <button class="mode" id="m-watch"><b>天命のまま</b><span>見守るだけ。だれにも手は出せない。分かれ道で歴史がどちらに転ぶかを、ただ見とどける。</span></button>
-      <button class="mode god" id="m-god"><b>神の視点</b><span>天意を使って、風を呼び、夢枕に立ち、命をのばす。ただし天の声が届くとは限らない。逆に働くこともある。</span></button>
+      <button class="mode god" id="m-god"><b>神の視点</b><span>分かれ道の行方を、天として決められる。天の意志は絶対。ただし決められるのはその一点だけで、その先の歴史は思い通りに流れるとは限らない。</span></button>
     </div>
     <div class="row seedrow">
       <label for="seed">世界番号</label><input type="number" id="seed" min="1" max="999999">
@@ -161,7 +161,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <div class="top wrap">
     <div class="row">
       <div class="date"><b id="d-y">184年 春</b><span id="d-e">中平元年</span></div>
-      <div class="row" style="gap:12px"><span id="d-mode" style="color:var(--mute)"></span><span class="pts" id="d-pts"></span></div>
+      <div class="row" style="gap:12px"><span id="d-mode" style="color:var(--mute)"></span></div>
     </div>
     <div class="row ctrl">
       <button class="btn" id="b-play" aria-label="再生と一時停止">止める</button>
@@ -351,7 +351,7 @@ function mkFac(id,o){
 const HT0={曹操:y=>y<200?['lubu','yuanshu','tao','kokin','zhangyang','dong']:y<207?['ys','yt','zhangyang','kong']:['liubiao','mateng','zhanglu','sun','liu'],袁紹:['gongsun','kong','zhangyang','kokin'],孫策:['liuyao','yuanshu','liubiao'],孫堅:['liubiao'],孫権:['liubiao','yuanshu'],劉備:['liuyan','zhanglu'],曹丕:['sun','liu'],諸葛亮:['cao'],公孫瓚:['kokin'],袁術:['tao','liubiao'],呂布:['tao','cao','yuanshu']};
 function setAggr(F){const n=F.lead;const c=S.C[n];F.aggr=n in AGG?AGG[n]:c?clamp(.08+(c.lead-50)/200,.04,.35):.15;if(F.flags.regent)F.aggr=Math.max(F.aggr,.48)}
 function newGame(seed,mode){
-  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,turn:0,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],ibs:[],ibcd:{},flags:{},pend:[],done:{},pts:60,end:null,flash:{},acts:0,nid:0};
+  S={seed,rs:seed*2654435761|0,mode,y:184,s:0,turn:0,reg:{},F:{},C:{},emp:{h:'han',recv:'霊帝',dep:false,dyn:null,at:'司隷'},ally:[],log:[],hist:[],ibs:[],ibcd:{},flags:{},pend:[],done:{},end:null,flash:{},acts:0,nid:0};
   for(let i=0;i<7;i++)R();
   CH.forEach(d=>S.C[d.n]=newChar(d));
   REGS.forEach(([n,,,,b])=>S.reg[n]={o:'han',t:Math.round(b*.7*10)/10});
@@ -459,9 +459,8 @@ async function bigBattle(f,from,to,sent){
   const p=clamp(A*A/(A*A+D*D),.08,.92);S.lastBig=S.y;S.big=(S.big||0)+1;
   const e={t:BF[to],q:`${fname(f)}の大軍${Math.round(sent)}万、${to}へ。${fname(d)}は守りきれるか`,g:[{t:`${fname(f)}の軍に追い風を`,c:10,d:.15},{t:`${fname(d)}に援軍を急がせる`,c:10,d:-.15},{t:`${ca?ca.n:fname(f)}の陣に疫病を`,c:15,d:-.2},{t:`${fname(d)}の城内に裏切りを`,c:15,d:.2}]};
   const info={e,p,A:`${fname(f)}${ca&&ca.n!==S.F[f].lead?'の'+ca.n:''}が${to}を落とす`,B:`${fname(d)}${cd&&cd.n!==S.F[d].lead?'の'+cd.n:''}が${to}を守りぬく`,la:'攻め手',lb:'守り手',kind:'big',date:`${S.y}年 ${SEASON[S.s]}`};
-  let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}S.pts-=cost;if(picks.length)S.acts+=picks.length;
-  const r=roll(p,picks.map(i=>e.g[i]));if(r.res==='X')r.res='B';
-  log(`【${e.t}】${info[r.res]}`,'big');if(picks.length)log(`天の手：${picks.map(i=>e.g[i].t).join('、')}`,'god');
+  const r=await decideRoll(info,p,false);
+  log(`【${e.t}】${info[r.res]}`,'big');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.bigs=S.bigs||[];S.bigs.push(r.res);
   battle(f,from,to,sent,r.res==='A');
   await HOOK.result(info,r);
@@ -854,9 +853,8 @@ async function fireIbun(ib,x){
   const la=ib.la(x),lb=ib.lb(x),p=clamp(ib.p(x),.05,.95);
   const e={t:ib.t(x),q:ib.q(x),g:[{t:`「${la}」へ天の力を`,c:10,d:.18},{t:`「${lb}」へ天の力を`,c:10,d:-.18}]};
   const info={e,p,A:ib.A(x),B:ib.B(x),la,lb,kind:'ibun',date:`${S.y}年 ${SEASON[S.s]}`};
-  let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}S.pts-=cost;if(picks.length)S.acts+=picks.length;
-  const r=roll(p,picks.map(i=>e.g[i]));if(r.res==='X')r.res='B';
-  log(`【${e.t}】${info[r.res]}`,'ibun');if(picks.length)log(`天の手：${picks.map(i=>e.g[i].t).join('、')}`,'god');
+  const r=await decideRoll(info,p,false);
+  log(`【${e.t}】${info[r.res]}`,'ibun');if(r.god)log('天の意志により、この道が選ばれた','god');
   S.ibs.push(ib.id+r.res);if(r.res==='A')ib.a(x);else ib.b(x);
   await HOOK.result(info,r);
 }
@@ -874,16 +872,18 @@ function roll(p,gs){
   if(av>0&&R()<av)return{res:'X',pp,eff,r:null};
   const r=R();return{res:r<pp?'A':'B',pp,eff,r};
 }
+async function decideRoll(info,p,canSkip){
+  info.canSkip=canSkip;const f=await HOOK.decide(info);
+  if(f==='A'||f==='B'||(f==='X'&&canSkip)){S.acts++;return{res:f,pp:p,eff:[],r:null,god:1}}
+  const r=roll(p,[]);if(r.res==='X')r.res='B';return r;
+}
 async function fire(e){
   const p=clamp(val(e.p),.03,.97);
   const info={e,p,A:val(e.A),B:val(e.B),la:'史実',lb:'異説',kind:'hist',X:e.X||'この出来事は起こらなかった',date:`${S.y}年 ${SEASON[S.s]}`};
-  let picks=await HOOK.decide(info);picks=(picks||[]).filter(i=>e.g[i]);
-  let cost=picks.reduce((s,i)=>s+e.g[i].c,0);if(cost>S.pts){picks=[];cost=0}
-  S.pts-=cost;if(picks.length)S.acts+=picks.length;
-  const r=roll(p,picks.map(i=>e.g[i]));
-  S.done[e.id]=r.res;S.hist.push({y:S.y,s:S.s,id:e.id,t:e.t,res:r.res,x:info[r.res],q:e.q,god:picks.length});
+  const r=await decideRoll(info,p,true);
+  S.done[e.id]=r.res;S.hist.push({y:S.y,s:S.s,id:e.id,t:e.t,res:r.res,x:info[r.res],q:e.q,god:r.god?1:0});
   log(`【${e.t}】${info[r.res]}`,r.res==='A'?'hist':'div');
-  if(picks.length)log(`天の手：${picks.map(i=>e.g[i].t).join('、')}`,'god');
+  if(r.god)log('天の意志により、この道が選ばれた','god');
   if(r.res==='A')e.a();else if(r.res==='B')e.b();
   await HOOK.result(info,r);
 }
@@ -937,7 +937,7 @@ async function turn(){
   rebellion();growth();diplomacy();dynasties();
   if(S.y<190){if(!fa('kokin')){}}
   checkEnd();if(S.end)return;
-  S.turn++;S.s++;if(S.s>3){S.s=0;S.y++;S.pts=Math.min(150,S.pts+4)}
+  S.turn++;S.s++;if(S.s>3){S.s=0;S.y++}
 }
 /*ENDSIM*/
 
@@ -986,7 +986,6 @@ function drawMap0(host,st){
 }
 function tick(){if(!S)return;
   $('#d-y').textContent=`${S.y}年 ${SEASON[S.s]}`;$('#d-e').textContent=era(S.y);
-  $('#d-pts').textContent=mode==='god'?`天意 ${S.pts}`:'';
   drawMap($('#map'),S);
   const L=Object.values(S.F).filter(F=>F.alive&&F.lead&&(F.guest||regs(F.id).length)).map(F=>({F,n:regs(F.id).length,t:troops(F.id)})).sort((a,b)=>b.n-a.n||b.t-a.t);
   $('#share').innerHTML=L.filter(x=>x.n).map(x=>`<i style="width:${x.n/18*100}%;background:${x.F.col}" title="${esc(fname(x.F.id))}"></i>`).join('');
@@ -1006,35 +1005,28 @@ function pctTxt(p){return Math.round(p*100)+'%'}
 /* event card */
 HOOK.log=e=>{if(!busyRender)addLog(e)};let busyRender=false;
 HOOK.decide=async info=>{
-  if(mode==='watch'&&speed===0)return[];
+  if(mode==='watch'&&speed===0)return null;
   const e=info.e;const card=$('#card');
   card.innerHTML=`<div class="chead"><div class="seal">${esc(e.t.length>3?e.t.slice(0,3):e.t)}</div><div><small>${esc(info.date)}・${{hist:'史実の分かれ道',big:'決戦',ibun:'異聞'}[info.kind]}</small><h3>${esc(e.q)}</h3></div></div>
   <div class="opts"><div class="opt A"><b>${esc(info.la)}</b><span>${esc(info.A)}</span><span class="pc" id="pa">${pctTxt(info.p)}</span></div><div class="opt B"><b>${esc(info.lb)}</b><span>${esc(info.B)}</span><span class="pc" id="pb">${pctTxt(1-info.p)}</span></div></div>
   <div class="pbar"><i id="pi" style="width:${info.p*100}%"></i><span class="needle" id="nd"></span></div>
   <div id="cbody"></div>`;
   $('#v-card').hidden=false;
-  if(mode==='watch'){await sleep(dur(1500));return[]}
-  const sel=new Set();
+  if(mode==='watch'){await sleep(dur(1500));return null}
   const body=$('#cbody');
-  const draw=()=>{const cost=[...sel].reduce((s,i)=>s+e.g[i].c,0);let pp=info.p;let av=0;[...sel].forEach(i=>{const g=e.g[i];if(g.av!=null)av=1-(1-av)*(1-g.av*.85);else pp+=g.d*.85});pp=clamp(pp,.03,.97);
-    $('#pi').style.width=pp*100+'%';$('#pa').textContent=pctTxt(pp);$('#pb').textContent=pctTxt(1-pp);
-    body.innerHTML=`<div class="gods">${e.g.map((g,i)=>`<button class="gd${sel.has(i)?' on':''}" data-i="${i}" ${!sel.has(i)&&cost+g.c>S.pts?'disabled':''}><span>${esc(g.t)}<span class="e">${g.av!=null?'この出来事そのものを起こさずにすむかも':`${g.d>0?esc(info.la):esc(info.lb)}の側へ寄せる`}</span></span><span class="c">${g.c}</span></button>`).join('')}</div>
-    <p class="note">天意 ${S.pts}${cost?` → ${S.pts-cost}`:''}。${av?`起こらずにすむ見こみ 約${Math.round(av*100)}%。`:''}天の声がどれだけ届くかは、ふってみるまでわからない。</p>
-    <div class="acts"><button class="btn red" id="go">天に委ねる</button></div>`;
-    body.querySelectorAll('.gd').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});
-  };
-  draw();
-  await new Promise(r=>{body.addEventListener('click',ev=>{if(ev.target.id==='go')r()})});
-  return[...sel];
+  body.innerHTML=`<p class="note">天として、この分かれ道の行方を決められる。天の意志は絶対。ただし、その先の歴史までは決められない。</p>
+  <div class="gods"><button class="gd" data-f="A"><span>「${esc(info.la)}」とする</span><span class="c">天命</span></button><button class="gd" data-f="B"><span>「${esc(info.lb)}」とする</span><span class="c">天命</span></button>${info.canSkip?`<button class="gd" data-f="X"><span>起こさない<span class="e">${esc(info.X)}</span></span><span class="c">天命</span></button>`:''}</div>
+  <div class="acts" style="margin-top:12px"><button class="btn red" data-f="">天に委ねる（運にまかせる）</button></div>`;
+  return await new Promise(r=>body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>r(b.dataset.f||null)));
 };
 HOOK.result=async(info,r)=>{
   if(mode==='watch'&&speed===0){return}
   $('#pi').style.width=r.pp*100+'%';$('#pa').textContent=pctTxt(r.pp);$('#pb').textContent=pctTxt(1-r.pp);
   const nd=$('#nd');
   if(r.r!=null){nd.style.opacity=1;requestAnimationFrame(()=>nd.style.left=`calc(${r.r*100}% - 1px)`)}
-  await sleep(mode==='god'?1200:dur(1100));
+  await sleep(r.god?150:mode==='god'?1200:dur(1100));
   const box=r.res==='A'?'.opt.A':r.res==='B'?'.opt.B':null;if(box)$(box).classList.add('win');
-  const fx=r.eff.length?`<ul class="fx">${r.eff.map(x=>`<li>${esc(x.t)}：${x.back?'天の声は逆に働いた':`届いた（${Math.round(x.e*100)}%）`}</li>`).join('')}</ul>`:'';
+  const fx=r.god?'<p class="fx" style="padding:0">天の意志により、こう定まった。</p>':'';
   $('#cbody').innerHTML=`<p class="res">${r.res==='X'?esc(info.X):esc(info[r.res])}</p>${fx}${mode==='god'?'<div class="acts"><button class="btn" id="nx">つづける</button></div>':''}`;
   if(mode==='god')await new Promise(res=>$('#nx').onclick=res);else await sleep(dur(1700));
   $('#v-card').hidden=true;tick();
@@ -1063,13 +1055,13 @@ function openHand(){
   const facs=Object.values(S.F).filter(F=>F.alive&&F.lead);
   const co=chars.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}（${esc(fname(c.f))}・${age(c)}歳）</option>`).join('');
   const fo=facs.map(F=>`<option value="${F.id}">${esc(fname(F.id))}</option>`).join('');
-  $('#hand').innerHTML=`<div class="chead"><div class="seal" style="background:var(--gold);color:#111">神</div><div><small>天意 ${S.pts}</small><h3>神の手</h3></div></div>
+  $('#hand').innerHTML=`<div class="chead"><div class="seal" style="background:var(--gold);color:#111">神</div><div><small>天の意志は絶対。決めたことはかならず起こる</small><h3>神の手</h3></div></div>
   <div class="hand">
-  <fieldset><legend>星に祈る（20）</legend><p>命の星に灯を足す。うまくいけば数年のびる。縮むことはない。</p><div class="row"><select id="h-c1">${co}</select><button class="btn gold" data-a="pray">祈る</button></div></fieldset>
-  <fieldset><legend>刺客を放つ（30）</legend><p>夜の闇にまぎれて、その者を討たせる。しくじれば刺客は捕らわれる。</p><div class="row"><select id="h-c2">${co}</select><button class="btn gold" data-a="doom">放つ</button></div></fieldset>
-  <fieldset><legend>夢枕に立つ（20）</legend><p>主を見かぎり、別の陣営へ移るようささやく。</p><div class="row"><select id="h-c3">${co}</select><select id="h-f3">${fo}</select><button class="btn gold" data-a="dream">ささやく</button></div></fieldset>
-  <fieldset><legend>疫病（15）・豊作（10）</legend><p>州の兵の数を、天の側から動かす。</p><div class="row"><select id="h-r">${regsO}</select><button class="btn gold" data-a="plague">疫病</button><button class="btn gold" data-a="harvest">豊作</button></div></fieldset>
-  <fieldset><legend>盟約の夢（15）</legend><p>二つの陣営に、同じ夢を見せて手を結ばせる。</p><div class="row"><select id="h-f1">${fo}</select><select id="h-f2">${fo}</select><button class="btn gold" data-a="ally">結ばせる</button></div></fieldset>
+  <fieldset><legend>命をのばす</legend><p>その者の命の星に灯を足す。</p><div class="row"><select id="h-c1">${co}</select><select id="h-yr"><option value="3">3年</option><option value="5" selected>5年</option><option value="10">10年</option><option value="20">20年</option></select><button class="btn gold" data-a="pray">のばす</button></div></fieldset>
+  <fieldset><legend>刺客を放つ</legend><p>夜の闇にまぎれて、その者を討たせる。</p><div class="row"><select id="h-c2">${co}</select><button class="btn gold" data-a="doom">放つ</button></div></fieldset>
+  <fieldset><legend>夢枕に立つ</legend><p>主を見かぎらせ、別の陣営へ移らせる。</p><div class="row"><select id="h-c3">${co}</select><select id="h-f3">${fo}</select><button class="btn gold" data-a="dream">ささやく</button></div></fieldset>
+  <fieldset><legend>疫病・豊作</legend><p>州の兵の数を、天の側から動かす。</p><div class="row"><select id="h-r">${regsO}</select><button class="btn gold" data-a="plague">疫病</button><button class="btn gold" data-a="harvest">豊作</button></div></fieldset>
+  <fieldset><legend>盟約の夢</legend><p>二つの陣営に、同じ夢を見せて手を結ばせる。</p><div class="row"><select id="h-f1">${fo}</select><select id="h-f2">${fo}</select><button class="btn gold" data-a="ally">結ばせる</button></div></fieldset>
   <p class="res" id="h-out" style="font-size:17px"></p>
   <div class="acts"><button class="btn" id="h-close">とじて再開</button></div></div>`;
   $('#v-hand').hidden=false;
@@ -1077,16 +1069,15 @@ function openHand(){
   $('#hand').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>handAct(b.dataset.a));
 }
 function handAct(a){
-  const cost={pray:20,doom:30,dream:20,plague:15,harvest:10,ally:15}[a];const out=$('#h-out');
-  if(S.pts<cost){out.textContent='天意が足りない。';return}
-  S.pts-=cost;S.acts++;const e=.4+R()*.9,back=R()<.1;let msg='';
-  if(a==='pray'){const c=S.C[$('#h-c1').value];if(back){msg=`祈りの灯は風に消えた`}else if(R()<.6){const n=Math.max(1,Math.round((2+R()*7)*e));c.death+=n;msg=`${c.n}の命の星が明るくなった（およそ${n}年）`}else msg=`祈りは${c.n}の星に届かなかった`}
-  if(a==='doom'){const c=S.C[$('#h-c2').value];if(back){msg=`刺客は捕らわれ、${c.n}の守りはかえって固くなった`}else if(R()<.3*e+.1){kill(c.n,'刺客に討たれる');msg=`刺客は${c.n}を討った`}else msg=`刺客は${c.n}を討ちもらした`}
-  if(a==='dream'){const c=S.C[$('#h-c3').value],f=$('#h-f3').value;if(c.f===f){msg='すでにその陣営にいる';S.pts+=cost;S.acts--}else if(S.F[c.f]&&S.F[c.f].lead===c.n){msg='主その人は動かせない';S.pts+=cost;S.acts--}else if(back){kill(c.n,'主に謀反を疑われ、斬られる');msg=`夢は漏れ、${c.n}は主に疑われた`}else if(R()<(.25+(100-c.loy)/180)*e+.05){c.f=f;msg=`${c.n}は夢に従い、${fname(f)}へ走った`;log(`${c.n}、${fname(f)}へ寝返る`,'god')}else msg=`${c.n}は夢を一笑に付した`}
-  if(a==='plague'){const r=$('#h-r').value,g=S.reg[r];const k=back?.9:Math.max(.35,1-.45*e);g.t=Math.max(.5,g.t*k);msg=back?`${r}の疫病はすぐにおさまった`:`${r}に疫病が広がる（兵 ${Math.round((1-k)*100)}% 減）`;if(!back&&R()<.15){const m=pick(RG[r].a);S.reg[m].t*=.8;msg+=`。${m}にも飛び火した`}}
-  if(a==='harvest'){const r=$('#h-r').value,n=back?0:Math.round((2+R()*3)*e*10)/10;S.reg[r].t+=n;msg=back?`${r}はいなごに襲われ、何も実らなかった`:`${r}が豊作となる（兵 +${n}万）`}
-  if(a==='ally'){const x=$('#h-f1').value,y=$('#h-f2').value;if(x===y){msg='同じ陣営どうしは結べない';S.pts+=cost;S.acts--}else if(!back&&R()<.5*e+.2){S.ally.push([x,y,S.y+4]);msg=`${fname(x)}と${fname(y)}は同じ夢を見て、手を結んだ`;log(`${fname(x)}と${fname(y)}が盟約を結ぶ`,'god')}else msg=back?`夢はたがいへの疑いを生んだ`:`二人は夢を信じなかった`}
-  if(msg)log(`神の手：${msg}`,'god');out.textContent=msg;$('#hand small').textContent=`天意 ${S.pts}`;tick();
+  const out=$('#h-out');let msg='';
+  if(a==='pray'){const c=S.C[$('#h-c1').value],n=+$('#h-yr').value;c.death=Math.max(c.death,S.y)+n;msg=`${c.n}の命の星が明るくなった（${n}年のびた）`}
+  if(a==='doom'){const c=S.C[$('#h-c2').value];if(c.alive){kill(c.n,'刺客に討たれる');msg=`刺客は${c.n}を討った`}}
+  if(a==='dream'){const c=S.C[$('#h-c3').value],f=$('#h-f3').value;if(c.f===f)msg='すでにその陣営にいる';else if(S.F[c.f]&&S.F[c.f].lead===c.n)msg='主その人は動かせない';else{c.f=f;msg=`${c.n}は夢に従い、${fname(f)}へ走った`}}
+  if(a==='plague'){const r=$('#h-r').value,g=S.reg[r];g.t=Math.max(.5,g.t*.5);msg=`${r}に疫病が広がる（兵が半分に）`}
+  if(a==='harvest'){const r=$('#h-r').value;S.reg[r].t+=4;msg=`${r}が豊作となる（兵 +4万）`}
+  if(a==='ally'){const x=$('#h-f1').value,y=$('#h-f2').value;if(x===y)msg='同じ陣営どうしは結べない';else{S.ally=S.ally.filter(p=>!(p.includes(x)&&p.includes(y)));S.ally.push([x,y,S.y+6]);msg=`${fname(x)}と${fname(y)}は同じ夢を見て、手を結んだ`}}
+  if(msg&&!/すでに|動かせない|結べない/.test(msg)){S.acts++;log(`神の手：${msg}`,'god')}
+  out.textContent=msg;tick();
 }
 /* storage: 神書 */
 const store={db:null,uid:null,ready:null,
@@ -1110,7 +1101,7 @@ function showEnd(w){
   w=w||lastWorld;const el=$('#end');
   el.innerHTML=`<small style="color:var(--mute)">世界${w.seed}・${w.mode==='god'?'神の視点':'天命のまま'}・世界の型 ${esc(w.fp)}</small>
   <p class="big">${esc(w.shape)}</p><p class="res" style="margin-top:0">${esc(w.y)}年、最も大きいのは${esc(w.who)}（${w.regions}州）</p>
-  <div class="stats"><div><b>${w.nh}</b><span>起きた分かれ道</span></div><div><b>${w.divs.length}</b><span>史実とちがった</span></div><div><b>${w.big||0}</b><span>大きな決戦</span></div><div><b>${w.acts}</b><span>天の手を使った</span></div></div>
+  <div class="stats"><div><b>${w.nh}</b><span>起きた分かれ道</span></div><div><b>${w.divs.length}</b><span>史実とちがった</span></div><div><b>${w.big||0}</b><span>大きな決戦</span></div><div><b>${w.acts}</b><span>天が定めた</span></div></div>
   ${w.divs.length?`<h2>この世界の分かれ道</h2><ul class="divs">${w.divs.slice(0,14).map(d=>`<li>${d.y}年【${esc(d.t)}】${esc(d.x)}</li>`).join('')}</ul>`:'<p class="note">すべての分かれ道が史実どおりに転んだ、めずらしい世界。</p>'}
   <div id="engi-box"></div>
   <div class="acts" id="end-acts"><button class="btn gold" id="e-engi" hidden>この世界の演義を書かせる</button><button class="btn" id="e-tts" hidden>読み上げる</button><button class="btn" id="e-dl">書き出す</button><button class="btn" id="e-book">神書</button><button class="btn" id="e-same">同じ世界をもう一度</button><button class="btn red" id="e-new">新しい世界へ</button></div>
