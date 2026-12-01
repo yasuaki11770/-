@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="夕暮れの海辺の小さな店の前で、オートバイを停め、本とコーヒーを脇に置いて、ベンチから夕日を眺める人の後ろ姿">
+  <!-- 川村さんへの贈り物 ― 表紙の絵（後ろ姿の情景。顔は描かない） -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27304f"/><stop offset=".45" stop-color="#7a5a7a"/><stop offset=".75" stop-color="#e58a5c"/><stop offset="1" stop-color="#f7c47c"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9a070"/><stop offset=".25" stop-color="#7a6a8a"/><stop offset="1" stop-color="#3a4a6a"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a5248"/><stop offset="1" stop-color="#3a2c2a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#f0a850"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 空と夕日 -->
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <circle cx="300" cy="238" r="70" fill="url(#glow)"/>
+  <circle cx="300" cy="240" r="30" fill="#ffd98a"/>
+  <g fill="#f3d2b6" opacity=".55">
+    <path d="M40 70q30-14 62-4q24-10 46 2q-50 8-108 2z"/>
+    <path d="M230 110q28-12 58-2q20-8 40 2q-48 8-98 0z"/>
+  </g>
+  <g fill="none" stroke="#2b2238" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+    <path d="M182 128q5-5 10 0q5-5 10 0"/><path d="M206 144q4-4 8 0q4-4 8 0"/>
+  </g>
+
+  <!-- 遠くの岬と海 -->
+  <path d="M220 252q40-22 80-8q30-12 100 2v14H220z" fill="#5a4a6a" opacity=".8"/>
+  <rect y="258" width="400" height="56" fill="url(#sea)"/>
+  <g stroke="#ffe0a0" stroke-linecap="round" opacity=".75">
+    <path d="M282 266h36" stroke-width="2.2"/><path d="M288 274h24" stroke-width="2"/><path d="M292 283h16" stroke-width="1.8"/><path d="M296 292h8" stroke-width="1.6"/>
+  </g>
+
+  <!-- 地面と、海ぞいの道 -->
+  <rect y="306" width="400" height="194" fill="url(#ground)"/>
+  <path d="M180 310H400V336H160Z" fill="#4a4250"/>
+  <path d="M190 323H400" stroke="#e8d8a8" stroke-width="2" stroke-dasharray="12 12" opacity=".6"/>
+  <path d="M160 336H400" stroke="#2e2630" stroke-width="2" opacity=".6"/>
+
+  <!-- 小さな店 -->
+  <g>
+    <rect x="22" y="176" width="176" height="198" fill="#cdb08a"/>
+    <rect x="22" y="176" width="176" height="198" fill="#2a1e30" opacity=".18"/>
+    <path d="M10 180L110 120L210 180Z" fill="#6b3b2b"/>
+    <path d="M10 180L110 120L210 180" fill="none" stroke="#4a2a20" stroke-width="3"/>
+    <rect x="150" y="128" width="16" height="34" fill="#5a3a2a"/>
+    <!-- 煙突の煙 -->
+    <path d="M158 122q-8-10 2-18q10-8 0-18" fill="none" stroke="#e8d8d0" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+    <!-- 看板（コーヒーと本の印） -->
+    <rect x="70" y="186" width="80" height="26" rx="4" fill="#3a2a22"/>
+    <g transform="translate(84 192)">
+      <path d="M0 4h14v6a7 7 0 0 1-14 0z" fill="#f0d8a8"/><path d="M14 6q6 0 5 5q-1 3-5 3" fill="none" stroke="#f0d8a8" stroke-width="2"/>
+      <path d="M3 0q2-3 0-5M8 0q2-3 0-5" fill="none" stroke="#f0d8a8" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(112 191)" fill="#f0d8a8">
+      <path d="M0 2q8-3 12 1v14q-4-4-12-1z"/><path d="M26 2q-8-3-12 1v14q4-4 12-1z" opacity=".85"/>
+    </g>
+    <!-- 日よけ -->
+    <path d="M30 230h162l-8 22H38z" fill="#f3e3c3"/>
+    <g fill="#b5482f"><path d="M30 230h18l-2 22h-8z"/><path d="M66 230h18l-1 22h-17z"/><path d="M102 230h18v22h-18z"/><path d="M138 230h18l1 22h-17z"/><path d="M174 230h18l-8 22h-12z"/></g>
+    <path d="M38 252q8 6 16 0q8 6 16 0q8 6 16 0q8 6 16 0q8 6 16 0q8 6 16 0q8 6 16 0q8 6 16 0q8 6 18 0" fill="#f3e3c3"/>
+    <!-- 窓のあかり -->
+    <circle cx="80" cy="300" r="70" fill="url(#lamp)"/>
+    <rect x="40" y="266" width="84" height="62" rx="3" fill="url(#win)"/>
+    <path d="M82 266v62M40 297h84" stroke="#6b4a30" stroke-width="3"/>
+    <rect x="40" y="266" width="84" height="62" rx="3" fill="none" stroke="#6b4a30" stroke-width="4"/>
+    <!-- 窓の中：本棚の影 -->
+    <g fill="#c8803a" opacity=".55"><rect x="46" y="272" width="4" height="20"/><rect x="51" y="274" width="5" height="18"/><rect x="57" y="271" width="4" height="21"/><rect x="62" y="275" width="6" height="17"/><rect x="86" y="303" width="4" height="20"/><rect x="91" y="306" width="5" height="17"/><rect x="97" y="302" width="4" height="21"/></g>
+    <!-- 扉 -->
+    <rect x="140" y="268" width="40" height="106" rx="3" fill="#5a3a2a"/>
+    <rect x="146" y="276" width="28" height="34" rx="2" fill="url(#win)" opacity=".85"/>
+    <circle cx="172" cy="324" r="2.4" fill="#e8c070"/>
+    <!-- 軒下のランプ -->
+    <path d="M134 256v10" stroke="#3a2a22" stroke-width="2"/>
+    <circle cx="134" cy="270" r="16" fill="url(#lamp)"/>
+    <path d="M128 266h12l-2 10h-8z" fill="#ffd27a" stroke="#3a2a22" stroke-width="1.5"/>
+    <!-- 植木鉢 -->
+    <path d="M24 358h20l-3 16h-14z" fill="#9a5a3a"/><circle cx="34" cy="350" r="10" fill="#4a6a3a"/><circle cx="28" cy="346" r="6" fill="#5a7a46"/>
+  </g>
+
+  <!-- オートバイ（道ばたに停めて） -->
+  <g transform="translate(266 360)">
+    <ellipse cx="62" cy="66" rx="68" ry="6" fill="#000" opacity=".28"/>
+    <circle cx="14" cy="46" r="18" fill="none" stroke="#1e1a1e" stroke-width="7"/>
+    <circle cx="14" cy="46" r="4" fill="#9a9aa0"/>
+    <circle cx="108" cy="46" r="18" fill="none" stroke="#1e1a1e" stroke-width="7"/>
+    <circle cx="108" cy="46" r="4" fill="#9a9aa0"/>
+    <path d="M14 46L40 28H74L88 18M40 28L58 46H86L108 46" fill="none" stroke="#a8a8b0" stroke-width="3"/>
+    <path d="M88 18L108 46" stroke="#c8c8d0" stroke-width="3.4"/>
+    <path d="M38 18q8-14 30-12q14 2 14 14q-2 6-10 8H44q-8-2-6-10z" fill="#a8362a"/>
+    <path d="M44 10q12-6 26-2" fill="none" stroke="#e8a090" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <path d="M6 18q14-6 34-2l-2 6q-18-2-32 2z" fill="#2a2228"/>
+    <rect x="50" y="30" width="22" height="14" rx="3" fill="#5a5a62"/>
+    <path d="M86 18l4-12M84 6h12" fill="none" stroke="#c8c8d0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="98" cy="16" r="6" fill="#f0e0a0" stroke="#3a3a42" stroke-width="2"/>
+    <path d="M58 48L86 52" stroke="#c8c8d0" stroke-width="4" stroke-linecap="round"/>
+    <!-- シートに置いたヘルメット -->
+    <path d="M10 14a12 11 0 0 1 24 0v2h-24z" fill="#e8e0d0" stroke="#3a3a42" stroke-width="1.5"/>
+    <path d="M22 8q8 0 11 6" fill="none" stroke="#3a3a42" stroke-width="3" opacity=".6"/>
+  </g>
+
+  <!-- ベンチに腰かけて夕日を見る人（後ろ姿） -->
+  <g>
+    <!-- 座面に積んだ本と、しおり（背もたれの向こう） -->
+    <rect x="104" y="374" width="36" height="10" rx="1.5" fill="#3a5a7a"/>
+    <rect x="106" y="364" width="32" height="10" rx="1.5" fill="#a8483a"/>
+    <rect x="103" y="355" width="34" height="9" rx="1.5" fill="#d8b860"/>
+    <path d="M126 355v16l3-3l3 3v-16z" fill="#c62a1f"/>
+    <!-- 座面に置いたマグと、ゆげ -->
+    <path d="M226 364h14v14q0 6-7 6t-7-6z" fill="#f3e8d8" stroke="#6b4a30" stroke-width="1.5"/>
+    <path d="M240 368q6 0 5 5q-1 3-5 3" fill="none" stroke="#6b4a30" stroke-width="1.5"/>
+    <path d="M230 360q-4-6 0-10q4-4 0-10M236 360q-4-6 0-10" fill="none" stroke="#f3e8d8" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+    <!-- 背中：紺の上着 -->
+    <path d="M130 404q-2-40 12-54q14-12 32-12q18 0 32 12q14 14 12 54z" fill="#2c3a5a"/>
+    <path d="M140 400q0-30 8-44M208 400q0-30-8-44" fill="none" stroke="#3e5078" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M174 344v56" stroke="#24304c" stroke-width="2" opacity=".6"/>
+    <!-- 襟と首 -->
+    <rect x="166" y="326" width="16" height="16" rx="4" fill="#d8a888"/>
+    <path d="M160 342q14-8 28 0l-2 6q-12-5-24 0z" fill="#d8c8b0"/>
+    <g transform="translate(0 8)">
+    <!-- 頭：うしろから。灰まじりの短い髪。少し右（夕日の方）を向く -->
+    <ellipse cx="174" cy="303" rx="19" ry="21" fill="#d8a888"/>
+    <ellipse cx="193" cy="307" rx="4" ry="6.5" fill="#c89878"/>
+    <ellipse cx="171" cy="299" rx="20" ry="20" fill="#8e8e95"/>
+    <path d="M153 306q4 12 18 13q12 0 19-9" fill="none" stroke="#7a7a82" stroke-width="3" stroke-linecap="round"/>
+    <path d="M157 292q6-12 16-13q10 1 15 10" fill="none" stroke="#bdbdc4" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+    <path d="M162 300q4-6 10-6M170 308q5-5 12-4" fill="none" stroke="#a4a4ac" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="152" cy="307" rx="3" ry="5.5" fill="#c89878"/>
+    </g>
+    <!-- ベンチの背もたれ（手前） -->
+    <ellipse cx="174" cy="440" rx="92" ry="6" fill="#000" opacity=".22"/>
+    <rect x="98" y="374" width="6" height="66" fill="#4a3020"/><rect x="244" y="374" width="6" height="66" fill="#4a3020"/>
+    <rect x="94" y="382" width="160" height="9" rx="2" fill="#7a5236"/>
+    <rect x="94" y="398" width="160" height="9" rx="2" fill="#6a4630"/>
+    <rect x="94" y="413" width="160" height="5" rx="1" fill="#3a2618"/>
+  </g>
+
+  <!-- 足もとの小さな花 -->
+  <g fill="#f3d27a"><circle cx="70" cy="452" r="3"/><circle cx="262" cy="458" r="2.5"/><circle cx="20" cy="430" r="3"/></g>
+  <g fill="#e8a0a0"><circle cx="80" cy="462" r="2.5"/><circle cx="30" cy="446" r="2.5"/></g>
+</svg>
