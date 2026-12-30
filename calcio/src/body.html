@@ -1,0 +1,57 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>四国カルチョ</h1>
+      <p>高知・香川・愛媛・徳島　四県蹴球リーグ</p>
+    </div>
+    <div class="season" id="seasonInfo"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="画面切り替え">
+    <button role="tab" id="tab-lineup" data-tab="lineup" aria-selected="true">スタメン</button>
+    <button role="tab" id="tab-match" data-tab="match" aria-selected="false">試合</button>
+    <button role="tab" id="tab-table" data-tab="table" aria-selected="false">順位表</button>
+    <button role="tab" id="tab-train" data-tab="train" aria-selected="false">成長</button>
+  </nav>
+
+  <section id="v-lineup" class="stack"></section>
+  <section id="v-match" class="stack" hidden>
+    <div class="board" id="board"></div>
+    <div class="matchgrid">
+      <div class="stack">
+        <div class="stage" id="stage">
+          <canvas id="pitch" aria-label="試合のピッチ"></canvas>
+          <div class="sb3d" id="sb3d"></div>
+          <div class="speedfx" id="speedfx"></div>
+          <div class="banner3d" hidden></div>
+          <div class="cutin" id="cutin" hidden></div>
+          <div class="lower3" id="lower3" hidden></div>
+          <div class="kcardpop" id="kcard" hidden></div>
+          <div class="plabel" hidden></div><div class="clabel" hidden></div><div class="sklabel" hidden></div><div class="trlabel" hidden></div>
+          <canvas class="radar" width="150" height="97" aria-hidden="true"></canvas>
+          <div class="pinfo" id="pinfo" hidden></div>
+          <div class="pgauge" id="pgauge" hidden><i></i></div>
+          <div class="touch" id="touch" hidden>
+            <div class="joy" id="joy"><i></i></div>
+            <div class="tbtns">
+              <button data-act="switch">切替</button><button data-act="skill">技</button><button data-act="lob">浮き球</button><button data-act="through">スルー</button>
+              <span></span><button data-act="dash">ダッシュ</button><button data-act="pass">パス</button><button data-act="shoot" class="big">シュート</button>
+            </div>
+          </div>
+          <button class="fsbtn" id="fsBtn" type="button">全画面</button>
+          <div class="stbar" id="stbar"><button data-st="cam">カメラ</button><button data-st="out" aria-label="引く">－</button><button data-st="in" aria-label="寄る">＋</button><button data-st="pause" aria-label="一時停止・采配">Ⅱ 采配</button></div>
+          <div class="overlay" id="overlay"></div>
+        </div>
+        <div class="controls" id="controls"></div>
+        <p class="keyhelp small muted">芝・法線マップ・レンズフレア・発光処理は three.js examples（MIT License, © three.js authors）。ボール物理（重力・空気抵抗・芝の摩擦・バウンド・ポスト判定）は Google Research Football（Apache-2.0）の値を参考。実況はブラウザの音声読み上げ。</p>
+        <p class="keyhelp">移動 <kbd>WASD</kbd>/<kbd>矢印</kbd>　ダッシュ <kbd>Shift</kbd>　パス <kbd>J</kbd>　シュート <kbd>K</kbd>（長押しで強く・上下キーでコース）　スルー <kbd>L</kbd>　浮き球・クロス <kbd>I</kbd>　技 <kbd>U</kbd>（方向キーで変わる：横＝エラシコ／ダブルタッチ、後ろ＝ルーレット／切り返し、前＝股抜き／ヒールリフト）　守備：寄せ <kbd>J</kbd>　スライディング <kbd>K</kbd>　タックル <kbd>L</kbd>　（ボールを持って方向キーを離すと体で守ってキープ）　選手切替 <kbd>Q</kbd>　一時停止 <kbd>P</kbd>　ダイレクトパス：ボールが届く前に <kbd>J</kbd>　PK：上下キーで蹴る方向　リプレイを飛ばす <kbd>Space</kbd>　カメラを寄せる・引く <kbd>+</kbd>/<kbd>-</kbd>・ホイール・2本指ピンチ</p>
+      </div>
+      <div class="stack">
+        <div class="card" id="statsCard"></div>
+        <div class="card"><h3 class="sec">実況</h3><ul class="loglist" id="log"></ul></div>
+      </div>
+    </div>
+  </section>
+  <section id="v-table" class="stack" hidden></section>
+  <section id="v-train" class="stack" hidden></section>
+</div>
