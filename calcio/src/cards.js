@@ -1,0 +1,46 @@
+// ===== 課題カードの絵 =====
+const BALL = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#222" stroke-width="2"/><path d="M${x} ${y - r * .45}l${r * .42} ${r * .3}-${r * .16} ${r * .5}h-${r * .52}l-${r * .16}-${r * .5}z" fill="#222"/>`;
+const ICON = {
+  fig: (x, y, c) => `<circle cx="${x}" cy="${y}" r="4" fill="${c || '#222'}"/><path d="M${x} ${y + 4}v12M${x} ${y + 16}l-5 10M${x} ${y + 16}l5 10M${x} ${y + 8}l-7 5M${x} ${y + 8}l7 5" stroke="${c || '#222'}" stroke-width="3" stroke-linecap="round"/>`,
+  arrow: (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c || '#c33'}" stroke-width="3" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="3" fill="${c || '#c33'}"/>`,
+  goal: `<path d="M14 14h32v18M14 14v18" stroke="#222" stroke-width="3" fill="none"/><path d="M17 17h26M17 23h26M17 29h26M22 14v18M30 14v18M38 14v18" stroke="#aaa" stroke-width="1"/>`,
+};
+const KCARD_ART_MORE = {
+  'パス': `<circle cx="12" cy="44" r="6" fill="#3a76cf"/><circle cx="50" cy="20" r="6" fill="#3a76cf"/><path d="M18 40q14-2 26-16" stroke="#c33" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>${BALL(30, 33, 5)}`,
+  'キック': `<path d="M14 54l10-18 6-6" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 30l8 2" stroke="#222" stroke-width="5" stroke-linecap="round"/>${BALL(46, 22, 7)}<path d="M38 30l-6 4M40 34l-6 5" stroke="#c33" stroke-width="2"/>`,
+  'プレースキック': `${BALL(18, 46, 7)}<path d="M8 54h22" stroke="#2e9a4a" stroke-width="3"/><path d="M26 40q12-30 28-24" stroke="#c33" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/><path d="M50 8v14l6-4z" fill="#d6a514"/>`,
+  'PK練習': `${ICON.goal}<circle cx="30" cy="48" r="2" fill="#222"/>${BALL(30, 42, 6)}<text x="30" y="58" font-size="7" text-anchor="middle" fill="#c33" font-weight="700">PK</text>`,
+  'ダッシュ': `${ICON.fig(38, 14)}<path d="M8 22h14M4 30h16M10 38h12" stroke="#c33" stroke-width="2.5" stroke-linecap="round"/>`,
+  'ウェイト': `<path d="M10 30h40" stroke="#222" stroke-width="4"/><rect x="6" y="20" width="8" height="20" rx="2" fill="#555"/><rect x="46" y="20" width="8" height="20" rx="2" fill="#555"/><path d="M22 52l8-16 8 16" stroke="#222" stroke-width="3" fill="none"/>`,
+  'ストレッチ': `<circle cx="14" cy="22" r="4" fill="#222"/><path d="M16 26l12 14h20M28 40l-12 10M20 30l26 6" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4 54h52" stroke="#2e9a4a" stroke-width="2"/>`,
+  'アジリティ': `<path d="M8 50h44M8 40h44M8 30h44" stroke="#d6a514" stroke-width="2"/><path d="M14 52l8-12 8 12 8-12 8 12" stroke="#c33" stroke-width="3" fill="none" stroke-linejoin="round"/>${ICON.fig(30, 4)}`,
+  'エアロビクス': `${ICON.fig(30, 10)}<path d="M23 18l-10-8M37 18l10-8" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M10 48q10-6 20 0t20 0" stroke="#e07fbf" stroke-width="2.5" fill="none"/>`,
+  'マンツーマン': `${ICON.fig(20, 16, '#3a76cf')}${ICON.fig(40, 16, '#c33')}<path d="M26 30h8" stroke="#222" stroke-width="2" stroke-dasharray="2 2"/>`,
+  'プレス': `${ICON.fig(30, 22, '#3a76cf')}${ICON.arrow(6, 10, 22, 22)}${ICON.arrow(54, 10, 38, 22)}${ICON.arrow(30, 58, 30, 50)}`,
+  'カウンター': `<path d="M8 50q20-40 46-38" stroke="#c33" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M48 8l8 4-8 4z" fill="#c33"/>${BALL(12, 48, 6)}`,
+  'ラインコントロール': `<path d="M6 34h48" stroke="#222" stroke-width="2" stroke-dasharray="4 3"/><circle cx="14" cy="34" r="5" fill="#3a76cf"/><circle cx="30" cy="34" r="5" fill="#3a76cf"/><circle cx="46" cy="34" r="5" fill="#3a76cf"/><path d="M30 26v-12" stroke="#c33" stroke-width="3"/><path d="M25 16l5-8 5 8z" fill="#c33"/>`,
+  'セットプレー': `${ICON.goal}<circle cx="18" cy="44" r="4" fill="#3a76cf"/><circle cx="28" cy="46" r="4" fill="#3a76cf"/><circle cx="38" cy="44" r="4" fill="#3a76cf"/><path d="M50 56l4-4" stroke="#d6a514" stroke-width="3"/>`,
+  'ミニゲーム': `<rect x="6" y="14" width="48" height="34" fill="#3d9b4b" stroke="#222" stroke-width="2"/><path d="M30 14v34" stroke="#fff" stroke-width="1.5"/><circle cx="30" cy="31" r="5" fill="none" stroke="#fff" stroke-width="1.5"/>${BALL(20, 31, 4)}`,
+  'ミーティング': `<rect x="8" y="10" width="44" height="26" fill="#fff" stroke="#222" stroke-width="2"/><path d="M14 30l10-12 8 8 12-10" stroke="#c33" stroke-width="2" fill="none"/><circle cx="16" cy="48" r="5" fill="#222"/><circle cx="30" cy="48" r="5" fill="#222"/><circle cx="44" cy="48" r="5" fill="#222"/>`,
+  'ミニキャンプ': `<path d="M8 50l22-34 22 34z" fill="#e07f22" stroke="#222" stroke-width="2"/><path d="M30 16v34" stroke="#222" stroke-width="1.5"/><path d="M4 52h52" stroke="#2e9a4a" stroke-width="3"/>`,
+  'イメージトレーニング': `<circle cx="22" cy="38" r="10" fill="#e0b090" stroke="#222" stroke-width="2"/><ellipse cx="40" cy="18" rx="16" ry="10" fill="#fff" stroke="#222" stroke-width="2"/>${BALL(40, 18, 5)}<circle cx="30" cy="30" r="2" fill="#222"/>`,
+  '座禅': `<circle cx="30" cy="16" r="6" fill="#222"/><path d="M30 22v12M16 46q14-12 28 0M20 34l10 4 10-4" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 52h40" stroke="#9a7a4a" stroke-width="3"/>`,
+  '合気道': `<circle cx="20" cy="14" r="4" fill="#222"/><circle cx="42" cy="22" r="4" fill="#3a76cf"/><path d="M20 18v16l-6 12M20 34l8 12M20 24l14 0M42 26q-6 14 6 24" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 34h16" stroke="#fff" stroke-width="5"/><path d="M12 34h16" stroke="#222" stroke-width="1"/>`,
+  '温泉': `<path d="M8 40q22 10 44 0v8q-22 10-44 0z" fill="#7fc0e0" stroke="#222" stroke-width="2"/><path d="M20 30q-4-6 0-12t0-12M30 30q-4-6 0-12t0-12M40 30q-4-6 0-12t0-12" stroke="#c33" stroke-width="2" fill="none"/>`,
+  'アロマテラピー': `<path d="M22 54h16l-2-22h-12z" fill="#b78ad6" stroke="#222" stroke-width="2"/><path d="M30 32v-6" stroke="#222" stroke-width="2"/><path d="M30 24q-8-8 0-16q8 8 0 16" fill="#ffd23a" stroke="#d6a514"/><path d="M14 18q4-4 0-8M46 18q-4-4 0-8" stroke="#b78ad6" stroke-width="2" fill="none"/>`,
+  'カラオケ': `<circle cx="22" cy="16" r="8" fill="#555" stroke="#222" stroke-width="2"/><path d="M27 22l14 22" stroke="#222" stroke-width="4" stroke-linecap="round"/><path d="M42 12v12M42 12l8-3v12" stroke="#c33" stroke-width="2" fill="none"/><circle cx="40" cy="24" r="2.5" fill="#c33"/><circle cx="48" cy="21" r="2.5" fill="#c33"/>`,
+  'サイン会': `<rect x="10" y="12" width="30" height="40" fill="#fff" stroke="#222" stroke-width="2"/><path d="M14 40q6-10 10-2t10-6" stroke="#3a76cf" stroke-width="2" fill="none"/><path d="M40 44l14-26" stroke="#222" stroke-width="4" stroke-linecap="round"/><path d="M14 20h22M14 26h16" stroke="#aaa" stroke-width="1.5"/>`,
+  '四国カルチョ': `<path d="M30 6l24 12v20q0 12-24 18q-24-6-24-18V18z" fill="#2c5bb0" stroke="#222" stroke-width="2"/><path d="M18 24h10v10H18zM32 24h10v10H32zM18 36h10v8H18zM32 36h10v8H32z" fill="#fff"/><text x="30" y="22" font-size="6" fill="#ffd23a" text-anchor="middle" font-weight="700">四国</text>`,
+};
+const KCARD_ART = {
+  'リフティング': `<path d="M22 56l6-18 4-14M32 24l8 6 10-2" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>${BALL(46, 14, 7)}<path d="M44 26v-2M48 27v-3" stroke="#c33" stroke-width="2"/>`,
+  'ドリブル': `${BALL(16, 44, 7)}<path d="M24 40l8-10 8 8 8-12 6 6" stroke="#c33" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 26l6 6-8 1z" fill="#c33"/>`,
+  'シュート': `<path d="M30 10h28v22M30 10v22" stroke="#222" stroke-width="3" fill="none"/><path d="M33 13h22v16M36 13v16M42 13v16M48 13v16M33 19h22M33 25h22" stroke="#999" stroke-width="1"/>${BALL(14, 48, 7)}<path d="M20 42l14-12M18 36l10-8M24 46l12-9" stroke="#c33" stroke-width="2"/>`,
+  'パス＆ゴー': `<circle cx="12" cy="44" r="6" fill="#3a76cf"/><circle cx="50" cy="20" r="6" fill="#3a76cf"/><path d="M18 42q14-2 26-18" stroke="#222" stroke-width="2" fill="none" stroke-dasharray="4 3"/><path d="M14 36q6-22 30-26" stroke="#c33" stroke-width="2.5" fill="none"/><path d="M44 8l4 3-5 2z" fill="#c33"/>${BALL(30, 34, 5)}`,
+  'ヘディング': `<circle cx="30" cy="40" r="11" fill="#e0b090" stroke="#222" stroke-width="2"/><path d="M19 37q11-12 22 0" fill="#222"/>${BALL(30, 16, 8)}<path d="M20 22l-4-4M40 22l4-4M30 6V2" stroke="#c33" stroke-width="2"/>`,
+  'スライディング': `<path d="M8 50l26-8 14-14" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="24" r="5" fill="#222"/>${BALL(14, 40, 6)}<path d="M4 56h20M10 58h18" stroke="#9a7a4a" stroke-width="2"/>`,
+  'ランニング': `<circle cx="36" cy="12" r="5" fill="#222"/><path d="M34 18l-4 16 10 8 2 12M30 34l-12 6M34 22l10 6M34 22l-12 2" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 30h10M4 38h10M8 46h8" stroke="#c33" stroke-width="2"/>`,
+  'ビデオ研究': `<rect x="8" y="12" width="44" height="32" rx="3" fill="#2a3346" stroke="#222" stroke-width="2"/><path d="M26 20v16l13-8z" fill="#ffd23a"/><path d="M24 50h12M30 44v6" stroke="#222" stroke-width="3"/>`,
+};
+const KCARD_COL = { 技: '#b8922e', 体: '#c0453a', 戦: '#2c5bb0', 心: '#73479e' };
+const kcardHTML = (card, sub) => `<div class="kc" style="border-color:${KCARD_COL[(KCARDS[card] || {}).c] || '#b8922e'}"><div class="kc-t">${card}</div><svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">${KCARD_ART[card] || KCARD_ART_MORE[card] || ''}</svg>${sub ? `<div class="kc-s">${sub}</div>` : ''}</div>`;

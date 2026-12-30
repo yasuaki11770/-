@@ -8,7 +8,7 @@ const REC = (function () {
       bod: Array.from({ length: N }, () => ({ x: 0, y: 0, face: null, look: null, look2: null, en: 1 })),
       ref: { x: 52.5, y: 43, vx: 0, vy: 0, sd: 1, go: null }, lin: [{ x: 80, y: -1.15, vx: 0 }, { x: 25, y: 69.15, vx: 0 }], bl: { x: 0, y: 0, z: 0, g0: 0, g1: 0 } };
     S.slot.push([{ T: 0, p: { name: '主審', ref: 1 } }], [{ T: 0, p: { name: '副審A', ref: 2 } }], [{ T: 0, p: { name: '副審B', ref: 2 } }]);
-    drain(S); snap(S); if (S.pre > 0) warm(S); return S;
+    m.subQ = m.subQ || []; drain(S); snap(S); if (S.pre > 0) warm(S); return S;
   }
   // 笛を待つあいだ：とぶ・手をたたく・腰に手・肩をほぐす
   function warm(S) {
@@ -88,7 +88,7 @@ const REC = (function () {
     while (TL.now(S.tl) < until) {
       if (S.pre > 0) { S.pre -= DT; m.T += DT; officials(S); snap(S); continue; }
       if (S.stop != null && m.T >= S.stop) return true;   // ハーフタイム：監督の話が終わるまで待つ
-      if (S.want.length && dead(m)) S.want.splice(0).forEach(f => f());   // 交代は、ボールが止まった時に
+      if (dead(m) && (S.want.length || m.subQ.length)) { S.want.splice(0).forEach(f => f()); m.subQ.splice(0).forEach(q => subIn(m, q[0], q[1], q[2])); }   // 交代は、ボールが止まった時に
       if (m.over) { if (S.endT == null) { S.endT = m.T; } if (m.T - S.endT > TAIL) { S.done = true; return true; } tail(S); }
       else { step(m, DT); drain(S); }
       officials(S); snap(S); if (ms && (++k & 31) === 0 && performance.now() - t0 > ms) return false;

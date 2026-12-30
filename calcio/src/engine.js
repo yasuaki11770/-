@@ -163,6 +163,7 @@ function giveSign(m, ti, plan) {
   log(m, 'sign', ti, `監督の指示：${SIGNS[plan]}`); m.fx.push({ t: 'sign', team: ti, plan });
 }
 function makeMatch(tA, tB) {
+  FLIP = false;   // 前の試合の後半の向きを、持ちこさない
   const m = { t: 0, score: [0, 0], events: [], goals: [], over: false, pause: 0, pending: null, half: 1, setPlay: null,
     shots: [0, 0], ont: [0, 0], poss: [0, 0], teams: [tA, tB], tactic: [0, 0], cpu: [true, true], players: [], side: [[], []], fx: [], mv: [], T: 0 };
   [tA, tB].forEach((T, ti) => {
@@ -170,7 +171,7 @@ function makeMatch(tA, tB) {
     T.players.forEach((pl, i) => {
       const p = { name: pl.name, ep: pl.ep, pos: pl.pos, role: roleOf(pl.pos), s: pl.s, team: ti, i, home: F[i], duty: dutyOf(pl),
         x: 0, y: 0, vx: 0, vy: 0, energy: 100, tcd: 0, dcd: 0, phase: R() * 6.28, dribT: null, cs: null, slideT: 0, downT: 0, sdx: 0, sdy: 0, num: i + 1 };
-      p.mref = m; p.foot = footOf(pl); p.tech = techOf(pl); p.fav = favOf(pl); p.learned = pl.learned; p.traits = traitsOf(p); p.apt = aptOf(pl, pl.pos); p.num = pl.num || i + 1; p.cond = pl.cond || 0;   // ポジション適性はなし：誰でもどこでも同じ力
+      p.mref = m; p.foot = footOf(pl); p.tech = Object.assign({}, techOf(pl)); p.fav = favOf(pl); p.koto = pl.koto; p.read = pl.read; p.age = pl.age; p.learned = pl.learned; p.traits = traitsOf(p); p.apt = aptOf(pl, pl.pos); p.num = pl.num || i + 1; p.cond = pl.cond || 0;   // ポジション適性はなし：誰でもどこでも同じ力
       m.players.push(p); m.side[ti].push(p);
     });
     const lead = m.side[ti].some(q => has(q, '統率'));
@@ -190,7 +191,7 @@ function subIn(m, side, outP, d) {
   const b = m.ball, i = outP.i;
   const p = { name: d.name, ep: d.ep, pos: outP.pos, role: outP.role, s: d.s, team: side, i, home: outP.home,
     x: outP.x, y: outP.y, vx: 0, vy: 0, energy: 100, tcd: 0, dcd: 0, phase: R() * 6.28, dribT: null, cs: null, slideT: 0, downT: 0, sdx: 0, sdy: 0, num: d.num || 12, learned: d.learned, subT: m.t, duty: dutyOf({ ...d, pos: outP.pos }) };
-  p.mref = m; p.foot = footOf(d); p.tech = techOf(d); p.fav = favOf(d); p.traits = traitsOf(p); p.apt = aptOf(d, outP.pos); p.cond = d.cond || 0; p.lead = outP.lead;
+  p.mref = m; p.foot = footOf(d); p.tech = Object.assign({}, techOf(d)); p.fav = favOf(d); p.koto = d.koto; p.read = d.read; p.age = d.age; p.traits = traitsOf(p); p.apt = aptOf(d, outP.pos); p.cond = d.cond || 0; p.lead = outP.lead;
   m.players[m.players.indexOf(outP)] = p; m.side[side][i] = p;
   m.outs[side].push(outP); m.bench[side] = m.bench[side].filter(x => x !== d); m.subs[side]++;
   if (b.owner === outP) b.owner = null;
@@ -202,13 +203,14 @@ function subIn(m, side, outP, d) {
 }
 // 人が操作していないチームは、後半に疲れた選手を同じ役割の控えと替える
 function autoSubs(m, sd) {
+  if (m.subQ && m.subQ.some(q => q[0] === sd)) return;   // 観戦中は、プレーが止まってから替える
   if (m.half !== 2 || m.subs[sd] >= MAX_SUBS || !m.bench[sd].length || m.restart) return;
   m.subCheck = m.subCheck || [0, 0]; if (m.subCheck[sd] > m.t) return; m.subCheck[sd] = m.t + 6;
   const prog = (m.t - m.h2) / (MATCH_T / 2); if (prog < 0.15) return;
   const tired = m.side[sd].filter(p => !p.off && p.role !== 'GK' && p !== m.ball.owner && p.subT === undefined).sort((a, b) => a.energy - b.energy)[0];
   if (!tired || tired.energy > 55 + prog * 20) return;
   const cand = m.bench[sd].filter(d => roleOf(d.pos) !== 'GK').sort((a, b) => (roleOf(b.pos) === tired.role) - (roleOf(a.pos) === tired.role) || overall(b) - overall(a));
-  if (cand.length) subIn(m, sd, tired, cand[0]);
+  if (cand.length) { if (m.subQ) m.subQ.push([sd, tired, cand[0]]); else subIn(m, sd, tired, cand[0]); }
 }
 function kickoff(m, team) {
   for (const p of m.players) {
@@ -500,7 +502,7 @@ function step(m, dt) {
   if (m.half === 2 && m.h2 !== undefined && m.t >= m.h2 + H + (m.add2 || 0) * MATCH_T / 90 && !m.restart && !(m.ball.shot)) { m.over = true; fullCards(m); log(m, 'end', -1, '試合終了'); m.fx.push({ t: 'whistle', k: 'end' }); return; }
   cpuTactics(m);
   if (m.half === 2) for (const p of m.players) if (!p.off && p.energy < 5 && !(m.runCard && m.runCard[p.team])) { (m.runCard = m.runCard || [0, 0])[p.team] = 1; giveKcard(m, p, 'ランニング'); }   // 足が止まった選手が出たら（1試合1枚）
-  for (const sd of [0, 1]) if (m.cpu[sd]) autoSubs(m, sd);
+  for (const sd of [0, 1]) if (m.cpu[sd] || m.asub) autoSubs(m, sd);
   tickPlay(m, dt);
   if (m.trans) { m.trans.t -= dt; if (m.trans.t <= 0 || (b0 => b0.owner && b0.owner.team !== m.trans.team)(m.ball)) m.trans = null; }
   const b = m.ball;
@@ -820,7 +822,7 @@ function aiMove(m, dt) {
     const spd = hyp(p.vx, p.vy);
     if (spd > 9.2 && has(p, '神速') && (p === owner || (chasers.has(p) && !owner))) traitFx(m, p, '神速', 75);
     if (has(p, '鉄人') && m.t > MATCH_T * 0.75 && p.energy > 75 && spd > 7) traitFx(m, p, '鉄人', 60);
-    p.energy = Math.max(0, p.energy - dt * (0.035 + 0.022 * spd) * (planOf(m, p.team) === 'press' ? 1.12 : 1) * Math.max(0.25, 2.35 - 2.05 * p.s.st / 100)) * (has(p, '献身') ? 0.85 : 1);   // スタミナ40で1.5倍、95で0.4倍
+    p.energy = Math.max(0, p.energy - dt * (0.035 + 0.022 * spd) * (planOf(m, p.team) === 'press' ? 1.12 : 1) * Math.max(0.25, 2.35 - 2.05 * p.s.st / 100) * (has(p, '献身') ? 0.85 : 1));   // スタミナ40で1.5倍、95で0.4倍
     p.tcd -= dt;
   }
   // ぶつかり合い：体重で押し合い、速くぶつかった軽い方はよろける
@@ -1111,7 +1113,7 @@ function shoot(m, p, header, opt) {
     const gq = (st(gk, 'ju') * 0.35 + st(gk, 'tr') * 0.2 + st(gk, 'me') * 0.2 + st(gk, 'ph') * 0.1 + st(gk, 'sp') * 0.15) / 100;
     const corner = Math.abs(ty - PH / 2) / (GW / 2);
     const sq = pow * powK / 100 * clamp(1.15 - d / 30, 0.2, 1.1);
-    const pg = clamp(0.43 + sq * 0.5 + corner * 0.18 - gq * 0.45, 0.06, 0.8);
+    const pg = clamp(0.43 + sq * 0.5 + corner * 0.18 - gq * 0.45 - readLv(gk.read && gk.read['シュート']) * .035, 0.06, 0.8);   // 特訓した「シュートの読み」も効く
     goal = opt && opt.force ? opt.force === 'goal' : R() < pg; save = !goal;
   }
   const v = style === 'lob' ? clamp(d * .62 + 4.5, 9, 17) : (15 + pow * 0.21) * (0.75 + 0.25 * powK) * ({ curl: .86, in: .84, toe: .8, head: .72, dive: .85 }[style] || 1);   // キック力でシュートの球速が大きく変わる

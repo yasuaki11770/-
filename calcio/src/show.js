@@ -5,7 +5,7 @@
 const SHOW = (function () {
   const LEAD = REC.LEAD, cl = TL.cl, sm = CAM.sm, B = [0, 0, 0, 0, 0, 0], PI = Math.PI;
   const hs = (a, b) => { const v = Math.sin(a * 127.1 + (b || 0) * 311.7) * 43758.5453; return v - Math.floor(v); };
-  let S = null, t = 0, rate = 1, sp = 'auto', mode = 'auto', pause = false, cur = null, reqs = [], si = 0, ei = 0, li = 0, rp = null, rpQ = [], me = 0, oshi = -1, hk = {}, bl = null, ex = [.12, .12], conf = null, seek = null, hl = [], reel = null, lastX = -99, lastRp = -99, hist = [], flash = 0, heat = 0, hold = null, nRp = 0, clean = false;
+  let S = null, t = 0, rate = 1, sp = 'auto', mode = 'auto', pause = false, cur = null, reqs = [], si = 0, ei = 0, li = 0, rp = null, rpQ = [], me = 0, oshi = -1, hk = {}, bl = null, ex = [.12, .12], conf = null, seek = null, hl = [], reel = null, lastX = -99, lastRp = -99, hist = [], flash = 0, heat = 0, hold = null, nRp = 0, clean = false, halt = true, seek0 = 0;
   const C = {}, C2 = {};
   const asp = () => VIEW.aspect, port = () => VIEW.aspect < 1;
   const FAR = { tv: 1, tvt: 1, up: 1, spider: 1, plan: 1 };   // 引いた絵
@@ -28,6 +28,7 @@ const SHOW = (function () {
     else if (f.t === 'post') { w = 56; ti = `${nm || ''} ${f.bar ? 'クロスバー' : 'ポスト'}に当てる`; ic = 'P'; }
     else if (f.t === 'miss' && f.close) { w = 40; ti = `${nm} おしいシュート`; ic = 'M'; }
     else if (f.t === 'ankle') { w = 60; ti = `${nm}が${f.d ? f.d.name : '相手'}を転ばせる`; ic = 'D'; }
+    else if (f.t === 'skillEnd' && f.spark) { w = 68; ti = `${nm} 「${f.name}」をひらめく！`; ic = 'D'; }
     else if (f.t === 'skillEnd' && f.ok) { w = f.lv >= 5 ? 58 : f.lv === 4 ? 50 : f.lv === 3 ? 36 : 0; if (f.combo > 1) { w = Math.max(w, 34) + 14; } if (w) { ti = f.combo > 1 ? `${nm} ${f.combo}人抜き（${f.name}）` : `${nm} ${f.name}`; ic = 'D'; } }
     else if (f.t === 'roundgk') { w = 54; ti = `${nm} キーパーをかわす`; ic = 'D'; }
     else if (f.t === 'pkready') { w = 50; ti = `PK キッカーは${nm}`; a = f.T - 1; b = f.T + 4; ic = 'K'; }
@@ -43,7 +44,7 @@ const SHOW = (function () {
     const T = f.T;
     switch (f.t) {
       case 'lineup': ask({ k: 'intro', a: 0, b: 3.0, pri: 90, f }); ask({ k: 'introA', a: 3.0, b: 4.6, pri: 90, f }); ask({ k: 'introB', a: 4.6, b: 6.1, pri: 90, f }); break;
-      case 'skill': ask({ k: 'skill', a: T - .55, late: T - .06, b: T + f.dur + .75, T, pri: 38 + f.lv * 6 + (f.i === oshi ? 26 : 0), f }); break;
+      case 'skill': ask({ k: 'skill', a: T - .55, late: T - .06, b: T + f.dur + .75, T, pri: 38 + f.lv * 6 + (f.i === oshi ? 26 : 0) + (f.spark ? 34 : 0), f }); break;
       case 'shot': ask({ k: 'shot', a: T - 1.15, late: T - .34, b: T + 1.9, T, pri: f.fk || f.pk ? 70 : 76, f }); break;
       case 'saved': case 'miss': case 'post': case 'block': case 'goal': {
         for (let i = reqs.length - 1; i >= 0; i--) { const q = reqs[i]; if (q.f && q.f.t === 'shot' && T - q.T < 4) { q.b = Math.max(q.b, T + (f.t === 'goal' ? 1.25 : 1.1)); if (cur && cur.q === q) cur.b = q.b; } if (q.k === 'fk' && T - q.T < 6) { q.b = T + 1.15; if (cur && cur.q === q) cur.b = q.b; } }
@@ -52,7 +53,7 @@ const SHOW = (function () {
         else if (f.t !== 'block' && f.i >= 0) { ask({ k: 'face', a: T + 1.15, b: T + 2.8, pri: 44, f, i: f.i }); if (f.t === 'post' || f.close) rpQ.push({ T: T + 1.6, k: 'near', f, w: f.t === 'post' ? 58 : 34 }); }
         break;
       }
-      case 'skillEnd': if (f.ok && (f.lv >= 4 || f.combo > 1 || f.i === oshi && f.lv >= 2)) rpQ.push({ T: T + .9, k: 'skill', f, w: 30 + f.lv * 6 + (f.combo > 1 ? 12 : 0) + (f.i === oshi ? 14 : 0) }); break;
+      case 'skillEnd': if (f.spark || f.ok && (f.lv >= 4 || f.combo > 1 || f.i === oshi && f.lv >= 2)) rpQ.push({ T: T + .9, k: 'skill', f, w: 30 + (f.lv || 1) * 6 + (f.combo > 1 ? 12 : 0) + (f.i === oshi ? 14 : 0) + (f.spark ? 30 : 0) }); break;
       case 'ankle': rpQ.push({ T: T + .9, k: 'skill', f, w: 64 }); break;
       case 'slide': ask({ k: 'slide', a: T - .5, late: T - .05, b: T + 1.25, T, pri: 41, f }); break;
       case 'foul': ask({ k: 'fouled', a: T + .5, b: T + 1.85, pri: 56, f, i: slotAt(f.v, T) }); if (f.card) ask({ k: 'card', a: T + 1.75, b: T + 3.6, pri: 88, f }); break;
@@ -60,7 +61,7 @@ const SHOW = (function () {
       case 'ckready': ask({ k: 'corner', a: T - .02, b: T + 1.95, pri: 72, f }); ask({ k: 'cross', a: T + 1.95, b: T + 4.0, pri: 71, f }); break;
       case 'fkready': ask({ k: 'face', a: T - 1.9, b: T - .02, pri: 57, f, i: f.i }); ask({ k: 'fk', a: T - .02, b: T + 3.6, T, pri: 86, f }); break;
       case 'pkready': ask({ k: 'face', a: T - 3.0, b: T - 1.5, pri: 57, f, i: f.i }); ask({ k: 'face', a: T - 1.5, b: T - .02, pri: 57, f, i: gk(f.gk.team) }); ask({ k: 'fk', a: T - .02, b: T + 4.0, T, pri: 86, f }); break;
-      case 'sub': ask({ k: 'sub', a: T + .15, b: T + 2.6, pri: 52, f, i: slotAt(f.p, T) }); break;
+      case 'sub': ask({ k: 'sub', a: T - .03, b: T + 2.5, pri: 82, f, i: slotAt(f.p, T) }); break;
       case 'whistle': if (f.k === 'half') ask({ k: 'crowd', a: T + .9, b: T + 2.66, pri: 80, f }); else if (f.k === 'end') { ask({ k: 'end1', a: T + 1.0, b: T + 4.0, pri: 92, f }); ask({ k: 'end2', a: T + 4.0, b: T + 6.0, pri: 92, f }); ask({ k: 'end3', a: T + 6.0, b: T + 30, pri: 92, f }); } break;
     }
   }
@@ -125,7 +126,7 @@ const SHOW = (function () {
   }
   // 技の寄りは、いつも撮ると目が回るので、間をおいて
   function okay(q) {
-    if (q.k === 'skill') { if (cur && cur.q && cur.q.k === 'skill' && cur.q.f.i === q.f.i) return false; const lv = q.f.lv, my = q.f.i === oshi; if (my || lv >= 4) return t - lastX > .3; return lv >= 3 ? t - lastX > 3.5 : lv === 2 ? t - lastX > 6 && hs(q.T, 1) < .72 : t - lastX > 9 && hs(q.T, 1) < .3; }
+    if (q.k === 'skill') { if (cur && cur.q && cur.q.k === 'skill' && cur.q.f.i === q.f.i) return false; const lv = q.f.lv, my = q.f.i === oshi || q.f.spark; if (my || lv >= 4) return t - lastX > .3; return lv >= 3 ? t - lastX > 3.5 : lv === 2 ? t - lastX > 6 && hs(q.T, 1) < .72 : t - lastX > 9 && hs(q.T, 1) < .3; }
     if (q.k === 'slide') return t - lastX > 7 && hs(q.T, 1) < .5; return true;
   }
   let t0f = 0;
@@ -216,10 +217,10 @@ const SHOW = (function () {
   function jump(to) { t = Math.max(0, Math.min(to, TL.now(S.tl))); reqs.forEach(q => { if (q.a < t - .4) q.used = true; }); rpQ = rpQ.filter(q => q.T > t); cur = null; bl = null; rp = null; rate = 1; lastX = -99; fire(true); }
   // 先を計算する：next＝次の見どころ、end＝終わりまで
   function seeking() {
-    const a = performance.now(); do { if (S.stop != null) { S.stop = null; } REC.advance(S, TL.now(S.tl) + 2, 0); scan(); if (seek.k === 'next') { const h = hl.find(x => x.a > seek.from + .5 && x.w >= seek.w && x.T < TL.now(S.tl) - 2.4); if (h) { seek = null; jump(h.a); if (hk.seek) hk.seek(null); return; } } } while (!S.done && performance.now() - a < 26);
+    const a = performance.now(); do { if (S.stop != null) { if (seek.k === 'next' && halt) { const z = S.stop; seek = null; jump(Math.max(seek0 + .2, z - 2.6)); if (hk.seek) hk.seek(null); return; } S.stop = null; } REC.advance(S, TL.now(S.tl) + 2, 0); scan(); if (seek.k === 'next') { const h = hl.find(x => x.a > seek.from + .5 && x.w >= seek.w && x.T < TL.now(S.tl) - 2.4); if (h) { seek = null; jump(h.a); if (hk.seek) hk.seek(null); return; } } } while (!S.done && performance.now() - a < 26);
     if (hk.seek) hk.seek(seek.k, cl(TL.now(S.tl) / 372, 0, .99)); if (S.done) { const k = seek.k; seek = null; if (hk.seek) hk.seek(null); jump(k === 'end' ? TL.now(S.tl) : S.endT - 2); if (k === 'end' && hk.end) { const e = hk.end; hk.end = null; e(); } }
   }
-  function next() { if (!S || reel) return; if (rp) endRp(); const h = hl.find(x => x.a > t + 1.5 && x.w >= 40 && x.T < TL.now(S.tl) - 2.4); if (h) return jump(h.a); seek = { k: 'next', from: t + 1, w: 40 }; }
+  function next() { if (!S || reel) return; if (rp) endRp(); const h = hl.find(x => x.a > t + 1.5 && x.w >= 40 && x.T < TL.now(S.tl) - 2.4); if (h) return jump(h.a); seek = { k: 'next', from: t + 1, w: 40 }; seek0 = t; }
   function go() { if (S) S.stop = null; }   // ハーフタイムを終えて、後半へ
   function toEnd() { if (!S) return; rp = null; reel = null; seek = { k: 'end' }; }
 
@@ -236,5 +237,5 @@ const SHOW = (function () {
   return { load, frame, jump, next, go, toEnd, skipRp, best, playReel, nextReel, stopReel, NAMES, cuts, C, slotOf,
     get t() { return t; }, get S() { return S; }, get hl() { return hl; }, get cur() { return rp ? rp.L[rp.k] : cur; }, get rp() { return rp; }, get reel() { return reel; }, get heat() { return heat; }, get ex() { return ex; }, get rate() { return rp ? rp.L[rp.k].r : rate; }, get seeking() { return !!seek; }, get reqs() { return reqs; },
     get speed() { return sp; }, set speed(v) { sp = v; }, get mode() { return mode; }, set mode(v) { mode = v; if (!cur || !cur.q || cur.pri < 80) { const c = cur; if (S) { take(mode === 'auto' ? { n: port() ? 'up' : 'tv', p: { team: me }, b: t + 4 } : fixed(), null); if (!c) bl = null; } } },
-    get pause() { return pause; }, set pause(v) { pause = !!v; }, get oshi() { return oshi; }, set oshi(i) { oshi = i; if (cur && cur.n === 'oshi') cur.b = t; }, set hold(f) { hold = f; }, set clean(v) { clean = v; }, get me() { return me; } };
+    get pause() { return pause; }, set pause(v) { pause = !!v; }, get oshi() { return oshi; }, set oshi(i) { oshi = i; if (cur && cur.n === 'oshi') cur.b = t; }, set hold(f) { hold = f; }, set clean(v) { clean = v; }, set halt(v) { halt = v; }, set hk(v) { hk = v || {}; }, own: () => ownAt(rp ? rp.u : t), get at() { return rp ? rp.u : t; }, get me() { return me; } };
 })();

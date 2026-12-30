@@ -35,6 +35,18 @@ function techInit(d) {
   const sg = TECH_STAR[d.name]; if (sg) T[sg[0]] = Math.max(T[sg[0]] || 0, sg[1]); return T;
 }
 const techOf = d => d.tech || techInit(d);
+// つながり：この技がここまで身につくと、次の技が見えてくる（どれか1つでよい）
+const TECH_PRE = {
+  'ボディフェイント': [], '切り返し': [], 'アウトサイドカット': [],
+  '足裏ロール': [['切り返し', 2]], 'ドラッグバック': [['切り返し', 2], ['足裏ロール', 1]], 'ストップ&ゴー': [['アウトサイドカット', 2], ['ボディフェイント', 3]], 'スピード突破': [['アウトサイドカット', 2]],
+  'シザース': [['ボディフェイント', 2]], 'ダブルタッチ': [['足裏ロール', 2], ['切り返し', 3]], 'キックフェイント': [['ボディフェイント', 2], ['切り返し', 2]], 'Vターン': [['足裏ロール', 2], ['ドラッグバック', 2]], '反転ターン': [['ボディフェイント', 2], ['ドラッグバック', 2]],
+  'マシューズ': [['アウトサイドカット', 3], ['ストップ&ゴー', 3]], 'クライフターン': [['キックフェイント', 2], ['Vターン', 3]], 'ダブルシザース': [['シザース', 3]], '股抜き': [['ダブルタッチ', 3], ['ストップ&ゴー', 3]], 'チョップ': [['切り返し', 4], ['スピード突破', 3]],
+  '裏街道': [['スピード突破', 3], ['股抜き', 3]], 'エラシコ': [['マシューズ', 3], ['ダブルシザース', 4]], 'ルーレット': [['ドラッグバック', 3], ['Vターン', 3], ['ダブルタッチ', 4]],
+  'シャペウ': [['股抜き', 4], ['ルーレット', 4]], 'ヒールリフト': [['シャペウ', 3], ['エラシコ', 4]],
+};
+const canLearn = (T, n) => !techLv(T[n]) && (!TECH_PRE[n].length || TECH_PRE[n].some(([q, l]) => techLv(T[q]) >= l));
+// 見切り：同じ技を何度も受けたり特訓したりすると、その技に引っかからなくなる（3段階）
+const readLv = x => !x ? 0 : x >= 4 ? 3 : x >= 2 ? 2 : x >= 1 ? 1 : 0;
 const favOf = d => d.fav || (TECH_STAR[d.name] || [null])[0];
 
 /* ---------- 一対一 ---------- */
@@ -84,6 +96,13 @@ function pickSide(m, o, S, hd, d) {
   }
   return b;
 }
+// ひらめき：まだ知らない技が、試合の中でふと出る。特訓中の技・若い選手・応援されている選手ほど出やすい
+function sparkPick(m, o, d, dist) {
+  m.sparks = m.sparks || [0, 0]; if (o.sparkN || m.sparks[o.team] >= 2 || !o.tech) return null;
+  const te = o.s.te, q = o.koto || {}, a = o.age || 25, C = {}; let p = .052 * clamp(.5 + (te - 48) / 40, .3, 1.8) * (a <= 21 ? 1.5 : a <= 25 ? 1.2 : a <= 30 ? 1 : .7) * (o.fan ? 1.35 : 1) * (m.t < o.cheer ? 1.9 : 1), n = 0, hot = 0;
+  for (const k of SK_NAMES) if (canLearn(o.tech, k) && SKILLS[k].lv <= 1.4 + te / 22) { C[k] = q[k] ? 62 : 6; if (q[k]) hot = 1; n++; }
+  if (!n || R() > p * (hot ? 2.4 : 1)) return null; return pickSkill(m, Object.assign(Object.create(o), { tech: C, fav: null, used: {} }), d, dist);
+}
 // 仕掛けるかどうか。仕掛けると決めたら、相手に向かっていく（この間にカメラが寄る）
 function tryDuel(m, o) {
   if (o.role === 'GK' || o.duel || m.setPlay || (o.duelCd || 0) > 0) return false;
@@ -91,33 +110,35 @@ function tryDuel(m, o) {
   const dist = hyp(d.x - o.x, d.y - o.y), a = attA(o.team, o.x), g = POS_GRP(o.pos), sign = m.sign && m.sign[o.team] && m.t < m.sign[o.team].until && m.sign[o.team].plan === 'attack1';
   let p = { WG: .62, AM: .50, CF: .46, CM: .30, FB: .26, DM: .13, CB: .03 }[g] || .1;
   p *= a < .22 ? .12 : a < .42 ? .55 : a < .66 ? .95 : 1.2; if (a > .85 && Math.abs(o.y - PH / 2) > 12) p *= 1.2;
-  p *= o.duty === 'drib' ? 1.8 : 1; if (sign) p = p * 1.7 + .12;
+  p *= o.duty === 'drib' ? 1.8 : 1; if (sign) p = p * 1.7 + .12; if (m.t < o.cheer) p = p * 1.4 + .05;
   p *= clamp(.55 + (o.s.te - 55) / 60 + (o.s.me - 60) / 200, .35, 1.5);
   let second = 0; for (const q of m.side[1 - o.team]) if (q !== d && !q.off && q.role !== 'GK' && hyp(q.x - o.x, q.y - o.y) < 4) second++; p *= second ? .55 / second : 1;
   p = 1 - Math.pow(1 - Math.min(.9, p), 3); if (dist < 1.6) p *= .8;
   if (R() > p) { o.duelCd = .3 + R() * .4; return false; }
-  const n = pickSkill(m, o, d, dist); if (!n) return false;
-  o.duel = { d, n, t: 0 }; d.duelD = o; m.fx.push({ t: 'duel', o, d, n }); return true;
+  const sp = sparkPick(m, o, d, dist), n = sp || pickSkill(m, o, d, dist); if (!n) return false;
+  o.duel = { d, n, t: 0, sp: !!sp }; d.duelD = o; m.fx.push({ t: 'duel', o, d, n }); return true;
 }
 function endDuel(o) { if (o.duel) { if (o.duel.d.duelD === o) o.duel.d.duelD = null; o.duel = null; } }
 // 一対一の間のドリブル：速さを落として、間合いに入ったら技を出す
 function duelStep(m, o, dt) {
   const D = o.duel, d = D.d, b = m.ball, S = SKILLS[D.n]; D.t += dt; const dist = hyp(d.x - o.x, d.y - o.y), near = S.near || 2.15, [vx, vy] = oDir(o), cs = ((d.x - o.x) * vx + (d.y - o.y) * vy) / (dist || 1);
   if (D.t > 2.4 || d.off || d.downT > 0 || d.fool || cs < .2 || dist > 10.5) { endDuel(o); o.duelCd = .6; o.dcd = Math.min(o.dcd, .05); return; }
-  if (dist < near + .25 && cs > .6 && hyp(b.x - o.x, b.y - o.y) < .85 && b.z < .3) { const n = dist < near - .75 && S.near ? pickClose(m, o) : D.n; endDuel(o); if (!startSkill(m, o, n, 0, d)) o.duelCd = .4; }
+  if (dist < near + .25 && cs > .6 && hyp(b.x - o.x, b.y - o.y) < .85 && b.z < .3) { const n = dist < near - .75 && S.near ? pickClose(m, o) : D.n; endDuel(o); if (!startSkill(m, o, n, 0, d, D.sp && n === D.n)) o.duelCd = .4; }
 }
 const pickClose = (m, o) => ['ダブルタッチ', 'ルーレット', '切り返し', 'ドラッグバック'].filter(n => o.tech && o.tech[n])[0] || 'ボディフェイント';
 function skillOdds(m, o, d, n) {
   const S = SKILLS[n], L = techLv((o.tech && o.tech[n]) || 1); let att = 0, wt = 0; for (const k in S.w) { att += st(o, k) * S.w[k]; wt += S.w[k]; } att /= wt;
   const def = d ? st(d, 'tkl') * .4 + st(d, 'sp') * .2 + st(d, 'me') * .3 + st(d, 'te') * .1 : 40, seen = d && d.saw ? d.saw[n] || 0 : 0;   // 同じ相手に同じ技は読まれる
-  return clamp(.545 + (att - def) / 88 + (L - 2) * .06 - (S.lv - 2) * .045 - seen * .10 - (d && d.duty === 'stop' ? .05 : 0) + (d && d.yellow ? .04 : 0) + (o.beatN ? .03 : 0), .1, .93);
+  return clamp(.545 + (att - def) / 88 + (L - 2) * .06 - (S.lv - 2) * .045 - seen * .10 - (d ? readLv(d.read && d.read[n]) * .075 : 0) - (d && d.duty === 'stop' ? .05 : 0) + (d && d.yellow ? .04 : 0) + (o.beatN ? .03 : 0) + (o.mref && o.mref.t < o.cheer ? .05 : 0), .1, .93);
 }
-function startSkill(m, o, name, side, d) {
+function startSkill(m, o, name, side, d, sp) {
   const b = m.ball, S = SKILLS[name]; if (!S || o.skill || o.role === 'GK' || hyp(b.x - o.x, b.y - o.y) > 1.05) return false;
   const [vx, vy] = oDir(o); let hd = Math.atan2(vy, vx); if (d && S.k !== 'pivot') hd += clamp(angd(Math.atan2(d.y - o.y, d.x - o.x), hd), -.55, .55);
-  const s = side || pickSide(m, o, S, hd, d), ok = R() < skillOdds(m, o, d, name), v0 = clamp(hyp(o.vx, o.vy), S.vm * .62, S.vm), r = R(), how = ok ? 'ok' : r < .64 ? 'read' : r < .91 ? 'heavy' : 'foul';
-  o.skill = { n: name, k: S.k, s, t: 0, dur: S.dur, hd, v0, ok, how, d, bx: 0, by: 0, bz: 0, x0: b.x - o.x, y0: b.y - o.y }; o.post = null; o.used = o.used || {}; o.used[name] = (o.used[name] || 0) + 1; if (d) { d.saw = d.saw || {}; d.saw[name] = (d.saw[name] || 0) + 1; d.tcd = Math.max(d.tcd, S.dur + .1); d.duelD = null; }
-  o.skill.ev = mv(m, o, 'skill', { n: name, s, dur: S.dur, hd }); m.fx.push({ t: 'skill', p: o, d, name, ok, dur: S.dur, lv: S.lv, tl: techLv((o.tech && o.tech[name]) || 1) });
+  const s = side || pickSide(m, o, S, hd, d), ok = R() < (sp ? .88 : skillOdds(m, o, d, name)), v0 = clamp(hyp(o.vx, o.vy), S.vm * .62, S.vm), r = R(), how = ok ? 'ok' : r < .64 ? 'read' : r < .91 ? 'heavy' : 'foul';
+  const L = techLv((o.tech && o.tech[name]) || 1), dur = S.dur * (1.115 - .045 * L);   // みがいた技ほど、速くて鋭い
+  o.skill = { n: name, k: S.k, s, t: 0, dur, hd, v0, ok, how, d, bx: 0, by: 0, bz: 0, x0: b.x - o.x, y0: b.y - o.y }; o.post = null; o.used = o.used || {}; o.used[name] = (o.used[name] || 0) + 1; if (d) { d.saw = d.saw || {}; d.saw[name] = (d.saw[name] || 0) + 1; d.tcd = Math.max(d.tcd, dur + .1); d.duelD = null; }
+  o.skill.ev = mv(m, o, 'skill', { n: name, s, dur, hd }); m.fx.push({ t: 'skill', p: o, d, name, ok, dur, lv: S.lv, tl: L, spark: sp ? 1 : 0 });
+  if (sp) { o.tech[name] = 1; o.sparkN = name; m.sparks[o.team]++; o.skill.sp = 1; } if (d) { const U = (d.readUse = d.readUse || {}); (U[name] = U[name] || [0, 0])[0]++; }
   tally(o, 'tr0'); o.techUse = o.techUse || {}; const U = o.techUse[name] = o.techUse[name] || [0, 0]; U[0]++; return true;
 }
 // 技の途中の体（aiMove から）
@@ -139,7 +160,7 @@ function skillStep(m, o, dt) {
       if (k.how === 'foul') { o.downT = 1.5; mv(m, d, 'tackle', { ft: footOf(d), dir: bd }); mv(m, o, 'fall', { dt: .05, dur: 2.05, s: k.s }); m.fx.push({ t: 'fall', p: o }); tally(o, 'fall'); log(m, 'tackle', o.team, `${o.name}の${k.n}に、${d.name}の足がかかった`); callFoul(m, d, o, .42); return; }
       mv(m, d, 'tackle', { ft: k.s > 0 ? -1 : 1, hit: 1, dir: bd }); const ex = b.x - d.x, ey = b.y - d.y, el = hyp(ex, ey) || 1;
       if (R() < .55) { give(m, d); b.vx = d.vx * .5 - ex / el * 1.2; b.vy = d.vy * .5 - ey / el * 1.2; b.z = 0; d.touchCd = .15; } else { b.owner = null; b.last = d.team; b.lastP = d; b.vx = ex / el * 2 + (R() - .5) * 6; b.vy = ey / el * 2 + (R() - .5) * 6; b.vz = b.z > .3 ? 0 : 1; b.noTouch = { p: o, t: .35 }; }
-      o.stagT = .5; mv(m, o, 'gest', { ty: 'stagger', dur: .55, s: k.s }); o.beatN = 0; tally(d, 'tk'); tally(o, 'lost'); log(m, 'tackle', d.team, `${d.name}が${o.name}の${k.n}を読んで止めた`); m.fx.push({ t: 'steal', p: d, o, name: k.n }); return;
+      o.stagT = .5; mv(m, o, 'gest', { ty: 'stagger', dur: .55, s: k.s }); o.beatN = 0; if (d.readUse && d.readUse[k.n]) d.readUse[k.n][1]++; tally(d, 'tk'); tally(o, 'lost'); log(m, 'tackle', d.team, `${d.name}が${o.name}の${k.n}を読んで止めた`); m.fx.push({ t: 'steal', p: d, o, name: k.n, lv: S.lv, rl: readLv(d.read && d.read[k.n]) }); return;
     }
     k.how = 'ok2';
   }
@@ -149,10 +170,10 @@ function skillStep(m, o, dt) {
     o.dribX = ex; o.dribY = ey; o.dribT = { x: clamp(o.x + ex * 12, 2, PW - 2), y: clamp(o.y + ey * 12, 2, PH - 2) }; o.touchCd = .18; o.dcd = .42; o.burst = .95; o.duelCd = .7;
     if (d && k.how !== 'heavy' && k.how !== 'ok2') {
       tally(o, 'dr'); tally(d, /double|roulette|cut|chop|drag/.test(S.k) ? 'beatenA' : 'beaten'); d.beatT = .8; o.beatN = (o.beatN || 0) + 1; o.techUse[k.n][1]++; const c = (m.t - (o.beatAt || -9)) < 8 ? (o.combo || 1) + 1 : 1; o.combo = c; o.beatAt = m.t;
-      log(m, 'skill', o.team, `${o.name}の${k.n}！${d.name}を抜き去った` + (c > 1 ? `（${c}人抜き）` : '')); m.fx.push({ t: 'skillEnd', p: o, d, ok: true, name: k.n, combo: c, lv: S.lv });
+      log(m, 'skill', o.team, `${o.name}の${k.n}！${d.name}を抜き去った` + (c > 1 ? `（${c}人抜き）` : '')); m.fx.push({ t: 'skillEnd', p: o, d, ok: true, name: k.n, combo: c, lv: S.lv, spark: k.sp || 0 });
       if (has(o, '技巧')) traitFx(m, o, '技巧', 30);
       if (S.lv >= 4 && R() < .22 && d.fool) { d.downT = 1.1; mv(m, d, 'fall', { dur: 1.75, s: -k.s, ty: 'butt' }); d.fool = null; m.fx.push({ t: 'ankle', p: o, d }); }
-    } else { if (heavy) { b.owner = null; b.last = o.team; b.lastP = o; b.noTouch = { p: o, t: .25 }; } m.fx.push({ t: 'skillEnd', p: o, ok: false, name: k.n }); }
+    } else { if (heavy) { b.owner = null; b.last = o.team; b.lastP = o; b.noTouch = { p: o, t: .25 }; } m.fx.push({ t: 'skillEnd', p: o, ok: false, name: k.n, spark: k.sp || 0 }); }
   }
 }
 // だまされた守備者の動き
@@ -188,3 +209,14 @@ function tickPlay(m, dt) {
     if (m.ball.owner !== p) p.beatN = 0;
   }
 }
+
+// スタンドからの声援：名前を呼ばれた選手は、しばらく思いきってプレーできる
+function cheerFor(m, p) { if (!p || p.off || m.over) return false; p.cheer = m.t + 15; p.energy = Math.min(100, p.energy + 4); return true; }
+// ハーフタイムの声かけ：後半の入りに、チーム全体の気持ちがそろう
+const TALKS = [
+  { k: 'attack1', n: 'どんどん仕掛けろ', d: '一対一が増える。抜けるかは、本人しだい。', q: '取られてもいい。後ろは、みんなで守る。' },
+  { k: 'possess', n: '落ち着いてつなごう', d: 'パスを増やして、息をととのえる。', q: 'ボールを動かせば、相手のほうが先に疲れる。', en: 5 },
+  { k: 'press', n: '点を取りに行こう', d: '前の人数を増やす。後ろは手うすになる。', q: '次の一点は、うちが取る。', tac: 1 },
+  { k: 'counter', n: 'しっかり守ろう', d: '引いて守り、奪ったら速く攻める。', q: 'あわてるな。必ず、チャンスは来る。', tac: -1, en: 3 },
+];
+function halfTalk(m, ti, k) { const q = TALKS[k]; if (!q) return; m.sign = m.sign || [null, null]; m.sign[ti] = { plan: q.k, until: m.t + MATCH_T * 24 / 90, at: m.t }; if (q.tac != null) m.tactic[ti] = q.tac; for (const p of m.side[ti]) p.energy = Math.min(100, p.energy + (q.en || 2)); log(m, 'sign', ti, `ハーフタイムの声かけ：「${q.q}」`); }
