@@ -351,14 +351,15 @@ function trainAuto() { const w = week(); if (w.left <= 0) return []; const f = f
 
 // ---------- 試合の後始末：記録し、選手を育てる ----------
 // om：同じ節のもう1試合。観戦している間に少しずつ進めておいたものがあれば、それを使う
+const cpuTrain = () => [1, 2, 3][S.diff ?? 1];   // 相手チームが1節にできる特訓の数（相手の強さで変わる）
 function settle(m, fix, om) {
   const [h, a] = fix; if (m.ex) return { kind: 'ex', h, a, score: m.score.slice() };
-  for (let i = 0; i < 4; i++) if (i !== S.my && (i === h || i === a)) autoTrain(i, TRAIN_N, i === h ? a : h);
+  for (let i = 0; i < 4; i++) if (i !== S.my && (i === h || i === a)) autoTrain(i, cpuTrain(), i === h ? a : h);
   if (m.final) {
     const fn = S.final; fn.score = m.score.slice(); if (fn.score[0] === fn.score[1]) fn.pk = pkShootout(m); const s = fn.pk ? fn.pk.score : fn.score; fn.winner = s[0] > s[1] ? h : a;
     const gr = growBoth(m, h, a); S.lastGrow = { round: 'final', mvp: gr.mvp, list: gr.mine }; save(); return { kind: 'final', h, a, score: m.score.slice(), pk: fn.pk, winner: fn.winner };
   }
-  recordGame(h, a, m); const o = otherFixture(S.round); om = om || makeMatch(S.teams[o[0]], S.teams[o[1]]); if (!om.over) simulateFull(om); recordGame(o[0], o[1], om); o.forEach((i, k) => autoTrain(i, TRAIN_N, o[1 - k]));
+  recordGame(h, a, m); const o = otherFixture(S.round); om = om || makeMatch(S.teams[o[0]], S.teams[o[1]]); if (!om.over) simulateFull(om); recordGame(o[0], o[1], om); o.forEach((i, k) => autoTrain(i, cpuTrain(), o[1 - k]));
   S.results.push({ round: S.round, games: [{ h, a, score: m.score.slice() }, { h: o[0], a: o[1], score: om.score.slice() }] });
   const gr = growBoth(m, h, a); growBoth(om, o[0], o[1]); for (let i = 0; i < 4; i++) if (i !== S.my) cpuMenus(i);
   S.lastGrow = { round: S.round, mvp: gr.mvp, list: gr.mine, kc: (m.kcards || [[], []])[h === S.my ? 0 : 1] };

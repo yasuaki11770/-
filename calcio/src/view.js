@@ -2,9 +2,9 @@
 /* 帯（REC・図鑑）の時刻 t と、カメラの位置をもらって1枚の絵にする。
    絵は時刻だけで決まるので、同じ場面を何度でも、どの角度・どの速さでも見せられる */
 const VIEW = (function () {
-  if (!window.THREE || !STAGE || !HUMAN) return null;
+  if (!window.THREE || !STAGE || !HUMAN) return { ok: false };
   const T = THREE, PI = Math.PI, OX = 52.5, OZ = 34, cl = TL.cl, sm = MOTION.sm;
-  let R = null, scene, cam, host, S = null, figs = new Map(), Q = 2, ballM, trail, sh, shK, turf, rain, conf, ringM, W = 1, H = 1, lastB = null, cardM, opt = {}, ro = null, idle = 0, up = 0;   // idle：試合の時計が止まっている間も、客席は動かす
+  let R = null, scene, cam, host, S = null, figs = new Map(), Q = 2, ballM, trail, sh, shK, turf, rain, conf, ringM, W = 1, H = 1, lastB = null, cardM, opt = {}, ro = null, idle = 0, up = 0, sx = 0;   // idle：試合の時計が止まっている間も、客席は動かす
  
   const KIT = {
     koc: { c: 0x2f5fd0, t: 0xf4f0e6, sh: 0x1a2a5a, sk: 0xf2f2ea, st: 0x2f5fd0, gk: 0x23a596, gt: 0xffffff, css: '#2f5fd0', pat: 'side', mk: '高' },
@@ -93,11 +93,11 @@ const VIEW = (function () {
     const cf = o.conf; conf.visible = !!cf; if (cf) { const c = conf.userData.c[cf.team], g = conf.material.uniforms; g.uT.value = cf.t; g.uC.value.set(cf.x || 0, 0, 0); g.uA.value.setHex(c.c); g.uB.value.setHex(c.t); g.uS.value = H * R.getPixelRatio() / Math.tan(C.fov * PI / 360) * .5; }
     ringM.visible = false; if (o.ring != null && o.ring >= 0) { TL.P(tl, o.ring, t, Pq); ringM.visible = true; ringM.position.set(Pq[0] - OX, .015, Pq[1] - OZ); const k = 1 + .06 * Math.sin(t * 5); ringM.scale.set(k, k, 1); }
     STAGE.tick(t + idle, o.ex || [.1, .1]); STAGE.flash(t, o.flash || 0); STAGE.U.blur.value = C.blur || 0;
-    HUMAN.outline.value = cl(Math.tan(C.fov * PI / 360) / .25, .3, 1.1); cam.fov = C.fov; cam.position.set(C.px, C.py, C.pz); cam.up.set(Math.sin(C.roll || 0), Math.cos(C.roll || 0), 0); cam.lookAt(C.lx, C.ly, C.lz); if (C.roll) { cam.up.set(0, 1, 0); cam.lookAt(C.lx, C.ly, C.lz); cam.rotateZ(C.roll); } cam.near = d3(C) < 4 ? .08 : .3; if (up) cam.setViewOffset(W, H, 0, H * up, W, H); else if (cam.view && cam.view.enabled) cam.clearViewOffset(); else cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    HUMAN.outline.value = cl(Math.tan(C.fov * PI / 360) / .25, .3, 1.1); cam.fov = C.fov; cam.position.set(C.px, C.py, C.pz); cam.up.set(Math.sin(C.roll || 0), Math.cos(C.roll || 0), 0); cam.lookAt(C.lx, C.ly, C.lz); if (C.roll) { cam.up.set(0, 1, 0); cam.lookAt(C.lx, C.ly, C.lz); cam.rotateZ(C.roll); } cam.near = d3(C) < 4 ? .08 : .3; if (up || sx) cam.setViewOffset(W, H, -W * sx, H * up, W, H); else if (cam.view && cam.view.enabled) cam.clearViewOffset(); else cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = cl(Math.max(d3(C) * Math.tan(C.fov * PI / 360) * Math.max(1, cam.aspect) * 1.25, 6), 6, 46); STAGE.light(C.lx, C.lz, Math.ceil(r / 4) * 4); R.render(scene, cam);
   }
   const d3 = C => Math.hypot(C.px - C.lx, C.py - C.ly, C.pz - C.lz);
   function project(x, y, z, out) { vA.set(x, y, z).project(cam); out = out || {}; out.ok = vA.z < 1 && Math.abs(vA.x) < 1.05 && Math.abs(vA.y) < 1.1; out.x = (vA.x * .5 + .5) * W; out.y = (-vA.y * .5 + .5) * H; return out; }
   function headOf(i, t, out) { const p = S.m ? REC.playerAt(S, i, t) : S.slot[i][0].p, f = figs.get(p); if (!f || !f.root.visible) { out = out || {}; out.ok = false; return out; } f.bones[HUMAN.HEAD].getWorldPosition(vB); return project(vB.x, vB.y + .34, vB.z, out); }
-  return { init, mount, load, draw, resize, setQuality, project, headOf, board, KIT, lookFor, get ok() { return !!R; }, get S() { return S; }, get q() { return Q; }, get aspect() { return W / H; }, get w() { return W; }, get h() { return H; }, get el() { return R && R.domElement; }, set trail(v) { opt.trail = v; }, set idle(v) { idle = v; }, set lift(v) { up = v; }, get info() { return R && R.info.render; }, get figs() { return figs; }, get opt() { return opt; } };
+  return { init, mount, load, draw, resize, setQuality, project, headOf, board, KIT, lookFor, get ok() { return !!R; }, get S() { return S; }, get q() { return Q; }, get aspect() { return W / H; }, get w() { return W; }, get h() { return H; }, get el() { return R && R.domElement; }, set trail(v) { opt.trail = v; }, set idle(v) { idle = v; }, set lift(v) { up = v; }, set side(v) { sx = v; }, get info() { return R && R.info.render; }, get figs() { return figs; }, get opt() { return opt; } };
 })();

@@ -544,7 +544,7 @@ tr.mine td{background:var(--gold-soft)}
   .popo{left:auto;right:calc(max(var(--e),var(--sr)) + 74px);bottom:max(var(--e),var(--sb));width:min(330px,60vw);max-height:calc(100svh - 24px)}
   .big{top:14%}.big.goal{top:9%}
   .rpm p{top:max(var(--e),var(--st));left:calc(max(var(--e),var(--sl)) + 238px);height:36px}
-  .toast{top:max(var(--e),var(--st))}
+  .toast{top:calc(max(var(--e),var(--st)) + 50px);font-size:14px;padding:6px 14px}
 }
 @media (orientation:landscape) and (min-height:620px){
   .stage{--e:20px}

@@ -48,7 +48,12 @@ const CAM = (function () {
     // ネットの中
     net(t, p, a, C) { const b = ball(t, .10, b0), g = p.g; put(C, g * 54.05, .55, p.z != null ? p.z : -2.7, b.x, b.y * .9 + .15, b.z, a < 1 ? 66 : 56); return C; },
     // セットプレー：キッカーの肩ごし
-    kick(t, p, a, C) { const g = p.g, k = man(p.i, Math.min(t, p.t || 1e9), .5, m0), bx = p.bx, bz = p.bz, dx = g * 52.5 - bx, dz = -bz * .9, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, D = p.d || 6.2, s = p.s || 1, z = sm((t - (p.t0 || 0)) / 5); put(C, bx - ux * lerp(D, D * .86, z) - uz * 1.5 * s, p.h || 1.75, bz - uz * lerp(D, D * .86, z) + ux * 1.5 * s, bx + ux * d * .8, 1.15, bz + uz * d * .8, 34); C.fov = fit(Math.max(5, d * .42), 5.2, d * .8 + D, a); if (a < 1) C.fov = Math.min(C.fov, 52); return C; },
+    kick(t, p, a, C) {
+      const P = a < 1, g = p.g, k = man(p.i, Math.min(t, p.t || 1e9), .5, m0), bx = p.bx, bz = p.bz, dx = g * 52.5 - bx, dz = -bz * .9, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, z = sm((t - (p.t0 || 0)) / 5);
+      // キッカーの背中がいつも画面に入るように、助走の位置に合わせて引く
+      const lat = cl(-(k.x - bx) * uz + (k.z - bz) * ux, -2.6, 2.6), bk = cl(-(k.x - bx) * ux - (k.z - bz) * uz, 0, 4), s = lat < 0 ? 1 : -1, D = Math.max((p.d || 6.2) * (P ? 1.15 : 1) - z * .7, bk + (P ? 5.4 : 4.1)), sd = P ? lat * .85 + .5 * s : lat * .9 + .38 * s;
+      put(C, bx - ux * D - uz * sd, p.h || 1.75, bz - uz * D + ux * sd, bx + ux * d * .8, P ? 1.15 - (d * .8 + D) * .11 : .9, bz + uz * d * .8, 34); C.fov = fit(Math.max(5, d * .42), 5.2, d * .8 + D, a); C.fov = cl(C.fov, P ? 2 * Math.atan(.175 / a) / D2R : 26, 52); return C;
+    },
     // 一騎打ち：真横の低い位置から、2人の足もとまで
     duel(t, p, a, C) { const q = man(p.i, t, .16, m0), r = p.j >= 0 ? man(p.j, t, .22, m1) : null, e = ball(t, .10, b0), far = r ? Math.hypot(r.x - q.x, r.z - q.z) : 9, w = r ? sm((3.8 - far) / 1.6) * .42 : 0, x = lerp(lerp(q.x, e.x, .25), r ? r.x : 0, w), z = lerp(lerp(q.z, e.z, .25), r ? r.z : 0, w), an = p.an + (t - p.t0) * (p.w == null ? .16 : p.w), D = p.d || 5.6; put(C, x + Math.cos(an) * D, p.h || .82, z + Math.sin(an) * D, x, .82, z, 30); C.fov = fit(Math.max(2.5, w * 2.4 * far + 1.5), p.hh || 2.35, D, a); C.blur = 2.2; C.keep = p.i; return hand(C, t, .008); },
     // 足もとだけの大写し
@@ -78,7 +83,7 @@ const CAM = (function () {
     // 全体を上から（作戦板のように）
     plan(t, p, a, C) { const b = ball(t, 1, b0); if (a < 1) { const d = REC.dirAt(S, t, 0); return put(C, b.x * .55 - d * 34, 46, b.z * .15, b.x * .55 + d * 2, 0, b.z * .2, 58); } return put(C, b.x * .55, 50, b.z * .2 + 33, b.x * .55, 0, b.z * .2 + 1, 42); },
     // 推しの選手だけを追う
-    oshi(t, p, a, C) { const q = man(p.i, t, .45, m0), e = ball(t, .5, b0), dx = e.x - q.x, dz = e.z - q.z, d = Math.hypot(dx, dz) || 1, k = cl(d, 0, 9) * .30, ux = dx / d, uz = dz / d; const k2 = sm(d / 6), an = Math.atan2(5.2 - uz * 3.2 * k2, -ux * 5.5 * k2), D = 6.6; put(C, q.x + Math.cos(an) * D, 2.35, q.z + Math.sin(an) * D, q.x + ux * k, .95, q.z + uz * k, 40); C.fov = fit(4.6 + k * 1.1, 3.6, D, a); C.blur = .8; C.keep = p.i; return hand(C, t, .012); },
+    oshi(t, p, a, C) { const q = man(p.i, t, .45, m0), e = ball(t, .5, b0), dx = e.x - q.x, dz = e.z - q.z, d = Math.hypot(dx, dz) || 1, k = cl(d, 0, 9) * (a < 1 ? .12 : .30), ux = dx / d, uz = dz / d; const k2 = sm(d / 6), an = Math.atan2(5.2 - uz * 3.2 * k2, -ux * 5.5 * k2), D = 6.6; put(C, q.x + Math.cos(an) * D, 2.35, q.z + Math.sin(an) * D, q.x + ux * k, .95, q.z + uz * k, 40); C.fov = fit(4.6 + k * 1.1, 3.6, D, a); C.blur = .8; C.keep = p.i; return hand(C, t, .012); },
   };
   function vel(i, t) { const a = [0, 0, 0, 0, 0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0]; seg(t); TL.P(S.tl, i, tc(t - .15), a); TL.P(S.tl, i, tc(t + .15), b); return [(b[0] - a[0]) / .3, (b[1] - a[1]) / .3]; }
   // 寄りのカメラの角度をえらぶ：ほかの選手がかぶらない所

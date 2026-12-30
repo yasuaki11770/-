@@ -107,7 +107,8 @@ const toY = (t, ay) => L0(t) ? ay * PH : (1 - ay) * PH;
 const attA = (t, x) => L0(t) ? x / PW : 1 - x / PW;
 const goalX = t => L0(t) ? PW : 0;
 const fat = p => 0.64 + 0.36 * p.energy / 100;   // 疲れると最大36%落ちる
-const st = (p, k) => (p.s[k] + (p.boost || 0) + (p.cond || 0) * 3 + (k === 'me' && p.lead ? 5 : 0))   // 調子：絶好調+6〜絶不調-6
+let CHT = 0; const upOf = p => (p.boost || 0) + (p.cond || 0) * 3 + (p.cheer > CHT ? 7 : 0);   // 声援を受けている間は、力が少し上がる
+const st = (p, k) => (p.s[k] + upOf(p) + (k === 'me' && p.lead ? 5 : 0))   // 調子：絶好調+6〜絶不調-6
   * fat(p) * (p.apt || 1);
 function minute(m) {
   if (m.half === 1) return Math.min(45, Math.floor(m.t / MATCH_T * 90) + 1);
@@ -180,7 +181,7 @@ function makeMatch(tA, tB) {
   m.bench = [(tA.bench || []).slice(), (tB.bench || []).slice()]; m.subs = [0, 0]; m.outs = [[], []];
   m.plan = [tA.plan || 'balance', tB.plan || 'balance'];
   m.ball = { x: PW / 2, y: PH / 2, z: 0, vz: 0, spinY: 0, vx: 0, vy: 0, owner: null, air: 0, airT: 0, last: 0, shot: null, pass: null, noTouch: null };
-  kickoff(m, 0);
+  setAce(m, 0); setAce(m, 1); kickoff(m, 0);
   return m;
 }
 
@@ -193,7 +194,7 @@ function subIn(m, side, outP, d) {
     x: outP.x, y: outP.y, vx: 0, vy: 0, energy: 100, tcd: 0, dcd: 0, phase: R() * 6.28, dribT: null, cs: null, slideT: 0, downT: 0, sdx: 0, sdy: 0, num: d.num || 12, learned: d.learned, subT: m.t, duty: dutyOf({ ...d, pos: outP.pos }) };
   p.mref = m; p.foot = footOf(d); p.tech = Object.assign({}, techOf(d)); p.fav = favOf(d); p.koto = d.koto; p.read = d.read; p.age = d.age; p.traits = traitsOf(p); p.apt = aptOf(d, outP.pos); p.cond = d.cond || 0; p.lead = outP.lead;
   m.players[m.players.indexOf(outP)] = p; m.side[side][i] = p;
-  m.outs[side].push(outP); m.bench[side] = m.bench[side].filter(x => x !== d); m.subs[side]++;
+  m.outs[side].push(outP); m.bench[side] = m.bench[side].filter(x => x !== d); m.subs[side]++; if (outP.ace) setAce(m, side, outP.fan ? '' : null);
   if (b.owner === outP) b.owner = null;
   if (b.lastP === outP) b.lastP = p;
   if (m.setPlay && m.setPlay.taker === outP) m.setPlay.taker = p;
@@ -207,7 +208,7 @@ function autoSubs(m, sd) {
   if (m.half !== 2 || m.subs[sd] >= MAX_SUBS || !m.bench[sd].length || m.restart) return;
   m.subCheck = m.subCheck || [0, 0]; if (m.subCheck[sd] > m.t) return; m.subCheck[sd] = m.t + 6;
   const prog = (m.t - m.h2) / (MATCH_T / 2); if (prog < 0.15) return;
-  const tired = m.side[sd].filter(p => !p.off && p.role !== 'GK' && p !== m.ball.owner && p.subT === undefined).sort((a, b) => a.energy - b.energy)[0];
+  const tired = m.side[sd].filter(p => !p.off && p.role !== 'GK' && p !== m.ball.owner && p.subT === undefined && !p.fan).sort((a, b) => a.energy - b.energy)[0];
   if (!tired || tired.energy > 55 + prog * 20) return;
   const cand = m.bench[sd].filter(d => roleOf(d.pos) !== 'GK').sort((a, b) => (roleOf(b.pos) === tired.role) - (roleOf(a.pos) === tired.role) || overall(b) - overall(a));
   if (cand.length) { if (m.subQ) m.subQ.push([sd, tired, cand[0]]); else subIn(m, sd, tired, cand[0]); }
@@ -473,7 +474,7 @@ function give(m, p) {
 function step(m, dt) {
   if (m.over) return;
   m.T += dt;
-  RAIN = !!m.rain; FLIP = !!m.flip;
+  RAIN = !!m.rain; FLIP = !!m.flip; CHT = m.t;
   if (m.pause > 0) {
     m.pause -= dt; if (m.celeb) m.celeb.t += dt;
     for (const p of m.players) {
@@ -569,7 +570,7 @@ function traitFx(m, p, t, cd) {
   if ((p.traitCd[t] || -99) > m.t - (cd || 20)) return;
   p.traitCd[t] = m.t; m.fx.push({ t: 'trait', p, name: t });
 }
-function maxSp(p) { return (3.9 + (p.s.sp + ((p.boost || 0) + (p.cond || 0) * 3) * 0.5) * 0.06) * Math.max(0.75, fat(p)) * (has(p, '俊足') ? 1.03 : 1) * (p.apt || 1) * (m_rainSlow(p)); }
+function maxSp(p) { return (3.9 + (p.s.sp + upOf(p) * 0.5) * 0.06) * Math.max(0.75, fat(p)) * (has(p, '俊足') ? 1.03 : 1) * (p.apt || 1) * (m_rainSlow(p)); }
 let RAIN = false; const m_rainSlow = p => RAIN ? 0.97 : 1;   // スピード40→6.3m/s、98→9.8m/s
 const massOf = p => 42 + p.s.ph * 0.55 + (has(p, '強靭') ? 5 : 0);            // フィジカル40→64kg、99→96kg相当
 // 慣性つきの移動：前への加速・ブレーキ・旋回それぞれに上限（全力疾走中は急に曲がれない）
@@ -734,7 +735,7 @@ function aiMove(m, dt) {
         p.dribX = (t.x - p.x) / dd; p.dribY = (t.y - p.y) / dd;
         const db = hyp(b.x - p.x, b.y - p.y);
         tx = b.x + b.vx * 0.15 + p.dribX * 0.3; ty = b.y + b.vy * 0.15 + p.dribY * 0.3;
-        sp *= db > 1.3 ? 1 : 0.82; if (p.burst > 0) sp *= 1.16;
+        sp *= db > 1.3 ? 1 : 0.82; if (p.burst > 0) sp *= 1.2;
         if (p.duel) { duelStep(m, p, dt); if (p.skill) { p.tcd -= dt; continue; } if (p.duel) { const q = p.duel.d, S = SKILLS[p.duel.n], qx = q.x - p.x, qy = q.y - p.y, ql = hyp(qx, qy) || 1; p.dribX = qx / ql; p.dribY = qy / ql; tx = b.x + b.vx * .12 + p.dribX * .25; ty = b.y + b.vy * .12 + p.dribY * .25; sp = Math.min(sp, S.vm * (ql > 4 ? 1.12 : .98)); } }
       }
     } else if (p.role === 'GK') {
@@ -747,12 +748,13 @@ function aiMove(m, dt) {
       const gx0 = toX(p.team, 0), opp = owner && owner.team !== p.team ? owner : null;
       const land = b.air > 0 && !b.shot ? { x: b.x + b.vx * b.air, y: b.y + b.vy * b.air } : null;
       const reachT = land ? hyp(land.x - p.x, land.y - p.y) / Math.max(1, sp) : 9;
-      if (!owner && !b.shot && b.air <= 0 && inBox && dG < closest + 1) { const ip = interceptPoint(b, p, sp); tx = ip.x; ty = ip.y; }
+      if (m.setPlay && m.setPlay.type === 'pk' && m.setPlay.taker.team !== p.team && !b.shot) { tx = gx0 + dir * .3; ty = PH / 2 + Math.sin(m.T * 2.3) * .5; sp = 1.5; }   // PK：ゴールラインの上で、左右に小さく動いて待つ
+      else if (!owner && !b.shot && b.air <= 0 && inBox && dG < closest + 1) { const ip = interceptPoint(b, p, sp); tx = ip.x; ty = ip.y; }
       else if (land && attA(p.team, land.x) < 0.12 && Math.abs(land.y - PH / 2) < 10 && reachT < b.air + 0.25 + st(p, 'me') / 400) { tx = land.x; ty = land.y; p.claim = true; }   // クロスに飛び出してキャッチ
       else if (b.shot && b.shot.team !== p.team) {   // シュートの前：コースに小刻みに合わせて構える
         const tP = Math.abs(p.x - b.x) / Math.max(1, Math.abs(b.vx)), yAt = b.y + b.vy * tP;
         tx = p.x; ty = clamp(yAt, GY0 - 0.3, GY1 + 0.3); sp = Math.min(sp, 2.4);
-      } else if (opp && oneOnOne(m, p, opp)) {   // 1対1：前に出て角度を消し、足元に飛び込む
+      } else if (opp && !m.setPlay && oneOnOne(m, p, opp)) {   // 1対1：前に出て角度を消し、足元に飛び込む
         const d = hyp(gx0 - opp.x, PH / 2 - opp.y) || 1, ux = (gx0 - opp.x) / d, uy = (PH / 2 - opp.y) / d;
         const dO = hyp(opp.x - p.x, opp.y - p.y);
         const k = clamp(1.3 + dO * 0.15, 1.3, 4);
@@ -809,6 +811,9 @@ function aiMove(m, dt) {
       p.thinkT = (p.thinkT || 0) - dt;
       if (p.thinkT <= 0 || p.thinkAtt !== att) { think(m, p, att, axX, axY); p.thinkAtt = att; p.thinkT = 0.3 + R() * 0.3 + (1 - p.s.me / 100) * 0.5; }
       tx = p.goalX !== undefined ? p.goalX : axX; ty = p.goalY !== undefined ? p.goalY : axY;
+      if (att && p.ace && owner && owner !== p && ba > .3 && !p.urgent && !isOffside(m, { ...p, x: tx, y: ty }, b.x)) {   // エースは、ボールを受けに顔を出す
+        const gd = L0(p.team) ? 1 : -1, sy = p.y > b.y ? 1 : -1, wx = b.x + gd * 11, wy = clamp(b.y + sy * 9, 4, PH - 4), dB = hyp(b.x - p.x, b.y - p.y), q = dB > 34 ? .22 : dB > 13 ? .46 : 0; tx += (clamp(wx, 4, PW - 4) - tx) * q; ty += (wy - ty) * q;
+      }
       if (p.markP) { const q = p.markP, og = toX(p.team, 0); let gx = og - q.x, gy = PH / 2 - q.y; const gl = hyp(gx, gy) || 1; const tight = hyp(q.x - b.x, q.y - b.y) < 22 ? (p.duty === 'stop' ? 0.9 : 1.3) : (p.duty === 'stop' ? 2.4 : 3.5); tx = q.x + gx / gl * tight; ty = q.y + gy / gl * tight; }
       const dd = hyp(tx - p.x, ty - p.y);
       sp *= p.urgent ? 1 : dd > 12 ? 0.95 : dd > 5 ? 0.82 : 0.65;
@@ -999,6 +1004,7 @@ function bestPass(m, p) {
     const lofted = pd > 38 || (lane < 1.1 && pd > 22);
     let score = prog * 36 + open * 1.3 + (lofted ? -2 : lane * 2.2) - pd * 0.15 - Math.max(0, pd - 18) * 0.55;
     if (q.role === 'FW' && qa > 0.75) score += 4;
+    if (q.ace && qa > .28 && open > 1.7) score += 5;   // 困ったら、エースに預ける
     if (prog < -0.15) score -= 6;
     if (p.role === 'GK' && q.role === 'DF') score += 3;
     const plan = planOf(m, p.team);
@@ -1092,13 +1098,13 @@ function shoot(m, p, header, opt) {
   const late = m.t > MATCH_T * 0.8 ? 1 : 0;
   const mental = (1 - p.s.me / 100) * (pres * 0.45 + late * 0.35) + (p.energy < 40 ? 0.25 : 0);
   const side = R() < 0.5 ? -1 : 1;
-  let aimY = PH / 2 + side * (GW / 2 - 0.6 - R() * 1.5), powK = 1, errK = 1, over = false;
-  if (opt && (opt.pk || opt.fk)) pres = 0;
+  let aimY = PH / 2 + side * (GW / 2 - 0.6 - R() * 1.5), powK = 1, errK = 1, over = false; const free = !header && !(opt && (opt.pk || opt.fk)) && m.t - (p.beatAt || -9) < 2.6 ? 1 : 0; if (free) errK = .86;   // 抜いた直後は、落ち着いて狙える
+  if (opt && (opt.pk || opt.fk)) pres = 0; if (opt && opt.pk) errK = .8;
   if (opt && opt.first) errK = opt.style === 'bike' ? 1.7 : opt.style === 'volley' ? 1.4 : 1.12;   // 止めずに打つのは難しい
   if (opt && opt.power != null) {
     const ay = Math.abs(opt.aim) > 0.2 ? clamp(opt.aim, -1, 1) : side * (0.55 + R() * 0.35);
     aimY = PH / 2 + ay * (GW / 2 - 0.45);
-    powK = 0.65 + 0.5 * opt.power; errK = opt.power > 0.85 ? 1 + (opt.power - 0.85) * 4 : 1.1 - opt.power * 0.15;
+    powK = 0.65 + 0.5 * opt.power; errK = opt.pk ? .85 : opt.power > 0.85 ? 1 + (opt.power - 0.85) * 4 : 1.1 - opt.power * 0.15;
     if (opt.power > 0.93 && R() < (opt.power - 0.93) * 8) over = true;
     if (opt.force) over = false;
   }
@@ -1113,7 +1119,7 @@ function shoot(m, p, header, opt) {
     const gq = (st(gk, 'ju') * 0.35 + st(gk, 'tr') * 0.2 + st(gk, 'me') * 0.2 + st(gk, 'ph') * 0.1 + st(gk, 'sp') * 0.15) / 100;
     const corner = Math.abs(ty - PH / 2) / (GW / 2);
     const sq = pow * powK / 100 * clamp(1.15 - d / 30, 0.2, 1.1);
-    const pg = clamp(0.43 + sq * 0.5 + corner * 0.18 - gq * 0.45 - readLv(gk.read && gk.read['シュート']) * .035, 0.06, 0.8);   // 特訓した「シュートの読み」も効く
+    const pg = clamp(0.43 + sq * 0.5 + corner * 0.18 - gq * 0.45 - readLv(gk.read && gk.read['シュート']) * .035 + free * .06 + (opt && opt.pk ? .38 : 0), 0.06, opt && opt.pk ? .9 : 0.82);   // 特訓した「シュートの読み」も効く
     goal = opt && opt.force ? opt.force === 'goal' : R() < pg; save = !goal;
   }
   const v = style === 'lob' ? clamp(d * .62 + 4.5, 9, 17) : (15 + pow * 0.21) * (0.75 + 0.25 * powK) * ({ curl: .86, in: .84, toe: .8, head: .72, dive: .85 }[style] || 1);   // キック力でシュートの球速が大きく変わる

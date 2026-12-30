@@ -110,7 +110,7 @@ function tryDuel(m, o) {
   const dist = hyp(d.x - o.x, d.y - o.y), a = attA(o.team, o.x), g = POS_GRP(o.pos), sign = m.sign && m.sign[o.team] && m.t < m.sign[o.team].until && m.sign[o.team].plan === 'attack1';
   let p = { WG: .62, AM: .50, CF: .46, CM: .30, FB: .26, DM: .13, CB: .03 }[g] || .1;
   p *= a < .22 ? .12 : a < .42 ? .55 : a < .66 ? .95 : 1.2; if (a > .85 && Math.abs(o.y - PH / 2) > 12) p *= 1.2;
-  p *= o.duty === 'drib' ? 1.8 : 1; if (sign) p = p * 1.7 + .12; if (m.t < o.cheer) p = p * 1.4 + .05;
+  p *= o.duty === 'drib' ? 1.8 : 1; if (o.ace) p *= o.fan ? 2.2 : 1.5; if (sign) p = p * 1.7 + .12; if (m.t < o.cheer) p = p * 1.4 + .05;
   p *= clamp(.55 + (o.s.te - 55) / 60 + (o.s.me - 60) / 200, .35, 1.5);
   let second = 0; for (const q of m.side[1 - o.team]) if (q !== d && !q.off && q.role !== 'GK' && hyp(q.x - o.x, q.y - o.y) < 4) second++; p *= second ? .55 / second : 1;
   p = 1 - Math.pow(1 - Math.min(.9, p), 3); if (dist < 1.6) p *= .8;
@@ -159,7 +159,7 @@ function skillStep(m, o, dt) {
       k.done = 1; o.skill = null; k.ev.t1cut = u; const bd = Math.atan2(b.y - d.y, b.x - d.x); d.tcd = .4;
       if (k.how === 'foul') { o.downT = 1.5; mv(m, d, 'tackle', { ft: footOf(d), dir: bd }); mv(m, o, 'fall', { dt: .05, dur: 2.05, s: k.s }); m.fx.push({ t: 'fall', p: o }); tally(o, 'fall'); log(m, 'tackle', o.team, `${o.name}の${k.n}に、${d.name}の足がかかった`); callFoul(m, d, o, .42); return; }
       mv(m, d, 'tackle', { ft: k.s > 0 ? -1 : 1, hit: 1, dir: bd }); const ex = b.x - d.x, ey = b.y - d.y, el = hyp(ex, ey) || 1;
-      if (R() < .55) { give(m, d); b.vx = d.vx * .5 - ex / el * 1.2; b.vy = d.vy * .5 - ey / el * 1.2; b.z = 0; d.touchCd = .15; } else { b.owner = null; b.last = d.team; b.lastP = d; b.vx = ex / el * 2 + (R() - .5) * 6; b.vy = ey / el * 2 + (R() - .5) * 6; b.vz = b.z > .3 ? 0 : 1; b.noTouch = { p: o, t: .35 }; }
+      if (R() < .48) { give(m, d); b.vx = d.vx * .5 - ex / el * 1.2; b.vy = d.vy * .5 - ey / el * 1.2; b.z = 0; d.touchCd = .15; } else { b.owner = null; b.last = d.team; b.lastP = d; b.vx = ex / el * 2 + (R() - .5) * 6; b.vy = ey / el * 2 + (R() - .5) * 6; b.vz = b.z > .3 ? 0 : 1; b.noTouch = { p: o, t: .35 }; }
       o.stagT = .5; mv(m, o, 'gest', { ty: 'stagger', dur: .55, s: k.s }); o.beatN = 0; if (d.readUse && d.readUse[k.n]) d.readUse[k.n][1]++; tally(d, 'tk'); tally(o, 'lost'); log(m, 'tackle', d.team, `${d.name}が${o.name}の${k.n}を読んで止めた`); m.fx.push({ t: 'steal', p: d, o, name: k.n, lv: S.lv, rl: readLv(d.read && d.read[k.n]) }); return;
     }
     k.how = 'ok2';
@@ -167,7 +167,7 @@ function skillStep(m, o, dt) {
   if (k.end) {
     const a = k.hd + k.s * S.ang * DEG, ex = Math.cos(a), ey = Math.sin(a), v = Math.max(3.4, hyp(k.vx, k.vy)); o.skill = null; o.face = null; o.vx = ex * v; o.vy = ey * v; b.z = Math.max(0, b.z);
     const heavy = k.how === 'heavy', pv = heavy ? v + 4.2 : v + .9; b.vx = ex * pv; b.vy = ey * pv; if (S.fly) b.vz = -1;
-    o.dribX = ex; o.dribY = ey; o.dribT = { x: clamp(o.x + ex * 12, 2, PW - 2), y: clamp(o.y + ey * 12, 2, PH - 2) }; o.touchCd = .18; o.dcd = .42; o.burst = .95; o.duelCd = .7;
+    o.dribX = ex; o.dribY = ey; o.dribT = { x: clamp(o.x + ex * 12, 2, PW - 2), y: clamp(o.y + ey * 12, 2, PH - 2) }; o.touchCd = .18; o.dcd = .42; o.burst = 1.2; o.duelCd = .7;
     if (d && k.how !== 'heavy' && k.how !== 'ok2') {
       tally(o, 'dr'); tally(d, /double|roulette|cut|chop|drag/.test(S.k) ? 'beatenA' : 'beaten'); d.beatT = .8; o.beatN = (o.beatN || 0) + 1; o.techUse[k.n][1]++; const c = (m.t - (o.beatAt || -9)) < 8 ? (o.combo || 1) + 1 : 1; o.combo = c; o.beatAt = m.t;
       log(m, 'skill', o.team, `${o.name}の${k.n}！${d.name}を抜き去った` + (c > 1 ? `（${c}人抜き）` : '')); m.fx.push({ t: 'skillEnd', p: o, d, ok: true, name: k.n, combo: c, lv: S.lv, spark: k.sp || 0 });
@@ -210,6 +210,14 @@ function tickPlay(m, dt) {
   }
 }
 
+// チームのエース：味方がボールを預け、一対一を多くまかされる選手。観ている人の推しが攻撃の選手なら、その選手がなる
+const ACE_AT = { WG: 1, AM: 1, CF: .96, CM: .78, FB: .5, DM: .4 };
+function setAce(m, sd, name) {
+  const P = m.side[sd].filter(p => !p.off && p.role !== 'GK'), at = p => ACE_AT[POS_GRP(p.pos)] || .2; let a = name && P.find(p => p.name === name && at(p) > .7);
+  if (!a) a = P.map(p => [at(p) * (p.s.te + p.s.sp * .35 + p.s.k * .35 + Math.max(0, ...Object.values(p.tech || {}).map(techLv)) * 7), p]).sort((x, y) => y[0] - x[0])[0][1];
+  m.side[sd].forEach(p => { p.ace = p === a ? 1 : 0; }); return a;
+}
+function setFan(m, sd, name) { const p = m.side[sd].find(q => q.name === name); if (p) p.fan = 1; setAce(m, sd, name); return p || null; }
 // スタンドからの声援：名前を呼ばれた選手は、しばらく思いきってプレーできる
 function cheerFor(m, p) { if (!p || p.off || m.over) return false; p.cheer = m.t + 15; p.energy = Math.min(100, p.energy + 4); return true; }
 // ハーフタイムの声かけ：後半の入りに、チーム全体の気持ちがそろう

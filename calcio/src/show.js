@@ -94,8 +94,8 @@ const SHOW = (function () {
       }
       case 'cel': return { n: 'run', p: { i: q.i, wa: CAM.head(q.i, a0 + 1.0, 1.0) + (r < .5 ? .32 : -.32) } };
       case 'cel2': return { n: 'orbit', p: { i: q.i, an: CAM.angle(a0, q.b - .4, q.i, -1, hs(q.a) * 6, [0, .9, 1.8, 2.7, 3.6, 4.5, 5.4], 6.4), t0: q.a, w: r < .5 ? .42 : -.42 } };
-      case 'crowd': { const tm = f.t === 'goal' ? f.team : me; return { n: 'crowd', p: { t0: q.a, e: r < .6 ? (tm === 0 ? -1 : 1) : 0, x: r * 60 - 30 } }; }
-      case 'dead': if (r < .22 && f.k !== 'ti') return { n: 'crowd', p: { t0: a0, e: 0, x: r * 200 - 22 } };   // fall through
+      case 'crowd': { const tm = f.t === 'goal' ? f.team : me; return { n: 'crowd', p: { t0: q.a, e: r < .82 ? (tm === 0 ? -1 : 1) : 0, x: (tm === 0 ? -1 : 1) * 37 } }; }
+      case 'dead': if (r < .18 && f.k !== 'ti') return { n: 'crowd', p: { t0: a0, e: (me === 0) === (r < .12) ? -1 : 1 } };   // fall through
       case 'face': case 'sub': return { n: 'face', p: { i: q.i, t0: a0, wa: CAM.head(q.i, a0 + .8, .8) + (r < .5 ? .35 : -.35), d: 4.6 } };
       case 'fouled': return { n: 'orbit', p: { i: q.i, an: CAM.angle(a0, q.b, q.i, -1, PI / 2, [0, .6, -.6, 1.2, -1.2], 5.6), t0: q.a, w: .2, d: 5.6, h: 1.3, ww: 4.2 } };
       case 'card': { const c = CAM.man(slotAt(f.f, q.a), q.a + .5, .2, {}), m = CAM.man(22, q.a + .5, .2, {}), h = Math.atan2(c.z - m.z, c.x - m.x); return { n: 'orbit', p: { i: 22, an: h + (Math.sin(h + PI / 2) > 0 ? .75 : -.75), t0: q.a, w: .06, d: 4.6, h: 1.55, ww: 2.4 } }; }
@@ -153,7 +153,7 @@ const SHOW = (function () {
     }
     const kd = !f.og && k === 'goal' && lastEv(T0, 6.5, e => e.t === 'skillEnd' && e.ok && e.i === i);
     if (kd) { const s = lastEv(kd.T, 3, e => e.t === 'skill' && e.i === i) || kd, t1 = Math.min(s.T + (s.dur || .8) + .35, T0 - .05), d = duel(s.T - .3, t1, i, s.j == null ? -1 : s.j, P ? 5 : 5.2, true); add(d.n, d.p, s.T - .3, t1, .45, s.name); }
-    if (sh && (sh.fk || sh.pk)) { const b = CAM.ball(T0 - .1, .02, {}); add('kick', { g, i, bx: b.x, bz: b.z, t0: T0 - 1, s: b.z > 0 ? 1 : -1, d: 5.4 }, T0 - .7, f.T + .5, .55); add('keeper', { i: gk(f.t === 'goal' ? 1 - f.team : 1 - (f.p ? f.p.team : 0)), g, s: r < .5 ? 1 : -1, t: T0 - .1 }, T0 - .2, f.T + .45, .45); return L; }
+    if (sh && (sh.fk || sh.pk)) { const b = CAM.ball(T0 - .1, .02, {}); add('kick', { g, i, bx: b.x, bz: b.z, t0: T0 - 1, t: T0 + .05, d: 5.4 }, T0 - .7, f.T + .5, .55); add('keeper', { i: gk(f.t === 'goal' ? 1 - f.team : 1 - (f.p ? f.p.team : 0)), g, s: r < .5 ? 1 : -1, t: T0 - .1 }, T0 - .2, f.T + .45, .45); return L; }
     if (k === 'goal' && !kd) add(P ? 'spider' : 'rail', { dir: g, z: P ? null : -36.3 }, T0 - 1.7, f.T + .35, .8);
     { const h = CAM.head(i, T0, .3), an = CAM.angle(T0 - .5, T0 + .2, i, -1, h + (P ? .75 : 1.25) * (r < .5 ? 1 : -1), [0, .35, -.35, .8, -.8, 1.6, -1.6], 4.4); add('duel', { i, j: -1, an, t0: T0 - .5, d: 4.4, h: .7, w: .12 }, T0 - .5, T0 + .24, .30, sh && sh.name); }
     if (k === 'save') { const o = gk(f.gk.team), G = f.gk.team === 0 ? -goalSide(f.T, 0) : -goalSide(f.T, 1), q = CAM.angle(f.T - .4, f.T + .4, o, -1, (G > 0 ? PI : 0) + (r < .5 ? .9 : -.9), [0, .3, -.3, .6, -.6], 5.4); add('orbit', { i: o, an: q, t0: f.T - .4, w: .15, d: 5.4, h: .9, ww: 5.4 }, f.T - .55, f.T + .6, .38); return L; }

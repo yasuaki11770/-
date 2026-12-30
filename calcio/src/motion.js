@@ -69,11 +69,17 @@ const MOTION = (function () {
   }
   seq.t = new Float32Array(N);
 
+  // 着いた足が体から離れたら、かかとを上げて届かせる（技や反応に切りかわる境目でも、同じ形になるように）
+  function reach(w, sd) {
+    const X = c.x + c.dx, Y = c.y + c.dy, hx = A[0], hz = A[2], ox = X + (hx * c.ca - (hz + sd * .095) * c.sa) * c.sx, oy = Y + (hx * c.sa + (hz + sd * .095) * c.ca) * c.sx, du = Math.hypot(w.x - ox, w.y - oy) / c.sx; if (du <= .36) return;
+    const nu = Math.min(1.15, (du - .36) * 3.4); if (nu > (w.up || 0)) { const p = w.p, u0 = w.up || 0; heel(w, w.px, w.py, w.pa, nu); if (p > -u0) w.p = Math.min(p, -nu * .9); }
+  }
+
   /* ---------- 足をねらった場所へ ---------- */
   // K: [時, 基準, 前, 横, 高さ, つま先上下, つま先外]。h は座標の向き、s は左右、T(時)=帯の時刻、ha は足先の基準の向き（null なら体の向き）
   const K0 = {}, K1 = {};
   function key(k, f, h, s, T, ha, o, gk) {
-    const b = k[1], up = k[5] || 0; if (b === '-') { const w = W0[f]; o.x = w.x; o.y = w.y; o.h = w.h; o.p = w.p; o.a = w.a; o.pl = w.pl; return; }
+    const b = k[1], up = k[5] || 0; if (b === '-') { const w = W0[f]; o.x = w.x; o.y = w.y; o.h = w.h; o.p = w.p; o.a = w.a; o.pl = w.pl; if (w.pl && w.px != null) { o.px = w.px; o.py = w.py; o.pa = w.pa; o.up = w.up; reach(o, f ? -1 : 1); } return; }
     let X = c.x, Y = c.y, a = ha == null ? c.a : ha; if (b === 'b') { X = BL[0]; Y = BL[1]; } else if (b === 'c') { X = key.cx; Y = key.cy; } else if (b === 'g') { TL.P(c.tl, c.i, T((gk || k)[0]), Qc); X = Qc[0]; Y = Qc[1]; if (ha == null) a = Qc[2]; k = gk || k; }
     const F = k[2], L = k[3] * s, ch = Math.cos(h), sh = Math.sin(h); o.x = X + F * ch - L * sh; o.y = Y + F * sh + L * ch; o.h = ANK + k[4]; o.p = k[5] || 0; o.a = a + (f ? -1 : 1) * (k[6] || 0); o.pl = b === 'g' || b === 'c' ? 1 : 0; o.rx = o.x; o.ry = o.y; if (o.pl && up < 0) heel(o, o.x, o.y, o.a, Math.min(-up * 2.4, .9));
   }
@@ -252,7 +258,7 @@ const MOTION = (function () {
   }
   function react(k) {
     const r = R[k.ty]; if (!r) return; const q = r.d / k.dur, d = (c.t - k.t0) * q, s = k.s || 1; if (d < -.05 || d > r.d + .1) return;
-    seq(r.b, d, s); const T = v => k.t0 + v / q; feet(r.R, s > 0 ? 0 : 1, d, c.a, s, T, null, .06, .1); feet(r.L, s > 0 ? 1 : 0, d, c.a, s, T, null, .06, .1);
+    seq(r.b, d, s); const T = v => k.t0 + v / q, ease = K => cl(K[0][0] - .01, .06, .15); feet(r.R, s > 0 ? 0 : 1, d, c.a, s, T, null, ease(r.R), .1); feet(r.L, s > 0 ? 1 : 0, d, c.a, s, T, null, ease(r.L), .1);
   }
   // オーバーヘッド・ボレーの体 {t, ft, z}
   function acro(k) {
@@ -278,10 +284,10 @@ const MOTION = (function () {
     for (const a of cur) if (a.k === 'kick' && a.ty !== 'heel') { const d = t - a.t, w = sm((d + .34) / .28) * sm((.42 - d) / .3) * (.55 + .35 * a.pw); if (w > 0) { const e = wrap(a.dir - c.a); turn = cl(e, -1.5, 1.5) * w; tw = 1; } } else if (a.k === 'head' || a.k === 'toss') { const d = t - a.t, w = sm((d + .3) / .25) * sm((.4 - d) / .3) * .7; if (w > 0 && a.dir != null) turn = cl(wrap(a.dir - c.a), -1.3, 1.3) * w; }
     if (turn) { c.a += turn; c.ca = Math.cos(c.a); c.sa = Math.sin(c.a); A[9] -= turn; }
     if (cur.length > 1) cur.sort((a, b) => ORD[a.k] - ORD[b.k]);
-    for (const a of cur) FN[a.k](a);
+    for (const a of cur) { for (let q = 0; q < 2; q++) { W0[q].px = null; Object.assign(W0[q], W[q]); } FN[a.k](a); }   // 前の動きの形から始まり、そこへ戻る（2つの動きが重なっても足が飛ばない）
     // 足を体の座標に直す。着いた足が体から離れたら、かかとを上げて届かせる
     const X = c.x + c.dx, Y = c.y + c.dy, hx = A[0], hz = A[2];
-    for (let q = 0; q < 2; q++) { const w = W[q], sd = q ? -1 : 1; if (!w.pl || w.px == null) continue; const ox = X + (hx * c.ca - (hz + sd * .095) * c.sa) * c.sx, oy = Y + (hx * c.sa + (hz + sd * .095) * c.ca) * c.sx, du = Math.hypot(w.x - ox, w.y - oy) / c.sx; if (du > .36) { const nu = Math.min(1.15, (du - .36) * 3.4); if (nu > w.up) { const p = w.p; heel(w, w.px, w.py, w.pa, nu); if (p > -w.up) w.p = Math.min(p, -nu * .9); } } }
+    for (let q = 0; q < 2; q++) { const w = W[q]; if (w.pl && w.px != null) reach(w, q ? -1 : 1); }
     for (let q = 0; q < 2; q++) { const w = W[q], F = q ? P.fL : P.fR, dx = w.x - (w.pl ? X : c.x), dy = w.y - (w.pl ? Y : c.y); F[0] = (dx * c.ca + dy * c.sa) / c.sx; F[1] = w.h / c.sc + (w.pl ? 0 : c.lift); F[2] = (-dx * c.sa + dy * c.ca) / c.sx; F[3] = w.p; F[4] = cl((q ? -1 : 1) * wrap(w.a - c.a), -.95, 1.35); F[5] = w.k || .1; if (F[1] < .062) F[1] = .062; }
     // 腰の高さ：着いている足に届くところまで下げる
     let hy = A[1] + c.lift; if (!c.lift) for (let q = 0; q < 2; q++) { const w = W[q], F = q ? P.fL : P.fR, sd = q ? -1 : 1; if (!w.pl) continue; const du = Math.hypot(F[0] - hx, F[2] - hz - sd * .095); const lim = F[1] + Math.sqrt(Math.max(.02, .7056 - Math.min(du * du, .60))) + .034; if (hy > lim) hy = lerp(hy, Math.max(lim, Math.min(hy, .80)), w.e == null ? 1 : w.e); }

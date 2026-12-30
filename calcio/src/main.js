@@ -1,7 +1,7 @@
 // ===== 画面：ホーム・育成・スタメン・順位 =====
 const $ = q => document.querySelector(q);
-const DIFFS = [['やさしい', -8], ['ふつう', 0], ['手ごわい', 6]];
-const VIEWS = [['full', 'じっくり', '約6分'], ['digest', '名場面だけ', '約3分'], ['result', '結果だけ', 'すぐ']];
+const DIFFS = [['やさしい', -9], ['ふつう', -2], ['手ごわい', 5]];
+const VIEWS = [['full', 'じっくり', '約7分'], ['digest', '名場面だけ', '約2分'], ['result', '結果だけ', 'すぐ']];
 const TABS = ['home', 'train', 'zukan', 'lineup', 'table'];
 const G = { tab: 'home', view: 0, sel: 10, swapFrom: null, rep: null, ex: null, rh: null };
 const tName = (i, o) => { const t = S.teams[i]; return `<span class="tname t-${t.key}"><span class="k">${t.name}</span>${o && o.short ? '' : esc(t.full)}</span>`; };
@@ -23,7 +23,7 @@ function heroShots(a, ta, b, tb) {
   const L = [], A = { a, ka: S.teams[ta].key, b, kb: S.teams[tb].key }, T = bestTechs(a, 4).map(t => t.n), s0 = signTech(a); if (s0) { const i = T.indexOf(s0.n); if (i > 0) { T.splice(i, 1); T.unshift(s0.n); } } if (!T.length) T.push('ボディフェイント'); const R3 = [['yoko', .30, 1], ['ushiro', .42, -1], ['ashi', .26, 1], ['yoko', .34, -1], ['mae', .34, 1]];
   for (let i = 0; i < Math.max(4, T.length); i++) { const [ang, slow, side] = R3[i % R3.length]; L.push(Object.assign({ n: T[i % T.length], ang, slow, side, from: .35, tail: 1.15, wait: .1 }, A)); } return L;
 }
-function hero(el, a, ta, b, tb, mode, cap) { DEMO.start({ el, lift: el.clientWidth < 760 ? .13 : .05, shots: heroShots(a, ta, b, tb), mode, q: phone() ? 1 : 2, shot: s => { if (cap) cap.innerHTML = `<b>${s.n}</b>${stars(SKILLS[s.n].lv)}<small>${esc(s.a.name)}　対　${esc(s.b.name)}</small>`; } }); }
+function hero(el, a, ta, b, tb, mode, cap) { if (VIEW.ok) VIEW.mount(el); DEMO.start({ el, x: VIEW.aspect > 1.2 ? .13 : 0, lift: el.clientWidth < 760 ? .08 : .05, hh: el.clientWidth < 760 ? 4.15 : 3.1, shots: heroShots(a, ta, b, tb), mode, q: phone() ? 1 : 2, shot: s => { if (cap) cap.innerHTML = `<b>${s.n}</b>${stars(SKILLS[s.n].lv)}<small>${esc(s.a.name)}　対　${esc(s.b.name)}</small>`; } }); }
 const trainText = r => r.kind === 'read' ? `「${r.n}」を見切る練習${r.b > r.a ? `　${READ_RANK[r.b]}` : ''}` : r.got ? `「${r.n}」をおぼえた` : r.kind === 'new' ? `「${r.n}」を練習中　${r.x1}/${r.need}` : `「${r.n}」をみがいた${r.b > r.a ? `　${TECH_RANK[r.b]}へ` : ''}`;
 function weekCard() {
   const w = week(), n = TRAIN_N; return `<section class="card wkc"><div class="ch2"><h3>今週の特訓</h3><small>1節に${n}人まで</small></div><div class="slots">${Array.from({ length: n }, (_, i) => { const r = w.log[i]; return r ? `<button type="button" class="slot f" data-p="${esc(r.p)}"><b>${esc(r.p)}</b><small>${trainText(r)}</small></button>` : `<button type="button" class="slot" data-tab2="train"><b>あき</b><small>選手をえらぶ</small></button>`; }).join('')}</div>${w.left > 0 ? `<div class="row"><button type="button" class="btn" data-auto="1">コーチにおまかせ</button><small>そのまま試合に進んでも、おまかせで済ませます。</small></div>` : ''}</section>`;
@@ -58,7 +58,7 @@ function bindHome(v) {
 }
 function kick(F, w) {
   if (S.gd == null || S.gd < 1) { S.gd = 1; delete S.fresh; } DEMO.stop(); const cfg = { fix: F.fix, me: F.me, ex: F.ex, view: S.opt.view, rain: w.rain, mode: w.mode };
-  if (!VIEW.ok) { AU.init(); if (!F.ex) trainAuto(); const m = makeMatch(S.teams[F.fix[0]], S.teams[F.fix[1]]); m.ex = F.ex; m.final = !F.ex && finalPending(); m.rain = w.rain; simulateFull(m); const r = settle(m, F.fix); Object.assign(r, { m, fix: F.fix, my: F.fix.indexOf(F.me), ex: F.ex, best: [], fan: null }); G.rep = r; return setTab('home'); }   // 3Dが使えない端末：試合は計算だけして、結果と成長を見せる
+  if (!VIEW.ok) { AU.init(); if (!F.ex) trainAuto(); const m = makeMatch(S.teams[F.fix[0]], S.teams[F.fix[1]]); m.ex = F.ex; m.final = !F.ex && finalPending(); m.rain = w.rain; { const me = F.ex ? F.ex.me : S.my, k = F.fix.indexOf(me); if (k >= 0) setFan(m, k, fanOf(me).name); } simulateFull(m); const r = settle(m, F.fix); Object.assign(r, { m, fix: F.fix, my: F.fix.indexOf(F.me), ex: F.ex, best: [], fan: null }); G.rep = r; return setTab('home'); }   // 3Dが使えない端末：試合は計算だけして、結果と成長を見せる
   cfg.done = r => { if (r && !r.ex) { G.rep = Object.assign(r, { mode: w.mode, rain: w.rain, S3: WATCH.S3 }); } setTab('home'); }; WATCH.start(cfg);
 }
 
@@ -142,12 +142,12 @@ let lastTs = 0, errN = 0;
 const seen = el => { const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < innerHeight - 40; };
 function loop(ts) {
   requestAnimationFrame(loop); const dt = Math.min(.25, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts; if (document.hidden) return;
-  try { if (WATCH.on) WATCH.frame(dt); else if (DEMO.on) { if (seen(DEMO.cfg.el)) DEMO.frame(Math.min(dt, .1)); } else if (G.rh && $('#hero') && seen($('#hero'))) { VIEW.lift = .03; SHOW.frame(Math.min(dt, .1)); } } catch (e) { if (errN++ < 5) console.error(e); }
+  try { if (WATCH.on) WATCH.frame(dt); else if (DEMO.on) { if (seen(DEMO.cfg.el)) DEMO.frame(Math.min(dt, .1)); } else if (G.rh && $('#hero') && seen($('#hero'))) { VIEW.lift = .03; VIEW.side = 0; SHOW.frame(Math.min(dt, .1)); } } catch (e) { if (errN++ < 5) console.error(e); }
 }
 function start(data) {
   const old = data && data.S && migrate(data.S) || load(); S = fixNums(old || freshState()); if (!old) { S.fresh = 1; S.my = S.my || 0; } if (!S.base) snapBase(); S.teams.forEach(t => { if (!t.plan) t.plan = PLAN_DEF[t.key] || 'balance'; });
   (S.kcards || []).forEach(o => { if (o && o['パス＆ゴー']) { o['パス'] = (o['パス'] || 0) + o['パス＆ゴー']; delete o['パス＆ゴー']; } }); S.teams.forEach(t => allOf(t).forEach(d => { if (d.yomi) YOMI[d.name] = d.yomi; })); refreshYomi(); G.view = S.my;
-  let ok = false; try { ok = !!VIEW && VIEW.init($('#gl')); } catch (e) { console.error(e); } document.body.classList.toggle('no3d', !ok);
+  let ok = false; try { ok = !!VIEW.init && VIEW.init($('#gl')); } catch (e) { console.error(e); } document.body.classList.toggle('no3d', !ok);
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { if (G.rep && b.dataset.tab === 'home' && G.tab === 'home') return; setTab(b.dataset.tab); }); $('#rpSkip').onclick = WATCH.skip; $('#rpStop').onclick = WATCH.stopReel; setTab('home'); requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(() => ({ S }));

@@ -13,11 +13,11 @@ const DEMO = (function () {
   }
   function angle(k) {
     const s = L[li], P = VIEW.aspect < 1, a = t; s.ang = k; const m = (D.t0 + D.t1) / 2, h = CAM.head(0, m, .5); CAM.use(S3);
-    c = k === 'mae' ? { n: 'duel', p: { i: 0, j: -1, an: h - .42 * (s.side || 1), t0: m, d: 5.6, w: .05, hh: o.lift < .1 ? 2.8 : 0 } } : k === 'ushiro' ? { n: 'chase', p: { i: 0, s: -(s.side || 1), d: P ? 4.2 : 3.6 } } : k === 'ue' ? { n: 'top', p: { i: 0 } } : k === 'ashi' ? { n: 'feet', p: { i: 0, an: h + 1.15 * (s.side || 1), t0: m, w: .12 } } : k === 'me' ? { n: 'eye', p: { i: 0 } } : { n: 'duel', p: { i: 0, j: 1, an: h + PI / 2 + (s.dan || .18), t0: m, d: 5.8, w: s.w == null ? .10 : s.w, hh: o.lift < .1 ? 2.75 : 0 } }; t = a;
+    c = k === 'mae' ? { n: 'duel', p: { i: 0, j: -1, an: h - .42 * (s.side || 1), t0: m, d: 5.6, w: .05, hh: o.hh || 2.8 } } : k === 'ushiro' ? { n: 'chase', p: { i: 0, s: -(s.side || 1), d: P ? 4.2 : 3.6 } } : k === 'ue' ? { n: 'top', p: { i: 0 } } : k === 'ashi' ? { n: 'feet', p: { i: 0, an: h + 1.15 * (s.side || 1), t0: m, w: .12 } } : k === 'me' ? { n: 'eye', p: { i: 0 } } : { n: 'duel', p: { i: 0, j: 1, an: h + PI / 2 + (s.dan || .18), t0: m, d: 5.8, w: s.w == null ? .10 : s.w, hh: o.hh || 2.75 } }; t = a;
   }
   function frame(dt) {
     if (!on || !D) return; const s = L[li], r = s.rate || 1, mid = t > D.t0 - .15 && t < D.t1 + .15; if (!held) { t += dt * (s.slow ? (mid ? s.slow : 1) : r); if (t >= D.end - .03) { t = D.end - .03; wait += dt; if (wait > (s.wait || .35)) next(o.loop1 ? li : null); } }
-    const ta = cl(t, 0, D.end - .03); CAM.at(c.n, ta, c.p, VIEW.aspect, C); VIEW.lift = o.lift || 0; VIEW.draw(ta, C, { ex: [.2, .2], flash: .05 }); if (o.hud) o.hud(ta, D);
+    const ta = cl(t, 0, D.end - .03); CAM.at(c.n, ta, c.p, VIEW.aspect, C); VIEW.lift = o.lift || 0; VIEW.side = o.x || 0; VIEW.draw(ta, C, { ex: [.2, .2], flash: .05 }); if (o.hud) o.hud(ta, D);
   }
   return { start, frame, next, angle, ANG, stop() { on = false; }, play() { on = true; }, seek(k) { if (D) t = cl(k, 0, 1) * (D.end - .03); }, get pos() { return D ? t / (D.end - .03) : 0; }, get span() { return D ? [D.t0 / D.end, D.t1 / D.end] : [0, 1]; }, set held(v) { held = v; wait = 0; }, get held() { return held; }, get on() { return on; }, get cfg() { return o; }, get shot() { return L[li]; }, get t() { return t; } };
 })();
