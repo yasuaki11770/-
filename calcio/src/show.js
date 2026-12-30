@@ -52,7 +52,7 @@ const SHOW = (function () {
       case 'saved': case 'miss': case 'post': case 'block': case 'goal': {
         if (f.t === 'goal') rpQ = rpQ.filter(q => q.k === 'goal'); const n0 = rpQ.length;   // ゴールのリプレイが、直前の技や大わざもかねる
         for (let i = reqs.length - 1; i >= 0; i--) { const q = reqs[i]; if (q.f && q.f.t === 'shot' && T - q.T < 4) { q.b = Math.max(q.b, T + (f.t === 'goal' ? 1.25 : 1.1)); if (cur && cur.q === q) cur.b = q.b; } if (q.k === 'fk' && T - q.T < 6) { q.b = T + 1.15; if (cur && cur.q === q) cur.b = q.b; } }
-        if (f.t === 'goal') { const o = f.og ? f.team * 11 + 9 : f.i; ask({ k: 'cel', a: T + 1.2, b: T + 3.6, pri: 97, f, i: o }); if (f.og) ask({ k: 'cel2', a: T + 3.6, b: T + 4.6, pri: 97, f, i: o }); else { ask({ k: 'crowd', a: T + 3.6, b: T + 4.9, pri: 97, f }); ask({ k: 'cel2', a: T + 4.9, b: T + 7.1, pri: 97, f, i: o }); } rpQ.push({ T: T + (f.og ? 4.6 : 7.0), k: 'goal', f, w: 100 }); }
+        if (f.t === 'goal') { const o = f.og ? f.team * 11 + 9 : f.i; ask({ k: 'cel', a: T + 1.2, b: T + (f.og ? 4.6 : 3.6), pri: 97, f, i: o }); if (!f.og) { ask({ k: 'crowd', a: T + 3.6, b: T + 4.9, pri: 97, f }); ask({ k: 'cel2', a: T + 4.9, b: T + 7.1, pri: 97, f, i: o }); } rpQ.push({ T: T + (f.og ? 4.6 : 7.0), k: 'goal', f, w: 100 }); }
         else if (f.t === 'saved') { if (f.big || f.hard) { ask({ k: 'face', a: T + 1.25, b: T + 2.9, pri: 44, f, i: gk(f.gk.team) }); rpQ.push({ T: T + 1.6, k: 'save', f, w: f.big ? 62 : 40 }); } }
         else if (f.t !== 'block' && f.i >= 0) { ask({ k: 'face', a: T + 1.15, b: T + 2.8, pri: 44, f, i: f.i }); if (f.t === 'post' || f.close) rpQ.push({ T: T + 1.6, k: 'near', f, w: f.t === 'post' ? 58 : 34 }); }
         if (rpQ.length > n0) { const i = rpQ.findIndex(q => q.k === 'acro' && T - q.f.T < 4); if (i >= 0) { rpQ.splice(i, 1); rpQ[rpQ.length - 1].w += 34; } }   // 大わざの行方が決まったら、リプレイは1つにまとめる
@@ -80,6 +80,7 @@ const SHOW = (function () {
     return { n: 'duel', p: { i, j, an: CAM.angle(t0, t1, i, j, base, [0, .28, -.28, .56, -.56, .85, -.85], D), t0, d: D, w: hs(t0) < .5 ? .16 : -.16 } };
   }
   function acro(f, s) { const g = goalSide(f.T, f.p.team), m = CAM.man(f.i, f.T, .06, {}), P = port(), D = P ? 6.4 : 5.6; return { n: 'acro', p: { i: f.i, t: f.T, d: D, h: f.style === 'dive' ? .55 : .95, up: f.style === 'dive' ? 1.0 : 1.35, an: CAM.angle(f.T - .6, f.T + .25, f.i, -1, Math.atan2(m.z, m.x - g * 52.5) + s * (P ? .5 : .85), [0, .3, -.3, .6, -.6, .95, -.95], D) } }; }
+  const kickT = f => { const e = REC.find(S, f.T, f.T + 6, z => z.t === 'shot' && (z.pk || z.fk) && z.i === f.i); return e ? e.T + .05 : undefined; };   // PK・フリーキックを蹴る時刻
   const endOf = T => { const e = REC.find(S, T + .01, T + 3.5, z => /^(saved|goal|miss|post|block)$/.test(z.t)); return e ? e.T : T + 1.5; };
   const goalSide = (T, team) => REC.dirAt(S, T, team);
   function ace(team) { let b = team * 11 + 9, bs = -1; for (let i = team * 11 + 1; i < team * 11 + 11; i++) { const p = REC.playerAt(S, i, 0), v = p.s.k + p.s.te + p.s.dr * .5; if (v > bs) { bs = v; b = i; } } return b; }
@@ -88,7 +89,7 @@ const SHOW = (function () {
     const f = q.f, P = port(), a0 = Math.max(t, q.a), r = hs(q.a * 3.7, 2);
     switch (q.k) {
       case 'intro': return { n: 'crane', p: { t0: 0, len: 3.4 } };
-      case 'introA': case 'introB': { const i = q.k === 'introB' ? ace(1 - me) : oshi >= 0 ? oshi : ace(me); return { n: 'face', p: { i, t0: q.a, wa: CAM.head(i, q.a + .5, .4) + (q.k === 'introA' ? .5 : -.5), d: 4.2 } }; }
+      case 'introA': case 'introB': { const i = q.k === 'introB' ? ace(1 - me) : oshi >= 0 ? oshi : ace(me); return { n: 'face', p: { i, t0: q.a, wa: CAM.head(i, q.a + .5, .4) + (q.k === 'introA' ? .5 : -.5), d: 4.2, hh: 1.1, y: 1.5 } }; }
       case 'skill': {
         const T1 = f.T + f.dur, K = SKILLS[f.name] || {}, turn = Math.abs(K.ang || 0) > 75, nx = REC.find(S, f.T, T1 + 2.2, e => e.t === 'shot' && e.i === f.i), i = f.i, j = f.j == null ? -1 : f.j; let c;
         if (!turn && (nx || r < (P ? .5 : .34))) { const h = CAM.head(i, f.T, .4), d = j >= 0 ? CAM.man(j, f.T, .1, {}) : null, m = CAM.man(i, f.T, .1, {}), s = d ? ((d.x - m.x) * -Math.sin(h) + (d.z - m.z) * Math.cos(h) > 0 ? 1 : -1) : 1; c = { n: 'chase', p: { i, s: -s } }; if (nx) { const e = REC.find(S, nx.T, nx.T + 3.5, z => /^(saved|goal|miss|post|block)$/.test(z.t)); q.b = (e ? e.T : nx.T + 1) + 1.1; q.pri = 78; } }
@@ -101,7 +102,7 @@ const SHOW = (function () {
         const s = m.z > 0 ? -1 : 1; return n === 'keeper' ? { n, p: { i: gk(1 - f.p.team), g, s, t: f.T - .1 } } : n === 'fly' ? { n, p: { t: f.T, g, e: endOf(f.T) } } : n === 'goal' ? { n, p: { g, s: -s } } : n === 'bar' ? { n, p: { g } } : n === 'up' ? { n, p: { team: me } } : { n, p: { dir: g } };
       }
       case 'cel': return { n: 'run', p: { i: q.i, wa: CAM.head(q.i, a0 + 1.0, 1.0) + (r < .5 ? .32 : -.32) } };
-      case 'cel2': return { n: 'orbit', p: { i: q.i, an: CAM.angle(a0, q.b - .4, q.i, -1, hs(q.a) * 6, [0, .9, 1.8, 2.7, 3.6, 4.5, 5.4], 6.4), t0: q.a, w: r < .5 ? .42 : -.42 } };
+      case 'cel2': { const m = CAM.man(q.i, a0, .3, {}), w = r < .5 ? .34 : -.34, out = Math.atan2(m.z < 0 ? -1 : 1, m.x > 0 ? .5 : -.5); return { n: 'orbit', p: { i: q.i, an: CAM.angle(a0, q.b - .4, q.i, -1, out - w * 1.1, [0, .3, -.3, .6, -.6], 6.4), t0: q.a, w } }; }   // スタンド側から、喜ぶ顔を
       case 'crowd': { const tm = f.t === 'goal' ? f.team : me; return { n: 'crowd', p: { t0: q.a, e: r < .82 ? (tm === 0 ? -1 : 1) : 0, x: (tm === 0 ? -1 : 1) * 37 } }; }
       case 'dead': if (r < .18 && f.k !== 'ti') return { n: 'crowd', p: { t0: a0, e: (me === 0) === (r < .12) ? -1 : 1 } };   // fall through
       case 'face': case 'sub': return { n: 'face', p: { i: q.i, t0: a0, wa: CAM.head(q.i, a0 + .8, .8) + (r < .5 ? .35 : -.35), d: 4.6 } };
@@ -109,7 +110,7 @@ const SHOW = (function () {
       case 'card': { const c = CAM.man(slotAt(f.f, q.a), q.a + .5, .2, {}), m = CAM.man(22, q.a + .5, .2, {}), h = Math.atan2(c.z - m.z, c.x - m.x); return { n: 'orbit', p: { i: 22, an: h + (Math.sin(h + PI / 2) > 0 ? .75 : -.75), t0: q.a, w: .06, d: 4.6, h: 1.55, ww: 2.4 } }; }
       case 'corner': { const b = CAM.ball(f.T, .02, {}); return { n: 'corner', p: { g: Math.sign(b.x), s: Math.sign(b.z), t0: q.a } }; }
       case 'cross': { const g = goalSide(f.T, f.p.team), n = pick([['bar', 1], ['box', 2.6], ['goal', 1.2]], r); return { n, p: { g, s: r < .5 ? 1 : -1 } }; }
-      case 'fk': { const g = goalSide(f.T, f.p.team), b = CAM.ball(f.T, .02, {}); return { n: 'kick', p: { g, i: f.i, bx: b.x, bz: b.z, t0: q.a, s: b.z > 0 ? 1 : -1, d: f.t === 'pkready' ? 5.2 : 6.4, h: f.t === 'pkready' ? 1.6 : 1.9 } }; }
+      case 'fk': { const g = goalSide(f.T, f.p.team), b = CAM.ball(f.T, .02, {}); return { n: 'kick', p: { g, i: f.i, bx: b.x, bz: b.z, t0: q.a, s: b.z > 0 ? 1 : -1, t: kickT(f), d: f.t === 'pkready' ? 5.2 : 6.4, h: f.t === 'pkready' ? 1.6 : 1.9 } }; }
       case 'end1': case 'end3': case 'end2': { const s = REC.scoreAt(S, t), w = s[0] === s[1] ? me : s[0] > s[1] ? 0 : 1; if (q.k === 'end2') return { n: 'crowd', p: { t0: q.a, e: w === 0 ? -1 : 1 } }; const i = q.k === 'end1' ? (oshi >= 0 && Math.floor(oshi / 11) === w ? oshi : ace(w)) : ace(w); return q.k === 'end1' ? { n: 'orbit', p: { i, an: 1.2, t0: q.a, w: .3, d: 7, ww: 6 } } : { n: 'tvt', p: {} }; }
     }
     return { n: P ? 'up' : 'tv', p: { team: me } };
@@ -141,7 +142,7 @@ const SHOW = (function () {
   }
   let t0f = 0; const leap = (i, c) => { const a = CAM.man(i, c - .02, .001, {}), b = CAM.man(i, c + .02, .001, {}); return Math.hypot(a.x - b.x, a.z - b.z) > 1; };   // その選手も置き直されたか
   function direct() {
-    let jumpCut = false;     if (cur && cur.port !== port()) cur = null;
+    let jumpCut = false; if (cur && cur.port !== port()) cur = null; if (cur && cur.n === 'kick' && cur.q && !cur.p.t) cur.p.t = kickT(cur.q.f);
     let q = null; for (let i = 0; i < reqs.length; i++) { const r = reqs[i]; if (r.b < t - 8 || r.used && r.b < t) { reqs.splice(i--, 1); continue; } if (r.used || t < r.a || t >= r.b) continue; if (r.late && t > r.late) { r.used = true; continue; } if (!q || r.pri > q.pri) q = r; }
     const cutT = S.tl.bcut.find(c => c > t0f && c <= t);   // ボールが置き直された：同じ場所からは続けて撮らない
     if (cutT != null && cur && (FAR[cur.n] || NEARB[cur.n] || cur.p.i != null && leap(cur.p.i, cutT)) && t - cur.a > .2) { cur.b = t; bl = null; jumpCut = true; }
@@ -168,7 +169,7 @@ const SHOW = (function () {
     if (sh && (sh.fk || sh.pk)) { const b = CAM.ball(T0 - .1, .02, {}); add('kick', { g, i, bx: b.x, bz: b.z, t0: T0 - 1, t: T0 + .05, d: 5.4 }, T0 - .7, f.T + .5, .55); add('keeper', { i: gk(f.t === 'goal' ? 1 - f.team : 1 - (f.p ? f.p.team : 0)), g, s: r < .5 ? 1 : -1, t: T0 - .1 }, T0 - .2, f.T + .45, .45); return L; }
     if (k === 'goal' && !kd) add(P ? 'spider' : 'rail', { dir: g, z: P ? null : -36.3 }, T0 - 1.7, f.T + .35, .8);
     if (sh && BIG.test(sh.style)) add('acro', acro(sh, r < .5 ? 1 : -1).p, T0 - .85, T0 + .45, .30, sh.name);
-    else { const h = CAM.head(i, T0, .3), an = CAM.angle(T0 - .5, T0 + .2, i, -1, h + (P ? .75 : 1.25) * (r < .5 ? 1 : -1), [0, .35, -.35, .8, -.8, 1.6, -1.6], 4.4); add('duel', { i, j: -1, an, t0: T0 - .5, d: 4.4, h: .7, w: .12 }, T0 - .5, T0 + .24, .30, sh && sh.name); }
+    else { const h = CAM.head(i, T0, .3), an = CAM.angle(T0 - .5, T0 + .2, i, -1, h + (P ? .75 : 1.25) * (r < .5 ? 1 : -1), [0, .35, -.35, .8, -.8, 1.6, -1.6], 4.4); add('duel', { i, j: -1, an, t0: T0 - .5, d: 4.4, h: .7, w: .12 }, T0 - .5, T0 + .24, .30, sh && sh.name || (sh && sh.style === 'head' ? 'ヘディング' : sh ? 'シュート' : '')); }
     if (k === 'acro') { const e = REC.find(S, T0, T0 + 3, z => /^(saved|goal|miss|post|block)$/.test(z.t)); add('fly', { t: T0, g, e: endOf(T0) }, T0 - .3, (e ? e.T : T0 + .8) + .45, .5); return L; }
     if (k === 'save') { const o = gk(f.gk.team), G = f.gk.team === 0 ? -goalSide(f.T, 0) : -goalSide(f.T, 1), q = CAM.angle(f.T - .4, f.T + .4, o, -1, (G > 0 ? PI : 0) + (r < .5 ? .9 : -.9), [0, .3, -.3, .6, -.6], 5.4); add('orbit', { i: o, an: q, t0: f.T - .4, w: .15, d: 5.4, h: .9, ww: 5.4 }, f.T - .55, f.T + .6, .38); return L; }
     const D = CAM.man(i, T0, .1, {}), far = Math.hypot(g * 52.5 - D.x, D.z), o = far > 20 ? (r < .6 ? 'fly' : 'keeper') : r < .3 ? 'net' : r < .55 ? 'keeper' : r < .82 ? 'eye' : 'bar';

@@ -48,7 +48,7 @@ const CAM = (function () {
     // ゴール裏
     goal(t, p, a, C) { const b = ball(t, .32, b0), e = ball(t, 1.0, b1), g = p.g, s = p.s || 1, y = cl(b.z * .3, -5, 5) + 4.0 * s, n = .8 * (1 - sm((Math.hypot(b.x - g * 57, b.z - y) - 5) / 9)); put(C, g * 57.0, 2.15, y, g * Math.min(52.6, g * lerp(lerp(b.x, e.x, n), g * 47, .12)), .95 + lerp(b.y, e.y, n) * .6, lerp(b.z, e.z, n) * .9, 40); const q = dist(C); C.fov = fit(8 + q * .16, 4.6 + q * .10, q, a); C.blur = .4; return hand(C, t, .010); },
     // ゴールの上：クロスバーごしに見おろす
-    bar(t, p, a, C) { const b = ball(t, .32, b0), g = p.g; put(C, g * 55.2, 5.6, b.z * .25, b.x, .6 + b.y * .5, b.z * .95, 40); const q = dist(C); C.fov = fit(12, 8, q, a); return C; },
+    bar(t, p, a, C) { const b = ball(t, .32, b0), e = ball(t, 1.0, b1), g = p.g, n = .75 * (1 - sm((Math.hypot(b.x - g * 55.2, b.z * .75) - 4) / 10)); put(C, g * 55.2, 5.6, lerp(b.z, e.z, n) * .25, lerp(b.x, e.x, n), .6 + lerp(b.y, e.y, n) * .5, lerp(b.z, e.z, n) * .95, 40); const q = dist(C); C.fov = fit(12, 8, q, a); return C; },
     // ネットの中
     net(t, p, a, C) { const b = ball(t, .10, b0), e = ball(t, .7, b1), g = p.g, y = p.z != null ? p.z : -2.7, n = .85 * (1 - sm((Math.hypot(b.x - g * 54.05, b.z - y) - 1.2) / 3)); put(C, g * 54.05, .55, y, lerp(b.x, e.x, n), lerp(b.y, e.y, n) * .9 + .15, lerp(b.z, e.z, n), a < 1 ? 66 : 56); return C; },
     // セットプレー：キッカーの肩ごし
@@ -56,10 +56,13 @@ const CAM = (function () {
       const P = a < 1, g = p.g, k = man(p.i, Math.min(Math.max(t, (p.t0 || 0) + .05), p.t || 1e9), .5, m0), bx = p.bx, bz = p.bz, dx = g * 52.5 - bx, dz = -bz * .9, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, z = sm((t - (p.t0 || 0)) / 5);
       // キッカーの背中がいつも画面に入るように、助走の位置に合わせて引く
       const lat = cl(-(k.x - bx) * uz + (k.z - bz) * ux, -2.6, 2.6), bk = cl(-(k.x - bx) * ux - (k.z - bz) * uz, 0, 4), s = p.sd || (p.sd = lat < 0 ? 1 : -1), D = Math.max((p.d || 6.2) * (P ? 1.15 : 1) - z * .7, bk + (P ? 5.4 : 4.1)), sd = P ? lat * .85 + .5 * s : lat * .9 + .38 * s;
-      put(C, bx - ux * D - uz * sd, p.h || 1.75, bz - uz * D + ux * sd, bx + ux * d * .8, P ? 1.15 - (d * .8 + D) * .11 : .9, bz + uz * d * .8, 34); C.fov = fit(Math.max(5, d * .42), 5.2, d * .8 + D, a); C.fov = cl(C.fov, P ? 2 * Math.atan(.175 / a) / D2R : 26, 52); return C;
+      put(C, bx - ux * D - uz * sd, p.h || 1.75, bz - uz * D + ux * sd, bx + ux * d * .8, P ? 1.15 - (d * .8 + D) * .11 : .9, bz + uz * d * .8, 34); C.fov = fit(Math.max(5, d * .42), 5.2, d * .8 + D, a); C.fov = cl(C.fov, P ? 2 * Math.atan(.175 / a) / D2R : 26, 52);
+      // 蹴ったあとは、ゴールへ顔を上げる
+      const u = sm((t - (p.t || 1e9) - .06) / .5); if (u > 0) { const e = ball(t, .5, b0); C.lx = lerp(C.lx, g * 52.5, u); C.ly = lerp(C.ly, 1.35, u); C.lz = lerp(C.lz, cl(e.z, -3.4, 3.4) * .75, u); if (!P) C.fov = lerp(C.fov, cl(fit(11, 4.8, d + D, a), 12, C.fov), u); }
+      return C;
     },
     // 一騎打ち：真横の低い位置から、2人の足もとまで
-    duel(t, p, a, C) { const q = man(p.i, t, .16, m0), r = p.j >= 0 ? man(p.j, t, .22, m1) : null, e = ball(t, .10, b0), far = r ? Math.hypot(r.x - q.x, r.z - q.z) : 9, w = r ? sm((3.8 - far) / 1.6) * .42 : 0, x = lerp(lerp(q.x, e.x, .25), r ? r.x : 0, w), z = lerp(lerp(q.z, e.z, .25), r ? r.z : 0, w), an = p.an + (t - p.t0) * (p.w == null ? .16 : p.w), D = p.d || 5.6; put(C, x + Math.cos(an) * D, p.h || .82, z + Math.sin(an) * D, x, .82, z, 30); C.fov = fit(Math.max(2.5, w * 2.4 * far + 1.5), p.hh || 2.35, D, a); C.blur = 2.2; C.keep = p.i; return hand(C, t, .008); },
+    duel(t, p, a, C) { const q = man(p.i, t, .16, m0), r = p.j >= 0 ? man(p.j, t, .22, m1) : null, e = ball(t, .10, b0), far = r ? Math.hypot(r.x - q.x, r.z - q.z) : 9, w = r ? sm((3.8 - far) / 1.6) * .42 : 0, x = lerp(lerp(q.x, e.x, .25), r ? r.x : 0, w), z = lerp(lerp(q.z, e.z, .25), r ? r.z : 0, w), an = p.an + (t - p.t0) * (p.w == null ? .16 : p.w), D = p.d || 5.6; put(C, x + Math.cos(an) * D, p.h || .82, z + Math.sin(an) * D, x, .82, z, 30); C.fov = fit(Math.max(2.5, w * 2.4 * far + 1.5), p.hh || (a < 1 ? 2.35 : 2.7), D, a); C.blur = 2.2; C.keep = p.i; return hand(C, t, .008); },
     // 足もとだけの大写し
     // 大わざ：打つ選手をゴールの反対側から待ちかまえ、打ったあとはボールの行方を追う
     acro(t, p, a, C) { const q = man(p.i, t, .14, m0), z = man(p.i, p.t, .06, m1), e = ball(t, .08, b0), k = sm((t - p.t - .05) / .42), an = p.an + (t - p.t) * .08, D = p.d || 6, up = p.up || 1.3, x = z.x + Math.cos(an) * D, y = z.z + Math.sin(an) * D; put(C, x, p.h || .9, y, lerp(q.x, e.x, k * .85), lerp(up, .55 + e.y * .7, k), lerp(q.z, e.z, k * .85), 40); C.fov = lerp(fit(2.9, p.hh || 3.3, Math.max(D * .8, Math.hypot(q.x - x, q.z - y)), a), a < 1 ? 50 : 36, k); C.blur = 1.6 * (1 - k); C.keep = p.i; return hand(C, t, .007); },
@@ -69,7 +72,7 @@ const CAM = (function () {
     // 顔・上半身
     face(t, p, a, C) { const q = man(p.i, t, .45, m0), h = p.wa != null ? p.wa : head(p.i, t, .45) + (p.an || .32), D = p.d || 4.4, W = p.w || 1.15, H = p.hh || .95, y = p.y || 1.52, z = 1 - .10 * sm((t - (p.t0 || 0)) / 3); put(C, q.x + Math.cos(h) * D, y + .06, q.z + Math.sin(h) * D, q.x, y, q.z, 20); C.fov = fit(W * z, H * z, D, a); C.blur = 3; C.keep = p.i; return hand(C, t, .012); },
     // 走って喜ぶ選手の前を、後ろ向きに走りながら
-    run(t, p, a, C) { const q = man(p.i, t, .35, m0), h = p.wa != null ? p.wa : head(p.i, t, 1.0) + (p.an || .3), D = p.d || 4.6; put(C, q.x + Math.cos(h) * D, 1.25, q.z + Math.sin(h) * D, q.x, 1.12, q.z, 30); C.fov = fit(1.9, 2.15, D, a); C.blur = 1.8; C.keep = p.i; C.roll = noise(t * 1.8, 2) * .02; C.py += Math.abs(Math.sin(t * 8)) * .02; return hand(C, t, .03); },
+    run(t, p, a, C) { const q = man(p.i, t, .35, m0), h = p.wa != null ? p.wa : head(p.i, t, 1.0) + (p.an || .3), D = p.d || 4.6; put(C, q.x + Math.cos(h) * D, 1.25, q.z + Math.sin(h) * D, q.x, a < 1 ? 1.42 : 1.12, q.z, 30); C.fov = fit(a < 1 ? 2.2 : 1.9, 2.15, D, a); C.blur = 1.8; C.keep = p.i; C.roll = noise(t * 1.8, 2) * .02; C.py += Math.abs(Math.sin(t * 8)) * .02; return hand(C, t, .03); },
     // まわりを回る
     orbit(t, p, a, C) { const q = man(p.i, t, .9, m0), an = p.an + (t - p.t0) * (p.w || .42), D = p.d || 6.4; put(C, q.x + Math.cos(an) * D, p.h || 1.9, q.z + Math.sin(an) * D, q.x, 1.05, q.z, 40); C.fov = fit(p.ww || 4.6, 3.1, D, a); C.blur = .8; C.keep = p.i; return hand(C, t, .015); },
     // 蹴られたボールの後ろを飛ぶ

@@ -375,7 +375,7 @@ tr.mine td{background:var(--gold-soft)}
 .flash.go{animation:fl .75s ease-out}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 /* 真ん中の大きな文字 */
-.big{position:absolute;left:0;right:0;top:21%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 14px;text-align:center;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.65)}
+.big{position:absolute;left:0;right:0;top:calc(max(var(--e),var(--st)) + 60px);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 14px;text-align:center;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.65)}
 .big small{font-size:16px;font-weight:700}
 .big b{font-family:var(--f-disp);font-weight:400;line-height:1.08;font-size:clamp(42px,12.5vmin,104px)}
 .big.go{animation:bigin .34s cubic-bezier(.2,.9,.3,1)}
@@ -386,7 +386,8 @@ tr.mine td{background:var(--gold-soft)}
 .big .sc{font-family:var(--f-num);font-weight:600;font-size:clamp(46px,14vmin,110px);line-height:1.1;white-space:pre}
 .big .stars{font-size:22px}
 .big.spark b{color:#ffdf86}
-.big.goal{top:17%;gap:9px}
+.big.open{top:21%}.big.end{top:24%}
+.big.goal{gap:9px}.big.late .gn{visibility:hidden}
 .big.goal>b{font-size:clamp(76px,25vmin,210px);letter-spacing:.04em;color:#fff}
 .big.goal.mine>b{color:#ffdf6e}
 .big .gn{display:flex;align-items:center;gap:10px;font-family:var(--f-disp);font-size:clamp(30px,8.6vmin,64px);line-height:1.15}
@@ -443,6 +444,7 @@ tr.mine td{background:var(--gold-soft)}
 .stage.rp .caps{padding-right:98px;min-height:52px}
 /* リプレイの札 */
 .rpm p{position:absolute;left:max(var(--e),var(--sl));top:calc(max(var(--e),var(--st)) + 54px);display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
+.rpm span{padding:1px 10px;border-radius:5px;background:rgba(9,13,19,.78)}
 .rpm b{padding:1px 11px;border-radius:5px;background:var(--gold);color:var(--on-gold);font-family:var(--f-disp);font-weight:400;font-size:16px;text-shadow:none}
 .rb{position:absolute;right:max(var(--e),var(--sr));bottom:max(var(--e),var(--sb));display:flex;gap:8px}
 .rb button{min-width:88px;min-height:50px;border:1px solid rgba(255,255,255,.4);border-radius:9px;background:rgba(9,13,19,.86);font-weight:700;font-size:16px}
@@ -545,9 +547,11 @@ tr.mine td{background:var(--gold-soft)}
   .oshic{right:calc(max(var(--e),var(--sr)) + 72px)}
   .low{padding-right:76px}
   .caps{min-height:40px}
-  .tech{max-width:min(56%,430px)}
+  .tech{max-width:min(56%,430px)}.stage.rp .tech p{display:none}
   .popo{left:auto;right:calc(max(var(--e),var(--sr)) + 74px);bottom:max(var(--e),var(--sb));width:min(330px,60vw);max-height:calc(100svh - 24px)}
-  .big{top:14%}.big.goal{top:9%}
+  .big{top:14%}.big.open{top:14%}.big.end{top:20%}.big.goal{top:14%;align-items:flex-start;padding-left:calc(max(var(--e),var(--sl)) + 14px)}.big.goal>b{font-size:min(25vmin,12vw)}
+  .big.spark{left:max(var(--e),var(--sl));right:auto;top:calc(max(var(--e),var(--st)) + 48px);padding:0;align-items:flex-start;text-align:left}
+  .stage:has(.lower:not([hidden])) .big.spark{visibility:hidden}
   .rpm p{top:max(var(--e),var(--st));left:calc(max(var(--e),var(--sl)) + 238px);height:36px}
   .toast{top:calc(max(var(--e),var(--st)) + 50px);font-size:14px;padding:6px 14px}
 }
@@ -563,7 +567,7 @@ tr.mine td{background:var(--gold-soft)}
   .tech p{font-size:17px}.tech .tw{font-size:18px}.tag{font-size:17px}
   .cap{font-size:18px}
   .score{height:44px}.score .tk{font-size:22px;padding:0 13px}.score b{font-size:26px;min-width:92px;letter-spacing:0}.score .ck{font-size:18px;min-width:70px}.oshic{height:54px}.oshn b{font-size:19px}
-  .rpm p{left:calc(max(var(--e),var(--sl)) + 290px);height:44px}
+  .rpm p{left:calc(max(var(--e),var(--sl)) + 322px);height:44px}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
   :root{--nav:44px}

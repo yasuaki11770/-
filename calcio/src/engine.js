@@ -525,14 +525,16 @@ function canEnd(m) {
 // 得点のあと：決めた選手はコーナーへ走って喜び、仲間が集まり、相手はうなだれて戻る
 const CELEB = ['knee', 'plane', 'fist', 'sky', 'flex', 'thumb'];
 function celebGoal(m, p, dt) {
-  const C = m.celeb; if (!C) return null; const S = C.scorer;
+  const C = m.celeb; if (!C) return null; const S = C.scorer, out = Math.atan2(C.cy < PH / 2 ? -1 : 1, C.cx > PW / 2 ? .5 : -.5);   // out：いちばん近いスタンドの方
   if (p === S) {
+    p.lookF = C.on ? out : null;
     if (!C.on && (C.t > 1.5 || hyp(C.cx - p.x, C.cy - p.y) < 5)) { C.on = C.t; mv(m, p, 'gest', { ty: C.ty, dur: 3.4, jump: 1 }); }
     if (C.on) { const q = C.t - C.on; if (C.ty === 'knee') return q < 1.1 ? [C.cx, C.cy, Math.max(.05, 6.5 * (1 - q / 1.1))] : [p.x, p.y, .01]; if (C.ty === 'plane') return [C.cx + Math.sin(C.t * 1.1) * 5, C.cy + (C.cy < PH / 2 ? 3 : -3), 4.4]; return [C.cx, C.cy, q < .8 ? 3 : .6]; }
     return [C.cx, C.cy, 6.8];
   }
   if (p.team === C.team && S && p.role !== 'GK') {
-    const d = hyp(p.x - S.x, p.y - S.y); if (d > 48) return null; const k = d > .1 ? 1.05 / d : 0; if (!p.hugT && d < 1.9 && C.on && C.t - C.on > .7) { p.hugT = 1; mv(m, p, 'gest', { ty: 'hug', dur: 2.6, jump: 1 }); }
+    const d = hyp(p.x - S.x, p.y - S.y); if (d > 48) return null; p.lookF = d > 4 ? null : C.t > 4.6 ? out + (p.i % 5 - 2) * .12 : Math.atan2(S.y - p.y, S.x - p.x);   // まず輪になって、そのあと、そろってスタンドへ
+    const k = d > .1 ? 1.05 / d : 0; if (!p.hugT && d < 1.9 && C.on && C.t - C.on > .7) { p.hugT = 1; mv(m, p, 'gest', { ty: 'hug', dur: 2.6, jump: 1 }); }
     return [S.x + (p.x - S.x) * k, S.y + (p.y - S.y) * k, d < 6 ? 4.5 : 6.4];
   }
   if (p.team === C.team) { if (!p.hugT && C.t > 1) { p.hugT = 1; mv(m, p, 'gest', { ty: 'fist', dur: 2.4, jump: 1, s: 1 }); } return null; }

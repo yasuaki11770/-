@@ -12,7 +12,7 @@ const REC = (function () {
   }
   // 笛を待つあいだ：とぶ・手をたたく・腰に手・肩をほぐす
   function warm(S) {
-    S.m.players.forEach((p, i) => { const h = nameHash(p.name); let t = .2 + (h % 9) * .12, k = h >> 4; while (t < S.pre - .8) { const q = k % 5, ty = q < 2 ? 'hop' : q === 2 ? 'clap' : q === 3 ? 'hips' : 'fist'; const d = ty === 'hop' ? .52 : ty === 'clap' ? 1.1 : ty === 'hips' ? 1.8 : .72; const n = ty === 'hop' ? 2 + k % 2 : 1; for (let j = 0; j < n && t < S.pre - .8; j++) { gest(S, i, ty, t, d); t += d + .06; } t += .5 + (k % 7) * .16; k = (k * 13 + 7) & 1023; } });
+    S.m.players.forEach((p, i) => { const h = nameHash(p.name); let t = .2 + (h % 9) * .12, k = h >> 4; while (t < S.pre - .8) { const q = k % 5, ty = q < 2 ? 'hop' : q === 2 ? 'clap' : q === 3 ? 'hips' : 'fist'; const d = ty === 'hop' ? .52 : ty === 'clap' ? 1.1 : ty === 'hips' ? 1.8 : .72; const n = ty === 'hop' ? 2 + k % 2 : 1; for (let j = 0; j < n && t < S.pre - .8; j++) { gest(S, i, ty, t, d, { h: .2 }); t += d + .06; } t += .5 + (k % 7) * .16; k = (k * 13 + 7) & 1023; } });
   }
   // engine の「この動きをした」を、帯の時刻に直して置く
   function take(S, a) {
@@ -88,7 +88,7 @@ const REC = (function () {
     while (TL.now(S.tl) < until) {
       if (S.pre > 0) { S.pre -= DT; m.T += DT; officials(S); snap(S); continue; }
       if (S.stop != null && m.T >= S.stop) return true;   // ハーフタイム：監督の話が終わるまで待つ
-      if (dead(m) && (S.want.length || m.subQ.length)) { S.want.splice(0).forEach(f => f()); m.subQ.splice(0).forEach(q => subIn(m, q[0], q[1], q[2])); }   // 交代は、ボールが止まった時に
+      if (dead(m) && !(m.celeb && m.pause > .3) && (S.want.length || m.subQ.length)) { S.want.splice(0).forEach(f => f()); m.subQ.splice(0).forEach(q => subIn(m, q[0], q[1], q[2])); }   // 交代は、ボールが止まった時に
       if (m.over) { if (S.endT == null) { S.endT = m.T; } if (m.T - S.endT > TAIL) { S.done = true; return true; } tail(S); }
       else { step(m, DT); drain(S); }
       officials(S); snap(S); if (ms && (++k & 31) === 0 && performance.now() - t0 > ms) return false;

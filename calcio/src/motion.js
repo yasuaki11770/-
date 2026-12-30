@@ -253,7 +253,7 @@ const MOTION = (function () {
       case 'shoulder': body(s > 0 ? KP({ h: [0, .86, .06], r: [.26, .1, .10], s: [.10, 0, .1], aR: [.12, 0, .1, .6], aL: [.9, 0, -.2, .7] }) : mir(KP({ h: [0, .86, .06], r: [.26, .1, .10], s: [.10, 0, .1], aR: [.12, 0, .1, .6], aL: [.9, 0, -.2, .7] })), w); break;
       case 'stagger': body(KP({ h: [0, .82, 0], r: [.2 * s, 0, .30], s: [.1 * s, 0, .2], aR: [1.1, .1, .4 * s, .6], aL: [1.1, .1, -.4 * s, .6] }), w); break;
       case 'tip': c.lift = .02; put(12, armUp); break;
-      case 'hop': { const q = d / D; c.lift = .42 * 4 * q * (1 - q); body(KP_HOP, w); break; }
+      case 'hop': { const q = d / D; c.lift = (k.h || .42) * 4 * q * (1 - q); body(KP_HOP, w); break; }
     }
   }
   function react(k) {
