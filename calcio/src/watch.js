@@ -114,7 +114,7 @@ const WATCH = (function () {
   /* ---------- 監督からの知らせ ---------- */
   let rpK = '';
   function cut(c, isRp) { if (!isRp && c.q && /^intro[AB]$/.test(c.q.k)) intro(c); if (isRp) { const q = SHOW.rp && SHOW.rp.q, k = c.tx && SKILLS[c.tx] ? c.tx : q ? q.k : ''; if (!reelK && q && k !== rpK) { rpK = k; TALK.rp(SKILLS[k] ? { k: 'skill', f: { name: k } } : q); } E.rp.querySelector('span').textContent = c.tx && SKILLS[c.tx] ? SHOW.NAMES[c.n] || '' : c.tx || SHOW.NAMES[c.n] || ''; AU.whoosh(); } }
-  function replay(is, q) { if (reelK) return; E.rp.hidden = !is; E.st.classList.toggle('rp', !!is); if (is) { E.low.hidden = E.big.hidden = E.tech.hidden = true; E.rp.querySelector('b').textContent = 'リプレイ'; } else { rpK = ''; AU.slow(false); E.tech.hidden = true; } }
+  function replay(is, q) { if (reelK) return; E.rp.hidden = !is; E.st.classList.toggle('rp', !!is); if (is) { if (!E.toast.hidden) { if (T0.toast > 1.1) TQ.unshift([E.toast.textContent, T0.toast]); T0.toast = 0; E.toast.hidden = true; } E.low.hidden = E.big.hidden = E.tech.hidden = true; E.rp.querySelector('b').textContent = 'リプレイ'; } else { rpK = ''; AU.slow(false); E.tech.hidden = true; } }
   function rev(f, c) { sound(f, .7); if (f.t === 'skill') tech(f, { d: SKILLS[f.name] && SKILLS[f.name].d, sec: 9 }); }
   function seek(k, p) { seekK = k; E.sk.hidden = !k; if (k) { E.low.hidden = E.big.hidden = E.tech.hidden = true; E.sk.querySelector('b').textContent = k === 'end' ? '結果まで進めています' : '次の見どころへ'; E.sk.querySelector('i').style.width = Math.round((p || 0) * 100) + '%'; } }
   function ended() { finish(); if (state !== 'full') { state = 'live'; panelFull(); } }
@@ -175,7 +175,7 @@ const WATCH = (function () {
   function panelFull() {
     state = 'full'; openPop(''); wake(false); for (const k of ['big', 'low', 'tech', 'cap', 'rp', 'sk']) E[k].hidden = true; const s = m.score, d = my < 0 ? 0 : s[my] - s[1 - my], mv = matchMvp(m), F = X.fan, L = res.best.slice().sort((a, b) => b.w - a.w).slice(0, 6).sort((a, b) => a.T - b.T);
     const w = res.pk ? `PK戦 ${res.pk.score.join(' - ')}　${S.teams[res.winner].name}の優勝` : m.final ? `${S.teams[res.winner].name}の優勝` : my < 0 ? '試合終了' : d > 0 ? '勝利' : d < 0 ? '敗戦' : '引き分け';
-    panel(`<small class="lbl">試合終了</small><div class="wd ${d > 0 ? 'w' : ''}">${w}</div>${scoreHead(s)}${goals()}${stats()}<div class="mv">${mv ? `<div><small>MVP</small><b>${esc(mv.name)}</b><span>${tn(mv.team)}</span></div>` : ''}${F ? `<div><small>推し</small><b>${esc(F.n)}</b><span>${F.st === 'ベンチ' ? '出番なし' : [F.g && `${F.g}ゴール`, F.as && `${F.as}アシスト`, `ドリブル${F.dr}/${F.tr}`].filter(Boolean).join('・')}</span></div>` : ''}</div>
+    panel(`<small class="lbl">試合終了</small><div class="wd ${d > 0 ? 'w' : ''}">${w}</div>${scoreHead(s)}${goals()}<div class="mv">${mv ? `<div><small>MVP</small><b>${esc(mv.name)}</b><span>${tn(mv.team)}</span></div>` : ''}${F ? `<div><small>推し</small><b>${esc(F.n)}</b><span>${F.st === 'ベンチ' ? '出番なし' : [F.g && `${F.g}ゴール`, F.as && `${F.as}アシスト`, `ドリブル${F.dr}/${F.tr}`].filter(Boolean).join('・')}</span></div>` : ''}</div>${stats()}
       <div class="row">${L.length ? `<button type="button" class="btn gold" id="fReel">名場面を見る（${L.length}）</button>` : ''}<button type="button" class="btn ${L.length ? 'ghost' : 'gold'}" id="fGo">${m.ex ? '戻る' : '育成レポートへ'}</button></div>`, 'full'); if (d > 0) AU.fanfare();
     const r = $('#fReel'); if (r) r.onclick = () => { E.panel.hidden = true; reels(L, panelFull); }; $('#fGo').onclick = () => close(res);
   }

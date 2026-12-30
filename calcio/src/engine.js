@@ -494,13 +494,13 @@ function step(m, dt) {
   const H = MATCH_T / 2;
   if (m.half === 1 && m.add1 === undefined && m.t >= H * 0.96) { m.add1 = 1 + Math.min(3, Math.floor(((m.fouls || [0, 0])[0] + (m.fouls || [0, 0])[1]) / 3 + R() * 1.5)); m.fx.push({ t: 'addtime', n: m.add1 }); log(m, 'add', -1, `アディショナルタイムは${m.add1}分`); }
   if (m.half === 2 && m.add2 === undefined && m.t - m.h2 >= H * 0.96) { m.add2 = 2 + Math.min(4, Math.floor(m.goals.length / 2 + ((m.fouls || [0, 0])[0] + (m.fouls || [0, 0])[1]) / 4 + R() * 1.5)); m.fx.push({ t: 'addtime', n: m.add2 }); log(m, 'add', -1, `アディショナルタイムは${m.add2}分`); }
-  if (m.half === 1 && m.t >= H + (m.add1 || 0) * MATCH_T / 90 && !m.restart && !(m.ball.shot)) {
+  if (m.half === 1 && m.t >= H + (m.add1 || 0) * MATCH_T / 90 && canEnd(m)) {
     halfCards(m); m.half = 2; log(m, 'half', -1, '前半終了'); m.fx.push({ t: 'whistle', k: 'half' });
     for (const p of m.players) p.energy = Math.min(100, p.energy + 10);
     m.pause = 2.6; m.pending = () => { m.h2 = m.t; m.flip = true; FLIP = true; kickoff(m, 1); log(m, 'half', -1, '後半開始'); };
     return;
   }
-  if (m.half === 2 && m.h2 !== undefined && m.t >= m.h2 + H + (m.add2 || 0) * MATCH_T / 90 && !m.restart && !(m.ball.shot)) { m.over = true; fullCards(m); log(m, 'end', -1, '試合終了'); m.fx.push({ t: 'whistle', k: 'end' }); return; }
+  if (m.half === 2 && m.h2 !== undefined && m.t >= m.h2 + H + (m.add2 || 0) * MATCH_T / 90 && canEnd(m)) { m.over = true; fullCards(m); log(m, 'end', -1, '試合終了'); m.fx.push({ t: 'whistle', k: 'end' }); return; }
   cpuTactics(m);
   if (m.half === 2) for (const p of m.players) if (!p.off && p.energy < 5 && !(m.runCard && m.runCard[p.team])) { (m.runCard = m.runCard || [0, 0])[p.team] = 1; giveKcard(m, p, 'ランニング'); }   // 足が止まった選手が出たら（1試合1枚）
   for (const sd of [0, 1]) if (m.cpu[sd] || m.asub) autoSubs(m, sd);
@@ -514,6 +514,12 @@ function step(m, dt) {
   tackles(m, dt);
   ballStep(m, dt);
   if (m.restart && m.restart.placed && !m.restart.taker) m.restart = null;
+}
+
+// 終わりの笛：フリーキックやコーナーは蹴らせ、ゴール前の攻めは見届けてから吹く
+function canEnd(m) {
+  const b = m.ball, k = 'late' + m.half; if (m[k] === undefined) m[k] = m.t; if (m.restart || b.shot) return false;
+  const u = m.t - m[k], tm = b.owner ? b.owner.team : b.last; if (m.setPlay && u < 16) return false; return !(u < 7 && tm >= 0 && attA(tm, b.x) > .72);
 }
 
 // 得点のあと：決めた選手はコーナーへ走って喜び、仲間が集まり、相手はうなだれて戻る
@@ -1075,7 +1081,7 @@ function cross(m, p) {
   let q = null, bw = -1; for (const x of c) { const w = (x.s.ju + x.s.ph * 0.5) * (0.6 + R() * 0.8); if (w > bw) { bw = w; q = x; } }
   let tx, ty; if (q) { tx = q.x + q.vx * 0.6; ty = q.y + q.vy * 0.6; } else { tx = toX(p.team, 0.9); ty = PH / 2; tally(p, 'crossBad'); }
   const err = (1.15 - acc) * 3.4 * fine; tx += gauss() * err; ty += gauss() * err; tx = toX(p.team, Math.min(attA(p.team, tx), .962));
-  const mid = !sp && R() < .22; const k = kickBall(m, p, tx, ty, true, q ? { team: p.team, to: q, cross: true } : { team: p.team, to: null, cross: true }, { endH: mid ? .75 + R() * .45 : 2.05 + R() * .4, pw: .8, ty: 'in' }); m.fx.push({ t: 'play', name: sp ? null : 'クロス', cross: 1, p, q }); return k;
+  const mid = !sp && R() < .30; const k = kickBall(m, p, tx, ty, true, q ? { team: p.team, to: q, cross: true } : { team: p.team, to: null, cross: true }, { endH: mid ? .75 + R() * .45 : 2.05 + R() * .4, pw: .8, ty: 'in' }); m.fx.push({ t: 'play', name: sp ? null : 'クロス', cross: 1, p, q }); return k;
 }
 // スローイン：頭の後ろから両手で
 function throwOut(m, p) {
@@ -1225,10 +1231,9 @@ function landing(m) {
   // 攻撃側：ゴール前なら、頭・ボレー・ダイビングヘッド・オーバーヘッドで合わせる
   if (win.team === atk && wa > 0.8 && Math.abs(win.y - PH / 2) < 14) {
     const dG = hyp(goalX(win.team) - win.x, PH / 2 - win.y), back = (goalX(win.team) - win.x) * (win.vx || .01) < 0 || R() < .3;
-    if (z > 1.4) { if (R() < 0.84) { m.fx.push({ t: 'jump', p: win }); shoot(m, win, true); return; } }
-    else if (dG < 17 && R() < .86) {
-      const te = st(win, 'te'); if (z > .6 && dG < 10 && R() < .34) shoot(m, win, true, { dive: 1 }); else if (z > .85 && back && te > 66 && R() < .12 + (te - 66) / 130) shoot(m, win, false, { style: 'bike', first: 1 }); else shoot(m, win, false, { style: 'volley', first: 1 }); return;
-    }
+    const te = st(win, 'te');
+    if (z > 1.4) { if (z < 2.2 && dG < 15 && te > 55 && R() < (back ? .19 : .06) + Math.max(0, te - 62) / 260) { shoot(m, win, false, { style: 'bike', first: 1 }); return; } if (R() < 0.84) { m.fx.push({ t: 'jump', p: win }); shoot(m, win, true); return; } }
+    else if (dG < 17 && R() < .86) { if (z > .5 && dG < 14 && R() < .52) shoot(m, win, true, { dive: 1 }); else shoot(m, win, false, { style: 'volley', first: 1 }); return; }
   }
   if (z > 1.4 && win.team !== atk) {          // 守備側のヘディング：ゴールから遠ざけるクリア
     const ang = (R() - 0.5) * 1.4, v = 9 + st(win, 'ju') * 0.06;

@@ -67,7 +67,8 @@ const TALK = (function () {
     }
   }
   // リプレイが始まった時の解説
-  function rp(q) { const f = q.f; if (q.k === 'goal') com(goalTalk(f), { p: 9, d: 5 }); else if (q.k === 'skill') { const K = SKILLS[f.name]; if (K) com(rnd([`${f.name}です。`, `いまの${f.name}。`, '']) + K.tip.split('。')[0] + '。', { p: 9, d: 5 }); } else if (q.k === 'save') com(rnd(['一歩目が速かったですね。', '最後は指先です。', 'シュートの前に、もう半歩動いていました。']), { p: 9, d: 4 }); else com(rnd(['ほんの数センチです。', '体が開いてしまいましたね。', 'ねらいは良かったんですが。']), { p: 9, d: 4 }); }
+  const ACRO = { bike: ['反対の足を先に振り上げて、その勢いで打つんです。', '背中から落ちるので、先に手をついて体を守ります。', 'ゴールに背を向けたまま、よく合わせました。'], dive: ['足では届かない高さです。体ごと飛びこみました。', '最後までボールから目を離していませんね。'], volley: ['落とさずに、そのまま振りぬきました。', '軸足がぶれないから、浮いたボールに合わせられるんです。'] };
+  function rp(q) { const f = q.f; if (q.k === 'goal') com(goalTalk(f), { p: 9, d: 5 }); else if (q.k === 'skill') { const K = SKILLS[f.name]; if (K) com(rnd([`${f.name}です。`, `いまの${f.name}。`, '']) + K.tip.split('。')[0] + '。', { p: 9, d: 5 }); } else if (q.k === 'acro' || f.t !== 'goal' && ACRO[f.style]) com(rnd(ACRO[f.style] || ACRO.volley), { p: 9, d: 5 }); else if (q.k === 'save') com(rnd(['一歩目が速かったですね。', '最後は指先です。', 'シュートの前に、もう半歩動いていました。']), { p: 9, d: 4 }); else com(rnd(['ほんの数センチです。', '体が開いてしまいましたね。', 'ねらいは良かったんですが。']), { p: 9, d: 4 }); }
 
   /* ---------- 静かな時間の話 ---------- */
   function small(dt, live) {

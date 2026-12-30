@@ -11,7 +11,7 @@ const TL = (function () {
   const cad = (v, side) => (1.5 + .32 * v) * .5 * (1 + .55 * side);
   const share = (v, c, side) => cl((.84 - .36 * side) * c / Math.max(v, .3), .19, .62);
   function make(n) {
-    return { n, len: 0, P: [], B: [], ev: [], acts: Array.from({ length: n }, () => []), steps: Array.from({ length: n }, () => [[], []]), st: Array.from({ length: n }, () => null), cut: [], bcut: [], bx: 0, by: 0 };
+    return { n, len: 0, P: [], B: [], ev: [], acts: Array.from({ length: n }, () => []), steps: Array.from({ length: n }, () => [[], []]), st: Array.from({ length: n }, () => null), cut: [], bcut: [], pc: Array.from({ length: n }, () => []), bx: 0, by: 0 };
   }
   const now = tl => (tl.len - 1) * DT;
   function foot(tl, i, f, T, x, y, a) { const L = tl.steps[i][f]; if (L.length) { const q = L[L.length - 1]; q.u = Math.max(q.l + .03, Math.min(q.u, T - MINSW)); } L.push({ l: T, u: 1e9, x, y, a }); }
@@ -25,7 +25,7 @@ const TL = (function () {
       if (!s || Math.hypot(b.x - s.x, b.y - s.y) > 1.2) {
         const a = b.face != null ? b.face : s ? s.a : bd; s = tl.st[i] = { x: b.x, y: b.y, a, ph: .55, co: 0, hy: 0, vx: 0, vy: 0, on: [true, true], ad: 0, fz: 0 };
         for (const f of [0, 1]) { const sd = f ? -.11 : .11; foot(tl, i, f, T, b.x - Math.sin(a) * sd, b.y + Math.cos(a) * sd, a); }
-        if (tl.len) tl.cut.push(T);
+        if (tl.len) { tl.cut.push(T); tl.pc[i].push(T); }
       }
       const vx = (b.x - s.x) * HZ, vy = (b.y - s.y) * HZ; s.vx += (vx - s.vx) * .35; s.vy += (vy - s.vy) * .35; s.x = b.x; s.y = b.y;
       const sp = Math.hypot(s.vx, s.vy), dir = Math.atan2(s.vy, s.vx);
