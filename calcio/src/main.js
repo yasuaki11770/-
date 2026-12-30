@@ -65,7 +65,7 @@ function kick(F, w) {
 /* ---------- 期の終わり ---------- */
 function renderEnd() {
   const v = $('#v-home'), st = standings(), ci = champion(), c = S.teams[ci], fn = S.final, pos = fn && (fn.h === S.my || fn.a === S.my) ? (ci === S.my ? 1 : 2) : st.findIndex(x => x.i === S.my) + 1, aw = seasonAwards(), d = fanOf(ci), f = foil(ci);
-  v.innerHTML = `<div class="hero end" id="hero"><div class="sh"></div><div class="ht"><small>第${S.season}期　優勝</small><h2><b class="t-${c.key}">${c.name}</b></h2><small>${esc(c.full)}</small></div><div class="hb"><p>${ci === S.my ? '四国制覇。あなたのチームが、いちばん高い所に立ちました。' : `${S.teams[S.my].name}は${pos}位でした。次の期で、取り返しましょう。`}</p><button type="button" class="btn gold ko" id="newS">第${S.season + 1}期を始める</button></div></div>
+  v.innerHTML = `<div class="hero end" id="hero"><div class="sh"></div><div class="ht"><small>第${S.season}期　優勝</small><h2><b class="t-${c.key}">${c.name}</b></h2><small>${esc(c.full)}</small></div><div class="hb"><p>${ci === S.my ? '四国制覇。あなたのチームが、いちばん高い所に立ちました。' : `${S.teams[S.my].name}は${pos}位。次の期で取り返しましょう。`}</p><button type="button" class="btn gold ko" id="newS">第${S.season + 1}期を始める</button></div></div>
     <div class="cols"><section class="card"><h3>この期の記録</h3>${fn ? `<p>決勝　${finalText(fn)}</p>` : ''}${aw.scorer ? `<p><b>得点王</b>　${esc(aw.scorer.name)}（${S.teams[aw.scorer.t].name}・${aw.scorer.g}点）</p>` : ''}${aw.mvp ? `<p><b>年間MVP</b>　${esc(aw.mvp.name)}（${S.teams[aw.mvp.t].name}・${aw.mvp.n}回）</p>` : ''}<p>次の期に進むと、選手は1つ年をとります。引退する選手の代わりに、新人が入ります。育てた能力と技は、そのまま続きます。</p></section>${setCard({})}</div>`;
   hero($('#hero'), d, ci, f.d, S.teams.findIndex(t => t.key === f.key), 'night', null); bindHome(v); $('#newS').onclick = newSeason;
 }

@@ -106,13 +106,13 @@ const WATCH = (function () {
   function tag(e, i, tx, cls) { if (i == null || i < 0) { e.hidden = true; return; } const p = VIEW.headOf(i, SHOW.at, H0); if (!p.ok || p.y < 60) { e.hidden = true; return; } if (e.dataset.t !== tx) { e.dataset.t = tx; e.textContent = tx; } e.hidden = false; e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`; }
   const nmAt = i => (REC.playerAt(S3, i, SHOW.at) || {}).name || '';
   function draw(t, C, c, isRp) {
-    if (state === 'half' || state === 'full' || !OPT().tag) { E.a.hidden = E.d.hidden = E.o.hidden = true; return; } const far = /^(tv|tvt|up|spider|plan|rail|goal|bar)$/.test(c.n), F = SHOW.oshi, own = SHOW.own();
+    if (state === 'half' || state === 'full' || !OPT().tag || !E.big.hidden && !(T0.bang > 0)) { E.a.hidden = E.d.hidden = E.o.hidden = true; return; } const far = /^(tv|tvt|up|spider|plan|rail|goal|bar)$/.test(c.n), F = SHOW.oshi, own = SHOW.own();
     if (c.n === 'duel' && c.p.j >= 0) { tag(E.a, c.p.i, nmAt(c.p.i)); tag(E.d, c.p.j, nmAt(c.p.j)); E.o.hidden = true; } else if (far && !isRp) { tag(E.a, own !== F ? own : -1, own >= 0 ? nmAt(own) : ''); tag(E.o, F, F >= 0 ? nmAt(F) : ''); E.d.hidden = true; } else E.a.hidden = E.d.hidden = E.o.hidden = true;
     if (T0.bang > 0) { const f = SHOW.cur && SHOW.cur.q && SHOW.cur.q.f; if (f && f.spark) { tag(E.a, f.i, '！'); E.a.classList.add('bang'); } } else E.a.classList.remove('bang');
   }
 
   /* ---------- 監督からの知らせ ---------- */
-  let rpK = '';
+  let rpK = '', lostT = 0;
   function cut(c, isRp) { if (!isRp && c.q && /^intro[AB]$/.test(c.q.k)) intro(c); if (isRp) { const q = SHOW.rp && SHOW.rp.q, k = c.tx && SKILLS[c.tx] ? c.tx : q ? q.k : ''; if (!reelK && q && k !== rpK) { rpK = k; TALK.rp(SKILLS[k] ? { k: 'skill', f: { name: k } } : q); } E.rp.querySelector('span').textContent = c.tx && SKILLS[c.tx] ? SHOW.NAMES[c.n] || '' : c.tx || SHOW.NAMES[c.n] || ''; AU.whoosh(); } }
   function replay(is, q) { if (reelK) return; E.rp.hidden = !is; E.st.classList.toggle('rp', !!is); if (is) { if (!E.toast.hidden) { if (T0.toast > 1.1) TQ.unshift([E.toast.textContent, T0.toast]); T0.toast = 0; E.toast.hidden = true; } E.low.hidden = E.big.hidden = E.tech.hidden = true; E.rp.querySelector('b').textContent = 'リプレイ'; } else { rpK = ''; AU.slow(false); E.tech.hidden = true; } }
   function rev(f, c) { sound(f, .7); if (f.t === 'skill') tech(f, { d: SKILLS[f.name] && SKILLS[f.name].d, sec: 9 }); }
@@ -186,7 +186,7 @@ const WATCH = (function () {
   // 同じ節のもう1試合を、裏で少しずつ進める（試合終了の時に待たせない）
   function other() { if (!om || om.over || SHOW.t < 12) return; const k = FLIP, r = RAIN, a = performance.now(); om.mv = null; do { step(om, 1 / 30); om.fx.length = 0; } while (!om.over && performance.now() - a < 2); FLIP = k; RAIN = r; }
   function frame(dt) {
-    if (!on) return; if (state === 'live') other(); const t0 = performance.now(), p0 = SHOW.pause; crowdT += p0 || state === 'half' || state === 'full' ? dt : 0; VIEW.idle = crowdT; VIEW.lift = VIEW.aspect < 1 ? .07 : 0; VIEW.side = 0; SHOW.frame(dt); if (!on) return; const cpu = performance.now() - t0; tune(dt, cpu);
+    if (!on) return; if (VIEW.lost && (lostT += dt) < 8) return; if (!VIEW.lost) lostT = 0; if (state === 'live') other(); const t0 = performance.now(), p0 = SHOW.pause; crowdT += p0 || state === 'half' || state === 'full' ? dt : 0; VIEW.idle = crowdT; VIEW.lift = VIEW.aspect < 1 ? .07 : 0; VIEW.side = 0; SHOW.frame(dt); if (!on) return; const cpu = performance.now() - t0; tune(dt, cpu);
     const live = state === 'live' && !seekK, d = p0 ? 0 : dt; hud(); if (live && !SHOW.rp) { AU.slow(SHOW.rate < .62); } else if (SHOW.rp) AU.slow(SHOW.rate < .7);
     AU.level(cl(SHOW.heat, 0, 1)); if (live && !p0) { AU.cheer(dt, SHOW.heat); const w = SHOW.cur && SHOW.cur.q && SHOW.cur.q.k === 'fk' && SHOW.reqs.some(q => q.k === 'fk' && q.used && SHOW.t < q.T + 1.2); if (w) AU.heart(dt); }
     TALK.tick(d); if (live) TALK.small(d, !SHOW.rp && SHOW.t > 9);
@@ -197,7 +197,8 @@ const WATCH = (function () {
     if (o.view === 'digest' && live && !SHOW.rp && !p0 && !(T0.full > 0) && SHOW.t > dg) { const h = SHOW.hl.find(x => x.w >= 40 && x.a < SHOW.t + 1.6 && x.b > SHOW.t + .3); if (h) dg = h.b + (h.ic === 'G' ? 2.1 : .3); else { dg = SHOW.t + 1; go(); } }
   }
   addEventListener('visibilitychange', () => { if (document.hidden && on && state === 'live' && !SHOW.pause) { SHOW.pause = true; AU.level(0); controls(); wake(true); } });
-  addEventListener('keydown', e => { if (!on || state !== 'live' && state !== 'reel' || e.target.closest && e.target.closest('input')) return; if (e.code === 'Space') { e.preventDefault(); if (SHOW.rp) SHOW.skipRp(); else { SHOW.pause = !SHOW.pause; controls(); wake(true); } } else if (e.code === 'ArrowRight' || e.key === 'n') go(); else if (e.key === 'c') { const L = CAMS.map(c => c[0]).filter(c => SHOW.oshi >= 0 || !/oshi|me/.test(c)); SHOW.mode = L[(L.indexOf(SHOW.mode) + 1) % L.length]; toast(CAMS.find(c => c[0] === SHOW.mode)[1], 1.2); } else if (e.key === 'Escape') openPop(pop ? '' : 'menu'); });
+  let tabbed = false; addEventListener('pointerdown', () => { tabbed = false; }, true);   // Tab で選んだボタンは、スペースでそのまま押せる
+  addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; if (!on || state !== 'live' && state !== 'reel' || e.target.closest && e.target.closest('input')) return; if (e.code === 'Space') { if (tabbed && e.target.closest && e.target.closest('button')) return; e.preventDefault(); if (SHOW.rp) SHOW.skipRp(); else { SHOW.pause = !SHOW.pause; controls(); wake(true); } } else if (e.code === 'ArrowRight' || e.key === 'n') go(); else if (e.key === 'c') { const L = CAMS.map(c => c[0]).filter(c => SHOW.oshi >= 0 || !/oshi|me/.test(c)); SHOW.mode = L[(L.indexOf(SHOW.mode) + 1) % L.length]; toast(CAMS.find(c => c[0] === SHOW.mode)[1], 1.2); } else if (e.key === 'Escape') openPop(pop ? '' : 'menu'); });
   function skip() { if (SHOW.rp || SHOW.reel) { AU.slow(false); SHOW.skipRp(); } }
   function stopReel() { if (state !== 'reel') return; const r = SHOW.reel; if (!r) return; const d = r.done; SHOW.stopReel(); d(); }
   return { start, frame, skip, stopReel, close, get on() { return on; }, get state() { return state; }, get m() { return m; }, get S3() { return S3; }, get X() { return X; }, get res() { return res; }, get crowdT() { return crowdT; } };

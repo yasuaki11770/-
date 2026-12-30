@@ -1232,7 +1232,7 @@ function landing(m) {
   if (win.team === atk && wa > 0.8 && Math.abs(win.y - PH / 2) < 14) {
     const dG = hyp(goalX(win.team) - win.x, PH / 2 - win.y), back = (goalX(win.team) - win.x) * (win.vx || .01) < 0 || R() < .3;
     const te = st(win, 'te');
-    if (z > 1.4) { if (z < 2.2 && dG < 15 && te > 55 && R() < (back ? .19 : .06) + Math.max(0, te - 62) / 260) { shoot(m, win, false, { style: 'bike', first: 1 }); return; } if (R() < 0.84) { m.fx.push({ t: 'jump', p: win }); shoot(m, win, true); return; } }
+    if (z > 1.4) { if (z < 2.2 && dG < 15 && te > 55 && R() < (back ? .3 : .1) + Math.max(0, te - 62) / 260) { shoot(m, win, false, { style: 'bike', first: 1 }); return; } if (R() < 0.84) { m.fx.push({ t: 'jump', p: win }); shoot(m, win, true); return; } }
     else if (dG < 17 && R() < .86) { if (z > .5 && dG < 14 && R() < .52) shoot(m, win, true, { dive: 1 }); else shoot(m, win, false, { style: 'volley', first: 1 }); return; }
   }
   if (z > 1.4 && win.team !== atk) {          // 守備側のヘディング：ゴールから遠ざけるクリア

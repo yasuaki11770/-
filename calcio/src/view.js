@@ -4,7 +4,7 @@
 const VIEW = (function () {
   if (!window.THREE || !STAGE || !HUMAN) return { ok: false };
   const T = THREE, PI = Math.PI, OX = 52.5, OZ = 34, cl = TL.cl, sm = MOTION.sm;
-  let R = null, scene, cam, host, S = null, figs = new Map(), Q = 2, ballM, trail, sh, shK, turf, rain, conf, ringM, W = 1, H = 1, lastB = null, cardM, opt = {}, ro = null, idle = 0, up = 0, sx = 0;   // idle：試合の時計が止まっている間も、客席は動かす
+  let R = null, lost = false, scene, cam, host, S = null, figs = new Map(), Q = 2, ballM, trail, sh, shK, turf, rain, conf, ringM, W = 1, H = 1, lastB = null, cardM, opt = {}, ro = null, idle = 0, up = 0, sx = 0;   // idle：試合の時計が止まっている間も、客席は動かす
  
   const KIT = {
     koc: { c: 0x2f5fd0, t: 0xf4f0e6, sh: 0x1a2a5a, sk: 0xf2f2ea, st: 0x2f5fd0, gk: 0x23a596, gt: 0xffffff, css: '#2f5fd0', pat: 'side', mk: '高' },
@@ -26,6 +26,8 @@ const VIEW = (function () {
   function init(container) {
     host = container; try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { R = null; return false; } if (!R.getContext()) { R = null; return false; }
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.domElement.className = 'gl3d'; container.prepend(R.domElement);
+    // 端末の都合で3D表示が途切れたら、戻るまで絵を隠す（ほかのアプリから戻った時など）
+    for (const [n, v] of [['webglcontextlost', true], ['webglcontextrestored', false]]) R.domElement.addEventListener(n, () => { lost = v; R.domElement.style.visibility = v ? 'hidden' : ''; });
     scene = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, .12, 900); STAGE.build(scene, 1);
     ballM = new T.Mesh(new T.SphereGeometry(.11, 24, 16), new T.MeshLambertMaterial({ map: ballTex() })); ballM.castShadow = true; scene.add(ballM);
     // 4本の照明塔がつくる、うすい影（選手1人に3本。いちばん濃い1本は本物の影）
@@ -79,6 +81,7 @@ const VIEW = (function () {
   /* ---------- 1枚の絵 ---------- */
   // C: {px,py,pz, lx,ly,lz, fov, roll, blur}   o: {ex:[味方側,相手側の熱気], oshi, conf:{t,team}, hide}
   function draw(t, C, o) {
+    if (lost) return;
     if (!R || !S) return; o = o || {}; const tl = S.tl, me = vD.set(C.px, C.py, C.pz); TL.ball(tl, t, B0); const own = B0[3], ot = own >= 0 && S.m ? REC.playerAt(S, own, t).team : -1; figs.forEach(f => { f.root.visible = false; }); let ns = 0, nk = 0; const ex = STAGE.extra, key = STAGE.key;
     for (let i = 0; i < S.n; i++) {
       const p = S.m ? REC.playerAt(S, i, t) : S.slot[i][0].p, f = fig(i, p); if (!f) continue; TL.P(tl, i, t, Pq); const x = Pq[0] - OX, z = Pq[1] - OZ; if (Pq[1] < -4 && !p.ref) continue; const d = Math.hypot(x - me.x, z - me.z, (C.py - 1) * .8); if (d < (C.keep === i ? .35 : .95) && !(C.keep === i && C.own)) continue; if (C.eye === i) continue; f.root.visible = true;
@@ -99,5 +102,5 @@ const VIEW = (function () {
   const d3 = C => Math.hypot(C.px - C.lx, C.py - C.ly, C.pz - C.lz);
   function project(x, y, z, out) { vA.set(x, y, z).project(cam); out = out || {}; out.ok = vA.z < 1 && Math.abs(vA.x) < 1.05 && Math.abs(vA.y) < 1.1; out.x = (vA.x * .5 + .5) * W; out.y = (-vA.y * .5 + .5) * H; return out; }
   function headOf(i, t, out) { const p = S.m ? REC.playerAt(S, i, t) : S.slot[i][0].p, f = figs.get(p); if (!f || !f.root.visible) { out = out || {}; out.ok = false; return out; } f.bones[HUMAN.HEAD].getWorldPosition(vB); return project(vB.x, vB.y + .34, vB.z, out); }
-  return { init, mount, load, draw, resize, setQuality, project, headOf, board, KIT, lookFor, get ok() { return !!R; }, get S() { return S; }, get q() { return Q; }, get aspect() { return W / H; }, get w() { return W; }, get h() { return H; }, get el() { return R && R.domElement; }, set trail(v) { opt.trail = v; }, set idle(v) { idle = v; }, set lift(v) { up = v; }, set side(v) { sx = v; }, get info() { return R && R.info.render; }, get figs() { return figs; }, get opt() { return opt; } };
+  return { init, mount, load, draw, resize, setQuality, project, headOf, board, KIT, lookFor, get ok() { return !!R; }, get S() { return S; }, get q() { return Q; }, get aspect() { return W / H; }, get w() { return W; }, get h() { return H; }, get el() { return R && R.domElement; }, set trail(v) { opt.trail = v; }, set idle(v) { idle = v; }, set lift(v) { up = v; }, set side(v) { sx = v; }, get info() { return R && R.info.render; }, get lost() { return lost; }, get figs() { return figs; }, get opt() { return opt; } };
 })();

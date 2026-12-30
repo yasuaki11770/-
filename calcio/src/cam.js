@@ -46,11 +46,11 @@ const CAM = (function () {
     // たて持ちの中継：味方が画面の上へ攻める
     up(t, p, a, C) { const b = ball(t, .5, b0), e = ball(t, 1.1, b1), d = REC.dirAt(S, t, p.team || 0), k = sm((-e.x * d - 22) / 26); put(C, cl(e.x - d * lerp(21, 15, k), -62, 62), lerp(12.5, 14.5, k), e.z * .66, lerp(b.x, e.x, .5) + d * lerp(4.5, 2, k), .3, lerp(b.z, e.z, .5) * .86, a < 1 ? 44 : 32); return C; },
     // ゴール裏
-    goal(t, p, a, C) { const b = ball(t, .32, b0), e = ball(t, 1.0, b1), g = p.g, s = p.s || 1, y = cl(b.z * .3, -5, 5) + 4.0 * s, n = .8 * (1 - sm((Math.hypot(b.x - g * 57, b.z - y) - 5) / 9)); put(C, g * 57.0, 2.15, y, lerp(lerp(b.x, e.x, n), g * 47, .12), .95 + lerp(b.y, e.y, n) * .6, lerp(b.z, e.z, n) * .9, 40); const q = dist(C); C.fov = fit(8 + q * .16, 4.6 + q * .10, q, a); C.blur = .4; return hand(C, t, .010); },
+    goal(t, p, a, C) { const b = ball(t, .32, b0), e = ball(t, 1.0, b1), g = p.g, s = p.s || 1, y = cl(b.z * .3, -5, 5) + 4.0 * s, n = .8 * (1 - sm((Math.hypot(b.x - g * 57, b.z - y) - 5) / 9)); put(C, g * 57.0, 2.15, y, g * Math.min(52.6, g * lerp(lerp(b.x, e.x, n), g * 47, .12)), .95 + lerp(b.y, e.y, n) * .6, lerp(b.z, e.z, n) * .9, 40); const q = dist(C); C.fov = fit(8 + q * .16, 4.6 + q * .10, q, a); C.blur = .4; return hand(C, t, .010); },
     // ゴールの上：クロスバーごしに見おろす
     bar(t, p, a, C) { const b = ball(t, .32, b0), g = p.g; put(C, g * 55.2, 5.6, b.z * .25, b.x, .6 + b.y * .5, b.z * .95, 40); const q = dist(C); C.fov = fit(12, 8, q, a); return C; },
     // ネットの中
-    net(t, p, a, C) { const b = ball(t, .10, b0), g = p.g; put(C, g * 54.05, .55, p.z != null ? p.z : -2.7, b.x, b.y * .9 + .15, b.z, a < 1 ? 66 : 56); return C; },
+    net(t, p, a, C) { const b = ball(t, .10, b0), e = ball(t, .7, b1), g = p.g, y = p.z != null ? p.z : -2.7, n = .85 * (1 - sm((Math.hypot(b.x - g * 54.05, b.z - y) - 1.2) / 3)); put(C, g * 54.05, .55, y, lerp(b.x, e.x, n), lerp(b.y, e.y, n) * .9 + .15, lerp(b.z, e.z, n), a < 1 ? 66 : 56); return C; },
     // セットプレー：キッカーの肩ごし
     kick(t, p, a, C) {
       const P = a < 1, g = p.g, k = man(p.i, Math.min(Math.max(t, (p.t0 || 0) + .05), p.t || 1e9), .5, m0), bx = p.bx, bz = p.bz, dx = g * 52.5 - bx, dz = -bz * .9, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, z = sm((t - (p.t0 || 0)) / 5);

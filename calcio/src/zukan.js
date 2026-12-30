@@ -28,9 +28,14 @@ const lvName = l => `<em class="lv l${l}">${TECH_RANK[l] || '未習得'}</em>`;
 
 /* ---------- 下から出るページ ---------- */
 const SHEET = (function () {
-  let onClose = null; const e = () => $('#sheet');
-  function open(html, cls, done) { const s = e(); s.className = 'sheet' + (cls ? ' ' + cls : ''); s.innerHTML = `<div class="shin"><button type="button" class="shx" id="shX">${ico('x')}<span>とじる</span></button>${html}</div>`; s.hidden = false; s.firstChild.scrollTop = 0; document.body.classList.add('sheeting'); onClose = done || null; $('#shX').onclick = close; s.onclick = v => { if (v.target === s) close(); }; }
-  function close() { const s = e(); if (s.hidden) return; s.hidden = true; s.innerHTML = ''; document.body.classList.remove('sheeting'); DEMO.stop(); const f = onClose; onClose = null; if (f) f(); }
+  let onClose = null, from = null; const e = () => $('#sheet');
+  function open(html, cls, done) { const s = e(); if (s.hidden) from = document.activeElement; $('.app').inert = true; s.className = 'sheet' + (cls ? ' ' + cls : ''); s.innerHTML = `<div class="shin" tabindex="-1"><button type="button" class="shx" id="shX">${ico('x')}<span>とじる</span></button>${html}</div>`; s.hidden = false; s.firstChild.scrollTop = 0; document.body.classList.add('sheeting'); onClose = done || null; s.firstChild.focus({ preventScroll: true }); $('#shX').onclick = close; s.onclick = v => { if (v.target === s) close(); }; }
+  function close() {
+    const s = e(); if (s.hidden) return; s.hidden = true; s.innerHTML = ''; $('.app').inert = false; document.body.classList.remove('sheeting'); DEMO.stop(); const f = onClose; onClose = null; if (f) f();
+    // 開く前にいた所へ戻す（画面を作りなおした時は、同じ選手のボタンへ）
+    const k = from && from.dataset, q = k && (k.p ? ['p', k.p] : k.z ? ['z', k.z] : null), b = from && from.isConnected ? from : q && document.querySelector(`main > section:not([hidden]) [data-${q[0]}="${CSS.escape(q[1])}"]`); from = null; if (b && b.focus) b.focus({ preventScroll: true });
+  }
+  addEventListener('keydown', v => { if (v.key === 'Escape' && !e().hidden) close(); });
   return { open, close, get on() { return !e().hidden; } };
 })();
 

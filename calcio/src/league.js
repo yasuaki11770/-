@@ -330,7 +330,7 @@ const teamCode = i => S.teams[i].name;
 // 推し選手：選んでいなければ、いちばん技の光る選手
 function fanOf(ti) {
   const t = S.teams[ti == null ? S.my : ti], a = allOf(t); S.oshi = S.oshi || {}; const o = a.find(d => d.name === S.oshi[t.key]); if (o) return o;
-  const v = d => { const q = signTech(d); return overall(d) + d.s.te * .5 + (q ? q.l * 4 + SKILLS[q.n].lv * 3 : 0) + (STAR[d.name] ? 12 : 0) - (d.age || 25) * .4; }; return t.players.filter(d => d.pos !== 'GK').sort((x, y) => v(y) - v(x))[0] || t.players[0];
+  const v = d => { const q = signTech(d); return overall(d) + d.s.te * .5 + (q ? q.l * 4 + SKILLS[q.n].lv * 3 : 0) + (STAR[d.name] ? 12 : 0) - (d.age || 25) * .4 + (ACE_AT[POS_GRP(d.pos)] || .2) * 22; }, b = t.players.filter(d => d.pos !== 'GK').sort((x, y) => v(y) - v(x))[0] || t.players[0]; S.oshi[t.key] = b.name; return b;   // えらぶまでは、前で仕掛ける選手を推しにしておく
 }
 // 注目の一騎打ち：推し（攻撃の選手なら）と、向かい合う守備の選手
 function matchup(my, op) {
