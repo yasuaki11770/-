@@ -119,7 +119,7 @@ function clockText(m) {
   const cap = m.half === 1 ? 45 : 90;
   return raw >= cap ? `${cap}+${Math.floor(raw - cap) + 1}'` : `${Math.floor(raw) + 1}'`;
 }
-function log(m, type, team, text) { m.events.push({ min: minute(m), type, team, text }); }
+function log(m, type, team, text) { m.events.push({ min: minute(m), T: m.T, type, team, text }); }
 
 // ===== 個人の役割：試合での動き方が変わり、その役割に必要な能力が育つ =====
 const DUTIES = {
@@ -983,7 +983,7 @@ function segDist(px, py, ax, ay, bx, by) {
 
 function bestPass(m, p) {
   let best = null;
-  const opp = m.side[1 - p.team], pa = attA(p.team, p.x);
+  const opp = m.side[1 - p.team], pa = attA(p.team, p.x), vb = hyp(p.vx, p.vy), hb = Math.atan2(p.vy, p.vx);
   for (const q of m.side[p.team]) {
     if (q === p) continue;
     const pd = hyp(q.x - p.x, q.y - p.y);
@@ -1006,6 +1006,7 @@ function bestPass(m, p) {
     if (p.duty === 'play' || p.duty === 'build' || p.duty === 'sweep') score += prog * 12 + (lofted ? 2 : 0);
     if (q.duty === 'post' && qa > 0.6) score += 3;
     if (q.wasRun && qa > pa && !isOffside(m, q, p.x)) score += q.duty === 'run' ? 6 : 3;   // 裏へ走り込んだ味方にスルーパス
+    if (vb > 1) { const r = Math.abs(angd(Math.atan2(q.y - p.y, q.x - p.x), hb)); if (r > 2.2) score -= 7 * (1.15 - p.s.te / 130); }   // 走っている向きと逆へは出しにくい（うまい選手はかかとで）
     score += R() * 4;
     if (!best || score > best.score) best = { q, score, lofted };
   }
@@ -1073,7 +1074,7 @@ function throwOut(m, p) {
   let q = null, bs = -1e9; for (const c of m.side[p.team]) { if (c === p || c.off || c.role === 'GK') continue; const d = hyp(c.x - p.x, c.y - p.y); if (d < 3.5 || d > 21) continue; const s = spaceAt(m, p, c.x, c.y) * 1.2 - Math.abs(d - 10) * .25 + (attA(p.team, c.x) - attA(p.team, p.x)) * 14 + R() * 3; if (s > bs) { bs = s; q = c; } }
   if (!q) { let bd = 1e9; for (const c of m.side[p.team]) if (c !== p && !c.off && c.role !== 'GK') { const d = hyp(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; q = c; } } }
   const b = m.ball, D0 = hyp(q.x - b.x, q.y - b.y), T = .42 + D0 * .042, tx = clamp(q.x + q.vx * T * .8, 1, PW - 1), ty = clamp(q.y + q.vy * T * .8, 1, PH - 1), dx = tx - b.x, dy = ty - b.y, D = Math.max(1, hyp(dx, dy)), k = Math.min(1, 24 / D);
-  b.owner = null; b.last = p.team; b.lastP = p; b.pass = { team: p.team, to: q }; b.noTouch = { p, t: .5 }; m.setPlay = null; for (const x of m.players) x.cs = null; b.air = T; b.airT = T; b.endH = .55; b.vx = dx * k / T; b.vy = dy * k / T; b.vz = (b.endH - b.z) / T + .5 * GRAV * T; m.fx.push({ t: 'throw', p });
+  b.owner = null; b.last = p.team; b.lastP = p; b.pass = { team: p.team, to: q }; b.noTouch = { p, t: .5 }; m.setPlay = null; for (const x of m.players) x.cs = null; b.air = T; b.airT = T; b.endH = .55; b.vx = dx * k / T; b.vy = dy * k / T; b.vz = (b.endH - b.z) / T + .5 * GRAV * T; m.fx.push({ t: 'throw', p }); mv(m, p, 'toss', { ty: 'ti', pre: 1.15, dir: Math.atan2(dy, dx) });
 }
 
 function shoot(m, p, header, opt) {
@@ -1139,6 +1140,7 @@ function shoot(m, p, header, opt) {
     if (zw < 2.25) { b.vz += (2.25 - zw) / tw; b.shot.h1 = z0 + b.vz * tReach - 0.5 * GRAV * tReach * tReach; if (b.shot.h1 > BAR_H) { b.shot.on = false; } }
     b.shot.fk = true;
   }
+  if (opt && opt.fk && m.wall) { const tw = 9.15 / Math.max(1, hyp(b.vx, b.vy)); for (const q of m.wall.ps) mv(m, q, 'gest', { ty: 'wall', dt: -1.5, dur: 1.5 + tw + .55, jdt: tw * .9 + (R() - .5) * .08 }); }
   m.fx.push({ t: header ? 'header' : 'kick', p, dx, dy, power: 1, shot: true, v: Math.hypot(b.vx, b.vy, b.vz) });
   { const sdir = Math.atan2(dy, dx), nm = style === 'dive' ? 'ダイビングヘッド' : style === 'bike' ? 'オーバーヘッドキック' : style === 'volley' ? 'ボレーシュート' : style === 'lob' ? 'ループシュート' : fk ? '直接フリーキック' : style === 'curl' ? 'コントロールカーブ' : style === 'lace' && d > 23 ? 'ロングシュート' : style === 'lace' && d > 16 ? 'ミドルシュート' : style === 'toe' ? 'トーキック' : opt && opt.first ? 'ダイレクトシュート' : null; b.shot.name = nm;
     if (style === 'head' || style === 'dive') mv(m, p, 'head', { z: b.z, ty: style === 'dive' ? 'dive' : 'jump', dir: sdir });
@@ -1264,6 +1266,7 @@ function oneOnOne(m, gk, o) {
   return true;
 }
 // キーパーが足元に飛び込む：ジャンプ・メンタルが高いほど奪える。ペナルティエリアの外では手を使えないので弾き出すだけ
+function gkDown(g, b) { g.lie = 1.5; g.downT = 1; g.dcd = Math.max(g.dcd || 0, 2.2 + R() * .6); g.hx = b.x - g.x; g.hy = b.y - g.y; }
 function smother(m, gk, o) {
   gk.tcd = 1.6;
   const b = m.ball, ok = R() < clamp(0.3 + (st(gk, 'ju') + st(gk, 'me')) / 420 - st(o, 'kp') / 380 + (has(gk, '守護神') ? 0.1 : 0), 0.15, 0.85), sd = Math.sign(o.y - gk.y) || 1;
@@ -1276,7 +1279,7 @@ function smother(m, gk, o) {
   }
   const inbox = attA(gk.team, gk.x) < 0.157 && Math.abs(gk.y - PH / 2) < 20;
   mv(m, gk, 'dive', { dt: -.24, dtc: 0, x: b.x, y: b.y, z: Math.max(.15, b.z), res: inbox ? 'catch' : 'parry' }); tally(gk, 'sv');
-  if (inbox) { give(m, gk); gk.feet = false; gk.dcd = 2.2 + R() * 0.6; gk.downT = 1.1; gk.lie = 1.5; gk.hx = b.x - gk.x; gk.hy = b.y - gk.y; log(m, 'save', gk.team, `${gk.name}が飛び出して${o.name}の足元を止めた`); }
+  if (inbox) { give(m, gk); gk.feet = false; gkDown(gk, b); log(m, 'save', gk.team, `${gk.name}が飛び出して${o.name}の足元を止めた`); }
   else { const away = L0(gk.team) ? 1 : -1; gk.downT = 1.1; b.owner = null; b.pass = null; b.last = gk.team; b.lastP = gk; b.noTouch = { p: gk, t: 0.3 }; b.vx = away * (8 + R() * 6); b.vy = (R() - 0.5) * 12; b.vz = 2 + R() * 2; log(m, 'save', gk.team, `${gk.name}が飛び出してクリア`); }
   if (R() < .45) fallP(m, o); else { o.stagT = 0.5; mv(m, o, 'gest', { ty: 'hop', dt: -.1, dur: .55 }); }
 }
@@ -1648,7 +1651,7 @@ function ballStep(m, dt) {
       if (b.pass && b.pass.to && b.pass.to.wasRun) tally(b.pass.to, 'runCut');
     }
     const P = b.pass, vin = Math.hypot(b.vx, b.vy, b.vz || 0), dist = hyp(b.x - win.x, b.y - win.y), first = P && P.first && win.team === P.team && attA(win.team, win.x) > .8 && Math.abs(win.y - PH / 2) < 15;
-    if (win.role === 'GK') { if (dist > .75 || b.z > 1.6) mv(m, win, 'dive', { dt: -.24, dtc: 0, x: b.x, y: b.y, z: Math.max(.15, b.z), res: 'catch' }); give(m, win); if (win.feet) { b.vx *= .15; b.vy *= .15; trapMv(m, win, vin); } if (cut) tally(win, 'tk'); return; }
+    if (win.role === 'GK') { if (dist > .75 || b.z > 1.6) mv(m, win, 'dive', { dt: -.24, dtc: 0, x: b.x, y: b.y, z: Math.max(.15, b.z), res: 'catch' }); give(m, win); if (!win.feet && dist > .75 && b.z < 1.3) gkDown(win, b); if (win.feet) { b.vx *= .15; b.vy *= .15; trapMv(m, win, vin); } if (cut) tally(win, 'tk'); return; }
     if (first && R() < .88) { win.astFrom = b.lastP; tally(b.lastP, 'ps'); b.owner = null; b.lastP = win; shoot(m, win, false, { first: 1, style: vin > 12 ? 'in' : R() < .6 ? 'lace' : 'in' }); return; }
     if (cut && dist > .8) mv(m, win, 'tackle', { ft: win.foot, hit: 1, dir: Math.atan2(b.y - win.y, b.x - win.x) });
     give(m, win);

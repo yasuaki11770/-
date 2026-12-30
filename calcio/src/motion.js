@@ -78,6 +78,7 @@ const MOTION = (function () {
     const F = k[2], L = k[3] * s, ch = Math.cos(h), sh = Math.sin(h); o.x = X + F * ch - L * sh; o.y = Y + F * sh + L * ch; o.h = ANK + k[4]; o.p = k[5] || 0; o.a = a + (f ? -1 : 1) * (k[6] || 0); o.pl = b === 'g' || b === 'c' ? 1 : 0; o.rx = o.x; o.ry = o.y; if (o.pl && up < 0) heel(o, o.x, o.y, o.a, Math.min(-up * 2.4, .9));
   }
   function feet(K, f, u, h, s, T, ha, inn, out) {
+    if (FW < 1) { const w = W[f], q = FW; Object.assign(WB, w); FW = 1; feet(K, f, u, h, s, T, ha, inn, out); FW = q; w.px = null; w.x = lerp(WB.x, w.x, q); w.y = lerp(WB.y, w.y, q); w.h = lerp(WB.h, w.h, q); w.p = lerp(WB.p, w.p, q); w.a = WB.a + wrap(w.a - WB.a) * q; w.pl = q > .5 ? w.pl : WB.pl; return; }
     const n = K.length; let a, b, ka, kb; if (K[0][1] === '-' && n === 1) return;
     if (u < K[0][0]) { if (u < K[0][0] - inn) return; a = [K[0][0] - inn, '-']; b = K[0]; } else if (u >= K[n - 1][0]) { if (u >= K[n - 1][0] + out) return; a = K[n - 1]; b = [K[n - 1][0] + out, '-']; } else { let i = 0; while (i < n - 1 && u >= K[i + 1][0]) i++; a = K[i]; b = K[i + 1]; }
     // 続く g は、最初に踏んだ場所のまま
@@ -87,16 +88,17 @@ const MOTION = (function () {
     if (ka && kb && ka === kb) { const up = Math.max(0, -lerp(a[5] || 0, b[5] || 0, k)) * 2.4; heel(w, K0.rx, K0.ry, K0.a, Math.min(up, .9)); w.pl = 1; let i = K.indexOf(a), j = K.indexOf(b); while (i > 0 && root(K[i - 1]) === ka) i--; while (j < n - 1 && root(K[j + 1]) === ka) j++; w.e = sm((u - K[i][0]) / .09) * sm((K[j][0] - u) / .13); return; }
     w.px = null; w.x = lerp(K0.x, K1.x, k); w.y = lerp(K0.y, K1.y, k); w.h = lerp(K0.h, K1.h, k); w.p = lerp(K0.p, K1.p, k); w.a = K0.a + wrap(K1.a - K0.a) * k; w.pl = 0; if (K1.pl && !K0.pl) w.h += .05 * Math.sin(PI * k); w.k = .1;
   }
-  const KC = {};
+  const KC = {}; let FW = 1; const WB = {};
   const near = (l, k) => { const s = l.length; let r = l[0]; for (let i = 0; i < s; i++) if (l[i][0] <= k) r = l[i]; return r; };
 
   /* ---------- 技 ---------- */
   function skill(k) {
     const S = SKILLS[k.n]; if (!S) return; const u = (c.t - k.t0) / k.dur; if (u < -.25 || u > 1.25) return; const s = k.s, T = v => k.t0 + v * k.dur;
-    const w = sm((u + .10) / .16) * sm((1.12 - u) / .2), uc = cl(u, 0, 1);
+    const cut = k.t1cut != null ? 1 - sm((u - k.t1cut + .02) / .16) : 1; if (cut <= 0) return; FW = cut;   // 途中で止められたら、そこで動きがほどける
+    const w = sm((u + .10) / .16) * sm((1.12 - u) / .2) * cut, uc = cl(u, 0, 1);
     const rl = kfRead(S.rl, uc, 1) * D2R * s, ln = S.ln ? kfRead(S.ln, uc, 1) * D2R : .06, hp = kfRead(S.hp, uc, 1);
     A[1] += (.915 + hp * 1.1 - A[1]) * w; A[2] += (rl * .30 - A[2]) * w; A[3] += (rl * .62 - A[3]) * w; A[5] += (ln * .55 - A[5]) * w; A[6] += (rl * .30 - A[6]) * w; A[8] += (ln * .5 + .06 - A[8]) * w; A[4] *= 1 - w * .6; A[7] *= 1 - w * .5; A[11] += (-rl * .55 - A[11]) * w; A[10] += (.42 - A[10]) * w * .7;
-    feet(S.R, s > 0 ? 0 : 1, u, k.hd, s, T, null, .1, .14); feet(S.L, s > 0 ? 1 : 0, u, k.hd, s, T, null, .1, .14);
+    feet(S.R, s > 0 ? 0 : 1, u, k.hd, s, T, null, .1, .14); feet(S.L, s > 0 ? 1 : 0, u, k.hd, s, T, null, .1, .14); FW = 1;
     // 腕は体のバランスをとる：傾いた側と反対の腕が上がり、出した足と反対の腕が前に出る
     const fr = ((W[0].x - W[1].x) * c.ca + (W[0].y - W[1].y) * c.sa) * .9, up = cl(rl * 1.7, -.75, .75);
     let aR = [.48 - up, .2, cl(-fr, -.8, .8), .85], aL = [.48 + up, .2, cl(fr, -.8, .8), .85];
@@ -191,7 +193,7 @@ const MOTION = (function () {
   function dive(k) {
     const d = c.t - k.t, pre = k.t - k.t0; if (d < -pre - .05 || d > 2.0) return;
     TL.P(c.tl, c.i, k.t, Qc); const a = Qc[2], ca = Math.cos(a), sa = Math.sin(a), rx = k.x - Qc[0], ry = k.y - Qc[1], lf = rx * ca + ry * sa, ll = -rx * sa + ry * ca, s = ll >= 0 ? 1 : -1, z = Math.max(.12, k.z);
-    const dl = Math.abs(ll), D = Math.hypot(dl, z - .85), u = dl > .05 ? Math.atan2(dl, Math.max(.1, z - .35)) : 0, big = sm((dl - .35) / .5) || (z < .4 ? .6 : 0), roll = Math.min(1.62, u) * big;
+    const dl = Math.abs(ll), D = Math.hypot(dl, z - .85), u = dl > .05 ? Math.atan2(dl, Math.max(.1, z - .35)) : 0, big = z > 1.5 ? sm((dl - .75) / .6) : sm((dl - .35) / .5) || (z < .4 ? .6 : 0), roll = Math.min(1.62, u) * big;
     // 腰をどこに置けば手が届くか
     const reach = 1.02, hz = cl(dl - Math.sin(roll) * reach, -.3, 2.2), hy = big > .3 ? cl(z - Math.cos(roll) * reach, .20, 1.25) : cl(z > 1.55 ? .93 + (z - 1.9) * .8 : .60 + z * .22, .42, 1.35);
     const w = sm((d + pre) / Math.max(.12, pre * .92)), land = sm((d - .02) / .30), rise = k.res === 'catch' ? 1.35 : 1.05, up = sm((d - rise) / .5), keep = 1 - up, g = keep * w;
@@ -212,7 +214,7 @@ const MOTION = (function () {
   // 手で投げる（キーパー・スローイン） {t, ty:'roll|throw|ti'}
   function toss(k) {
     const d = c.t - k.t; if (d < -(k.pre || .7) || d > .55) return;
-    if (k.ty === 'ti') { const w = sm((d + (k.pre || .7)) / .35) * sm((.35 - d) / .25), b = sm((d + .42) / .26) * (1 - sm((d + .14) / .14)), g = sm((d + .14) / .16); A[1] += (.915 - A[1]) * w; A[5] += (-.10 * b + .10 * g - A[5]) * w; A[8] += (-.42 * b + .38 * g - A[8]) * w; for (const h of [0, 1]) { const H = HN[h]; H[0] = lerp(lerp(.16, -.20, b), .62, g); H[1] = lerp(lerp(1.74, 1.80, b), 1.50, g); H[2] = h ? -.12 : .12; H[3] = Math.max(H[3], w); } return; }
+    if (k.ty === 'ti') { const w = sm((d + (k.pre || .7)) / .35) * sm((.35 - d) / .25), b = sm((d + .42) / .26) * (1 - sm((d + .14) / .14)), g = sm((d + .14) / .16); A[1] += (.915 - A[1]) * w; A[5] += (-.10 * b + .10 * g - A[5]) * w; A[8] += (-.42 * b + .38 * g - A[8]) * w; for (const h of [0, 1]) { const H = HN[h]; if (d < 0) hand(h, BL[0], BL[1], BL[2] + .10, h ? -.11 : .11, w); else { H[0] = .62; H[1] = 1.50; H[2] = h ? -.12 : .12; H[3] = Math.max(H[3], w); } } return; }
     const w = sm((d + .55) / .3) * sm((.45 - d) / .3), e = sm((d + .30) / .28), low = k.ty === 'roll'; body(low ? KP({ h: [.1, .66, 0], r: [0, 0, .40], s: [0, -.2, .45] }) : KP({ h: [0, .90, 0], r: [0, 0, .05], s: [0, lerp(.6, -.5, e), .10] }), w); const a = low ? [.15, 0, lerp(-1.1, 1.2, e), .1] : [lerp(1.3, 1.6, e), .2, lerp(-.8, 1.2, e), lerp(1.2, .3, e)]; for (let j = 0; j < 4; j++) { A[12 + j] += (a[j] - A[12 + j]) * w; } HN[0][3] *= 1 - w; HN[1][3] *= 1 - w * sm((d + .1) / .1); A[16] += (.9 - A[16]) * w; A[18] += (.6 - A[18]) * w;
   }
 
