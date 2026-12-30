@@ -11,7 +11,7 @@ const TL = (function () {
   const cad = (v, side) => (1.5 + .32 * v) * .5 * (1 + .55 * side);
   const share = (v, c, side) => cl((.84 - .36 * side) * c / Math.max(v, .3), .19, .62);
   function make(n) {
-    return { n, len: 0, P: [], B: [], ev: [], acts: Array.from({ length: n }, () => []), steps: Array.from({ length: n }, () => [[], []]), st: Array.from({ length: n }, () => null), cut: [] };
+    return { n, len: 0, P: [], B: [], ev: [], acts: Array.from({ length: n }, () => []), steps: Array.from({ length: n }, () => [[], []]), st: Array.from({ length: n }, () => null), cut: [], bcut: [], bx: 0, by: 0 };
   }
   const now = tl => (tl.len - 1) * DT;
   function foot(tl, i, f, T, x, y, a) { const L = tl.steps[i][f]; if (L.length) { const q = L[L.length - 1]; q.u = Math.max(q.l + .03, Math.min(q.u, T - MINSW)); } L.push({ l: T, u: 1e9, x, y, a }); }
@@ -61,6 +61,7 @@ const TL = (function () {
       const lk = b.look2 != null ? b.look2 : bd, ht = cl(wrap(lk - s.a), -1.25, 1.25); s.hy += (ht - s.hy) * .13;
       const j = (k * tl.n + i) * PS; A[j] = b.x; A[j + 1] = b.y; A[j + 2] = s.a; A[j + 3] = s.ph; A[j + 4] = s.hy; A[j + 5] = b.en == null ? 1 : b.en; s.co += (Math.cos(TAU * s.ph) - s.co) * .3; A[j + 6] = s.co;
     }
+    if (tl.len && Math.abs(ball.x - tl.bx) + Math.abs(ball.y - tl.by) > 3) { tl.bcut.push(T); if (tl.cut[tl.cut.length - 1] !== T) tl.cut.push(T); } tl.bx = ball.x; tl.by = ball.y;
     const j = k * BS; B[j] = ball.x; B[j + 1] = ball.y; B[j + 2] = ball.z || 0; B[j + 3] = own == null ? -1 : own; B[j + 4] = ball.g0 || 0; B[j + 5] = ball.g1 || 0;
     tl.len++;
     return T;

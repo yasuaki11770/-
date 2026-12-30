@@ -1365,8 +1365,10 @@ function setRestart(m, kind, team, x, y, top) {
     if (direct) kind = 'fkd';
   }
   else { taker = nearestOut(m, team, x, y); sx = x; sy = y; }
-  m.restart = { kind, team, top, sx, sy, taker, t: 0, placed: kind === 'fk' || kind === 'fkd' || kind === 'ifk' || kind === 'pk' };
-  if (m.restart.placed) { b.x = sx; b.y = sy; b.z = 0; b.vx = b.vy = b.vz = 0; m.fx.push({ t: 'whistle', k: 'foul' }); }
+  const stop = kind === 'fk' || kind === 'fkd' || kind === 'ifk' || kind === 'pk', near = hyp(b.x - sx, b.y - sy) < 2.5;
+  m.restart = { kind, team, top, sx, sy, taker, t: 0, placed: stop && near };
+  if (stop) { if (near) { b.x = sx; b.y = sy; b.z = 0; b.vx = b.vy = b.vz = 0; } else { b.vx *= .4; b.vy *= .4; b.vz = 0; } m.fx.push({ t: 'whistle', k: 'foul' }); }
+  m.fx.push({ t: 'out', k: kind, team, p: taker, far: near ? 0 : 1 });
   placeSetPiece(m);
 }
 function placeSetPiece(m) {

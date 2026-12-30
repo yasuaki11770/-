@@ -72,9 +72,12 @@ const HUMAN = (function () {
     }
     for (let i = 0; i < rowsN; i++) for (let j = 0; j < seg; j++) N.IX.push(rows[i][j], rows[i][j + 1], rows[i + 1][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]);
     { const c = vert(N, -.007 * HZ, HC + (.131 + thick * 1.25) * HZ, 0, S.hair, w); for (let j = 0; j < seg; j++) N.IX.push(c, rows[0][j + 1], rows[0][j]); }
-    const ball = (x, y, z, r, sl) => loft(N, [-1, -.7, 0, .7, 1].map(k => ({ c: [x, y + k * r, z], a: r * Math.sqrt(Math.max(.02, 1 - k * k)), b: r * Math.sqrt(Math.max(.02, 1 - k * k)), s: sl || S.hair, w })), { seg: 8, flip: true });
-    if (style === 'bun') ball(-.108, HC + .055, 0, .038);
-    if (style === 'mohawk') { const m = []; for (let i = 0; i <= 6; i++) { const a = .80 + i / 6 * 1.95, r = .128 * HZ; m.push({ c: [Math.cos(a) * r - .008, HC + Math.sin(a) * r * 1.02, 0], a: .020, b: .017, s: S.hair, w }); } loft(N, m, { seg: 6 }); }
+    const ball = (x, y, z, r, sl) => loft(N, [-1, -.7, 0, .7, 1].map(k => ({ c: [x, y + k * r, z], a: r * Math.sqrt(Math.max(.02, 1 - k * k)), b: r * Math.sqrt(Math.max(.02, 1 - k * k)), s: sl || S.hair, w })), { seg: 10, flip: true, cap0: true, cap1: true });
+    if (style === 'bun') ball(-.142, HC + .082, 0, .050);
+    if (style === 'mohawk') {   // 頭のまん中に、前から後ろへ立てた一列
+      const n = 12, rs = []; for (let i = 0; i <= n; i++) { const a = .52 + i / n * 2.25, u = i / n, c = Math.cos(a), sn = Math.sin(a), rr = 1 / Math.sqrt((c * c) / (.110 * .110) + (sn * sn) / (.134 * .134)), hgt = .044 * Math.pow(Math.sin(PI * (u * .92 + .04)), .55) + .004, p = (r, z) => vert(N, -.006 * HZ + c * r * HZ, HC + sn * r * HZ, z * HZ, S.hair, w); rs.push([p(rr - .008, .026), p(rr + hgt * .7, .017), p(rr + hgt, 0), p(rr + hgt * .7, -.017), p(rr - .008, -.026)]); }
+      for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) N.IX.push(rs[i][k], rs[i][k + 1], rs[i + 1][k], rs[i][k + 1], rs[i + 1][k + 1], rs[i + 1][k]); for (const [r, f] of [[rs[0], 0], [rs[n], 1]]) for (let k = 1; k < 4; k++) if (f) N.IX.push(r[0], r[k], r[k + 1]); else N.IX.push(r[0], r[k + 1], r[k]);
+    }
     if (style === 'band') loft(N, [.050, .076].map(y => { const h = headAt(y); return { c: [h[2] * HZ, HC + y * HZ, 0], a: (h[0] + .030) * HZ, b: (h[1] + .030) * HZ, s: S.band, w }; }), { flip: true });
   }
 
@@ -99,6 +102,7 @@ const HUMAN = (function () {
       for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < seg; j++) N.IX.push(rows[i][j], rows[i + 1][j], rows[i][j + 1], rows[i][j + 1], rows[i + 1][j], rows[i + 1][j + 1]);
       const rb = []; for (const [y, a, b, cx] of HP) { const row = []; for (let j = 0; j <= 10; j++) { const th = PI / 2 + j / 10 * PI; row.push(vert(N, (cx + Math.cos(th) * a) * HZ, HC + y * HZ, Math.sin(th) * b * HZ, S.skin, w)); } rb.push(row); }
       for (let i = 0; i < rb.length - 1; i++) for (let j = 0; j < 10; j++) N.IX.push(rb[i][j], rb[i + 1][j], rb[i][j + 1], rb[i][j + 1], rb[i + 1][j], rb[i + 1][j + 1]);
+      { const y = HP[HP.length - 1][0], top = vert(N, HP[HP.length - 1][3] * HZ, HC + (y + .001) * HZ, 0, S.skin, w), ring = []; for (let j = 0; j <= 12; j++) { const th = j / 12 * TAU, q = HP[HP.length - 1]; ring.push(vert(N, (q[3] + Math.cos(th) * q[1]) * HZ, HC + y * HZ, Math.sin(th) * q[2] * HZ, S.skin, w)); } for (let j = 0; j < 12; j++) N.IX.push(top, ring[j + 1], ring[j]); }
       for (const sd of [1, -1]) loft(N, [[-.028, .008], [-.014, .018], [.008, .021], [.022, .012]].map(([y, r]) => ({ c: [-.006, HC + (y - .008) * HZ, sd * .088 * HZ], a: r, b: .012, s: S.skin, w })), { seg: 6, flip: true });
     }
     hairNet(N, style);
