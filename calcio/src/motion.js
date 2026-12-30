@@ -127,7 +127,7 @@ const MOTION = (function () {
   }
   // ドリブルの小さなタッチ {t, ft, ty}
   function touch(k) {
-    const d = c.t - k.t; if (d < -.13 || d > .2) return; if (!k.fx) { k.fx = 1; const air = [0, 1].map(g => { const L = c.tl.steps[c.i][g], n = TL.step(L, k.t), z = L[n], y = L[n + 1]; return z && k.t > z.u ? (y ? (k.t - z.u) / Math.max(.05, y.l - z.u) : .5) : 0; }); if (Math.max(...air) > .15) k.ft = air[0] >= air[1] ? 1 : -1; } const f = k.ft > 0 ? 0 : 1, h = k.dir, q = k.ty === 'in' ? [-.03, .14, .02, 0, 1.1] : k.ty === 'out' ? [-.06, -.14, .02, -.3, -.5] : [-.18, 0, .015, -.55, 0];
+    const d = c.t - k.t; if (d < -.13 || d > .2) return; if (!k.fx) { k.fx = 1; const air = [0, 1].map(g => { const L = c.tl.steps[c.i][g], n = TL.step(L, k.t), z = L[n], y = L[n + 1]; return z && k.t > z.u ? (y ? (k.t - z.u) / Math.max(.05, y.l - z.u) : .5) : 0; }); if (Math.max(...air) > .15) k.ft = air[0] >= air[1] ? 1 : -1; if (k.r != null) k.ty = Math.abs(k.r) < .28 ? 'lace' : k.r * k.ft > 0 ? 'out' : 'in'; } const f = k.ft > 0 ? 0 : 1, h = k.dir, q = k.ty === 'in' ? [-.03, .14, .02, 0, 1.1] : k.ty === 'out' ? [-.06, -.14, .02, -.3, -.5] : [-.18, 0, .015, -.55, 0];
     // 触る瞬間に宙にある足で触る（いちど決めたら変えない）
     feet([[0, 'b', q[0], q[1] * k.ft, q[2], q[3], q[4]], [.05, 'p', .5, .08 * k.ft, .06, -.4, q[4]], [.16, '-']], f, d, h, 1, v => k.t + v, h, .12, .1);
   }
@@ -217,7 +217,7 @@ const MOTION = (function () {
   }
 
   /* ---------- しぐさ ---------- */
-  const armUp = [2.75, .2, .1, .25], KP_LAMENT = KP({ h: [0, .90, 0], r: [0, 0, -.08], s: [0, 0, -.12], hd: [0, -.25] }), KP_BEND = KP({ h: [-.12, .84, 0], r: [0, 0, .62], s: [0, 0, .45], hd: [0, .2], aR: [.25, 0, .95, .35], aL: [.25, 0, .95, .35] });
+  const KP_HOP = KP({ h: [0, .90, 0], r: [0, 0, .12], s: [0, 0, .20], hd: [0, .3], aR: [1.1, .1, .3, .6], aL: [1.1, .1, -.1, .6], fR: [.28, .34, .12, -.3, .1, .1], fL: [-.30, .38, -.12, -1.0, .1, .2] }), armUp = [2.75, .2, .1, .25], KP_LAMENT = KP({ h: [0, .90, 0], r: [0, 0, -.08], s: [0, 0, -.12], hd: [0, -.25] }), KP_BEND = KP({ h: [-.12, .84, 0], r: [0, 0, .62], s: [0, 0, .45], hd: [0, .2], aR: [.25, 0, .95, .35], aL: [.25, 0, .95, .35] });
   const KP_KNEE = KP({ h: [.02, .50, 0], r: [0, 0, -.22], s: [0, 0, -.14], hd: [0, -.35], aR: [1.75, 0, .1, .35], aL: [1.75, 0, .1, .35], fR: [-.36, .10, .16, -1.45, .1, .25], fL: [-.36, .10, -.16, -1.45, .1, .25] }), KP_PLANE = KP({ s: [0, 0, .05], hd: [0, -.15], aR: [1.55, 0, 0, .05], aL: [1.55, 0, 0, .05] }), KP_HUG = KP({ r: [0, 0, .12], s: [0, 0, .12], aR: [1.15, .6, 1.1, .7], aL: [1.15, .6, 1.1, .7] }), KP_FLEX = KP({ s: [0, 0, -.06], hd: [0, -.15], aR: [1.5, 0, .1, 2.0], aL: [1.5, 0, .1, 2.0] });
   function gest(k) {
     const d = c.t - k.t0, D = k.dur; if (d < 0 || d > D) return; const w = sm(d / .25) * sm((D - d) / .3), s = k.s || 1, o = s > 0 ? 12 : 16;
@@ -245,6 +245,7 @@ const MOTION = (function () {
       case 'shoulder': body(s > 0 ? KP({ h: [0, .86, .06], r: [.26, .1, .10], s: [.10, 0, .1], aR: [.12, 0, .1, .6], aL: [.9, 0, -.2, .7] }) : mir(KP({ h: [0, .86, .06], r: [.26, .1, .10], s: [.10, 0, .1], aR: [.12, 0, .1, .6], aL: [.9, 0, -.2, .7] })), w); break;
       case 'stagger': body(KP({ h: [0, .82, 0], r: [.2 * s, 0, .30], s: [.1 * s, 0, .2], aR: [1.1, .1, .4 * s, .6], aL: [1.1, .1, -.4 * s, .6] }), w); break;
       case 'tip': c.lift = .02; put(12, armUp); break;
+      case 'hop': { const q = d / D; c.lift = .42 * 4 * q * (1 - q); body(KP_HOP, w); break; }
     }
   }
   function react(k) {

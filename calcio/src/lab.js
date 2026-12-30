@@ -2,8 +2,6 @@
 // 図鑑で見せる「お手本」。試合と同じしくみ（時間の帯）に、攻める選手と守る選手の動きを書きこむ
 const LAB = (function () {
   const D = Math.PI / 180, DT = TL.DT;
-  // 相手がだまされた時の体の動き（前後・左右の速さ）。s は相手から見て釣られた側
-  function foolV(ty, d, dur) { const q = d / dur; switch (ty) { case 'lean': return [-.6, q < .45 ? 1.7 : .3]; case 'poke': return [q < .35 ? 1.1 : .1, .1]; case 'legs': return [q < .3 ? .4 : -.2, 0]; case 'freeze': return [-.25, 0]; case 'block': return [q < .4 ? 1.3 : .2, .2]; case 'spin': return [-1.0, .7]; case 'over': return [-.5, 0]; case 'slip': return [-1.5 * (1 - q), .5]; } return [0, 0]; }
   function demo(name, side, o) {
     o = o || {}; const S = SKILLS[name], s = side || 1, tl = TL.make(2), v = o.v || S.vm * .95, lead = o.lead == null ? 1.3 : o.lead, tail = o.tail == null ? 1.3 : o.tail, back = S.cat === '背負って';
     const a = { x: 45, y: 34, face: 0, en: 1 }, near = S.near || (back ? -.62 : 2.25), b = { x: 45 + v * lead + near - (back ? .35 : .55) * v * lead * (back ? 2.8 : 1), y: 34 + .05 * s, face: back ? 0 : Math.PI, en: 1 }, ball = { x: 45.5, y: 34, z: 0 };
@@ -30,5 +28,5 @@ const LAB = (function () {
     }
     return { tl, t0, t1, end: T2, S, s };
   }
-  return { demo, foolV };
+  return { demo };
 })();
