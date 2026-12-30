@@ -41,8 +41,13 @@ small{font-size:13px}
 
 /* ---------- 全体 ---------- */
 .app{max-width:1120px;margin:0 auto;padding:0 max(var(--pad),var(--sr)) 48px max(var(--pad),var(--sl))}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:max(14px,var(--st)) 0 10px}
+header.top{display:flex;align-items:center;gap:6px;padding:max(14px,var(--st)) 0 10px}
 header.top h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(21px,5.6vw,34px);line-height:1.15;letter-spacing:.03em}
+.svb{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-9px 0 -9px auto;border:0;background:none;color:var(--muted)}
+.svb .ic{width:23px;height:23px}
+.svb.busy .ic{animation:svb 1s ease-in-out infinite alternate}
+.svb:is(.wait,.ask,.ng){color:#c8432f}
+@keyframes svb{from{opacity:.35}to{opacity:1}}
 .season{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);white-space:nowrap}
 .season b{font-family:var(--f-disp);font-weight:400;font-size:20px;line-height:1;color:var(--tc)}
 nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
@@ -50,6 +55,10 @@ nav.tabs button{display:flex;align-items:center;gap:7px;min-height:46px;padding:
 nav.tabs svg,.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
 main>section{display:flex;flex-direction:column;gap:18px}
+/* claude.ai の「共有」と「コメント」。上の帯を消して画面を広く使うかわりに、いちばん下に置く（claude.ai の外では出ない） */
+.plat{display:flex;flex-wrap:wrap;gap:8px}
+.plat>*{margin-top:32px;--claude-color:var(--ink);--claude-background:var(--surface);--claude-radius:10px;--claude-height:44px;--claude-font-family:var(--f-body)}
+.plat>:not(:defined){display:none}
 .credit{margin-top:40px;font-size:13px;line-height:1.7;color:var(--muted);max-width:70ch}
 .vh{display:flex;flex-direction:column;gap:8px}
 .vh h2,.zh h2,.ph h2,.panel h2{font-family:var(--f-disp);font-weight:400;font-size:30px;line-height:1.2}
@@ -139,12 +148,36 @@ i.dn{color:#d2473f;font-family:var(--f-num);font-weight:600;margin-left:3px;font
 .seg.vw button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:52px;padding:4px;line-height:1.3}
 .seg.vw small{font-weight:500;opacity:.8}
 .btn.ko{min-height:58px;font-family:var(--f-disp);font-weight:400;font-size:22px;letter-spacing:.08em;border-radius:11px}
-.hero.flat{height:auto;min-height:0}
+.hero.rep.flat{height:auto;min-height:0}
 .no3d .hero{height:auto;min-height:0;background:linear-gradient(160deg,#173026,#0b1119)}
 .nogl{display:none}
 .no3d .nogl,.demo.no3d .nogl{display:grid;place-items:center;position:absolute;inset:0;padding:20px;text-align:center;font-size:15px}
 .dock{position:sticky;bottom:calc(12px + var(--nav) + var(--sb));z-index:6;display:flex}
 .dock .btn{flex:1;max-width:460px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+
+.hero .lvn b{font-size:17px;font-weight:700}
+.lk.ko0{align-self:center;min-height:44px;margin-block:-8px -12px}
+/* 記録の保存 */
+.wait{gap:14px}.wait u{display:block;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.wait u i{display:block;width:38%;height:100%;border-radius:3px;background:var(--gold);animation:wait 1.2s ease-in-out infinite alternate}
+@keyframes wait{from{margin-left:0}to{margin-left:62%}}
+.askc{border-color:var(--gold);margin-bottom:16px}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.svc button{display:flex;flex-direction:column;gap:2px;min-height:86px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;line-height:1.4}
+.svc b{font-family:var(--f-disp);font-weight:400;font-size:17px}
+.svc small{color:var(--muted)}
+.svc small i{font-style:normal;color:var(--gold)}
+.svc em{font-style:normal;font-weight:700;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);color:var(--gold)}
+.svp h2{font-family:var(--f-disp);font-weight:400;font-size:27px;line-height:1.3;padding-right:96px}
+.svs{display:flex;align-items:center;gap:13px;padding:14px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+.svs>span{color:var(--kag);flex:none}.svs>span:is(.wait,.ask,.ng){color:#c8432f}
+.svs .ic{display:block;width:34px;height:34px}
+.svs b,.svs small{display:block;line-height:1.45}
+.svs small,.svr small{color:var(--muted)}
+.svl{display:flex;flex-direction:column}
+.svr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:8px 0;border-top:1px solid var(--line)}
+.svr b,.svr small{display:block;line-height:1.45}
+.svr .btn{flex:none;min-height:44px;padding:0 16px}
 
 /* ホームの札 */
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -244,6 +277,7 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .sheet{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:flex-end;padding-top:max(8px,var(--st));background:rgba(5,9,13,.66)}
 .shin:focus{outline:none}
 .shin{position:relative;width:100%;max-width:1000px;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px 16px 0 0;background:var(--bg);padding-bottom:calc(28px + var(--sb));animation:sheet .26s ease-out}
+.sheet.svsh .shin{height:auto;max-height:100%}
 @keyframes sheet{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
 .shx{position:sticky;top:10px;z-index:4;float:right;margin:10px 10px -54px 0;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 10px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(9,13,19,.86);color:#f3f0e6;font-size:14.5px;font-weight:700}
 .demo{position:relative;isolation:isolate;height:min(84vw,46svh);min-height:250px;background:#0b1119;overflow:hidden;border-radius:16px 16px 0 0}
@@ -515,13 +549,14 @@ tr.mine td{background:var(--gold-soft)}
   nav.tabs svg{width:23px;height:23px}
   nav.tabs button[aria-selected="true"]{box-shadow:inset 0 3px 0 var(--gold)}
   .hero{margin-inline:calc(-1 * var(--pad));border-radius:0;height:clamp(440px,calc(100svh - 118px - var(--sb) - var(--st)),680px)}
-  .hero.rep{height:clamp(320px,56svh,520px);min-height:0}
+  .hero.rep:not(.flat){height:clamp(320px,56svh,520px);min-height:0}
   .hero.end{height:clamp(400px,66svh,560px)}
 }
 @media (max-width:380px){.sr2{grid-template-columns:5em minmax(0,1fr);gap:6px}.sr2 .seg button{padding:0 7px}.dbt{gap:5px}.dbt button{padding:0 4px;font-size:14px}.pl{grid-template-columns:auto minmax(0,.75fr) minmax(0,1.3fr) auto;gap:8px}.oshn{min-width:0;padding:2px 7px 3px 8px}.score .tk{padding:0 5px;font-size:15px}.score b{min-width:52px}}
 @media (min-width:761px){
   .cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
   .hero .hb{flex-direction:row;flex-wrap:wrap;align-items:flex-end;padding:18px 24px 22px}
+  .sr2 .seg button{padding:0 8px}
   .hero .ht{padding:20px 24px}
   .hero .hc{flex:1 1 200px}
   .hero .hb p{flex:1 1 300px}
@@ -574,7 +609,7 @@ tr.mine td{background:var(--gold-soft)}
   .sheet{padding:0}.shin{height:100%;border-radius:0}
   nav.tabs button{flex-direction:row;gap:7px;font-size:14px}
   nav.tabs svg{width:19px;height:19px}
-  .hero,.hero.rep,.hero.end{height:calc(100svh - 58px - var(--nav));min-height:230px}
+  .hero,.hero.rep:not(.flat),.hero.end{height:calc(100svh - 58px - var(--nav));min-height:230px}
   .hero .hb{flex-direction:row;align-items:flex-end;flex-wrap:nowrap}
   .hero .hc{flex:1 1 160px}
   .seg.vw{flex:0 1 270px}

@@ -17,7 +17,7 @@ const DEMO = (function () {
   }
   function frame(dt) {
     if (!on || !D) return; const s = L[li], r = s.rate || 1, mid = t > D.t0 - .15 && t < D.t1 + .15; if (!held) { t += dt * (s.slow ? (mid ? s.slow : 1) : r); if (t >= D.end - .03) { t = D.end - .03; wait += dt; if (wait > (s.wait || .35)) next(o.loop1 ? li : null); } }
-    const ta = cl(t, 0, D.end - .03); CAM.at(c.n, ta, c.p, VIEW.aspect, C); VIEW.lift = o.lift || 0; VIEW.side = o.x || 0; VIEW.draw(ta, C, { ex: [.2, .2], flash: .05 }); if (o.hud) o.hud(ta, D);
+    const ta = cl(t, 0, D.end - .03); CAM.at(c.n, ta, c.p, VIEW.aspect, C); VIEW.lift = (o.lift || 0) + (c.n === 'chase' && o.hh > 5.2 ? .045 : 0); VIEW.side = o.x || 0; VIEW.draw(ta, C, { ex: [.2, .2], flash: .05 }); if (o.hud) o.hud(ta, D);
   }
   return { start, frame, next, angle, ANG, stop() { on = false; }, play() { on = true; }, seek(k) { if (D) t = cl(k, 0, 1) * (D.end - .03); }, get pos() { return D ? t / (D.end - .03) : 0; }, get span() { return D ? [D.t0 / D.end, D.t1 / D.end] : [0, 1]; }, set held(v) { held = v; wait = 0; }, get held() { return held; }, get on() { return on; }, get cfg() { return o; }, get shot() { return L[li]; }, get t() { return t; } };
 })();

@@ -69,11 +69,14 @@ function posFit(d, pos) {
 // ボール物理の定数は Google Research Football（GameplayFootball, Apache-2.0）の ball.cpp に合わせた
 const GRAV = 9.81, DRAG = 0.015, FRIC = 0.04, LFRIC = 1.6, BOUNCE = 0.62, LBOUNCE = 0.06, POST_R = 0.07 + 0.11, BAR_H = 2.44;
 // 芝の摩擦 dv/dt = -(FRIC v^2 + LFRIC) で、距離Dを転がって速さvfになる初速
-function rollSpeed(D, vf) { const k = 2 * FRIC; return Math.min(30, Math.sqrt(Math.max(0, ((FRIC * vf * vf + LFRIC) * Math.exp(k * D) - LFRIC) / FRIC))); }
+function rollSpeed(D, vf) { const k = 2 * FRIC; return Math.min(30, Math.sqrt(Math.max(0, ((FRIC * vf * vf + LFRIC) * dexp(k * D) - LFRIC) / FRIC))); }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const R = Math.random;
+// 乱数：試合ごとに種を持つ。同じ種・同じ選手・同じ声かけなら、いつどこで計算しても同じ試合になる。試合の外では、ふつうの乱数
+let RG = null;   // いま計算している試合の乱数（{ s: 種 }）
+const R = () => { if (!RG) return Math.random(); RG.s = RG.s + 0x6D2B79F5 | 0; let t = RG.s; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const newSeed = () => Math.random() * 4294967296 | 0;
 const hyp = (x, y, z) => Math.sqrt(x * x + y * y + (z === undefined ? 0 : z * z));   // Math.hypot より何倍も速い
-function gauss() { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function gauss() { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * dlog(u)) * dcos(2 * Math.PI * v); }
 
 // 並び順: GK, LB, CB, CB, RB, 中盤..., 前線...   [攻撃方向の深さ ax, 横位置 ay]
 const FORMS = {
@@ -115,9 +118,10 @@ function minute(m) {
   return Math.min(90, 45 + Math.floor((m.t - (m.h2 || MATCH_T / 2)) / MATCH_T * 90) + 1);
 }
 // 表示用の時計（アディショナルタイムは 45+2' のように）
+const half1 = m => m.half === 1 || m.h2 === undefined;   // 前半（終わりの笛から、後半のキックオフまでもふくむ）
 function clockText(m) {
-  const H = MATCH_T / 2, raw = m.half === 1 ? m.t / MATCH_T * 90 : 45 + (m.t - (m.h2 || H)) / MATCH_T * 90;
-  const cap = m.half === 1 ? 45 : 90;
+  const raw = half1(m) ? m.t / MATCH_T * 90 : 45 + (m.t - m.h2) / MATCH_T * 90;
+  const cap = half1(m) ? 45 : 90;
   return raw >= cap ? `${cap}+${Math.floor(raw - cap) + 1}'` : `${Math.floor(raw) + 1}'`;
 }
 function log(m, type, team, text) { m.events.push({ min: minute(m), T: m.T, type, team, text }); }
@@ -163,10 +167,11 @@ function giveSign(m, ti, plan) {
   m.sign[ti] = { plan, until: m.t + MATCH_T * (6 + me / 20) / 90, at: m.t };
   log(m, 'sign', ti, `監督の指示：${SIGNS[plan]}`); m.fx.push({ t: 'sign', team: ti, plan });
 }
-function makeMatch(tA, tB) {
+function makeMatch(tA, tB, seed) {
   FLIP = false;   // 前の試合の後半の向きを、持ちこさない
+  if (seed == null) seed = newSeed(); const g0 = RG, rg = RG = { s: seed | 0 };
   const m = { t: 0, score: [0, 0], events: [], goals: [], over: false, pause: 0, pending: null, half: 1, setPlay: null,
-    shots: [0, 0], ont: [0, 0], poss: [0, 0], teams: [tA, tB], tactic: [0, 0], cpu: [true, true], players: [], side: [[], []], fx: [], mv: [], T: 0 };
+    shots: [0, 0], ont: [0, 0], poss: [0, 0], teams: [tA, tB], tactic: [0, 0], cpu: [true, true], players: [], side: [[], []], fx: [], mv: [], T: 0, seed, rg };
   [tA, tB].forEach((T, ti) => {
     const F = FORMS[T.form];
     T.players.forEach((pl, i) => {
@@ -182,7 +187,7 @@ function makeMatch(tA, tB) {
   m.plan = [tA.plan || 'balance', tB.plan || 'balance'];
   m.ball = { x: PW / 2, y: PH / 2, z: 0, vz: 0, spinY: 0, vx: 0, vy: 0, owner: null, air: 0, airT: 0, last: 0, shot: null, pass: null, noTouch: null };
   setAce(m, 0); setAce(m, 1); kickoff(m, 0);
-  return m;
+  RG = g0; return m;
 }
 
 // 選手交代：1試合3人まで。入った選手は下がった選手の持ち場をそのまま引き継ぐ
@@ -194,7 +199,7 @@ function subIn(m, side, outP, d) {
     x: outP.x, y: outP.y, vx: 0, vy: 0, energy: 100, tcd: 0, dcd: 0, phase: R() * 6.28, dribT: null, cs: null, slideT: 0, downT: 0, sdx: 0, sdy: 0, num: d.num || 12, learned: d.learned, subT: m.t, duty: dutyOf({ ...d, pos: outP.pos }) };
   p.mref = m; p.foot = footOf(d); p.tech = Object.assign({}, techOf(d)); p.fav = favOf(d); p.koto = d.koto; p.read = d.read; p.age = d.age; p.traits = traitsOf(p); p.apt = aptOf(d, outP.pos); p.cond = d.cond || 0; p.lead = outP.lead;
   m.players[m.players.indexOf(outP)] = p; m.side[side][i] = p;
-  m.outs[side].push(outP); m.bench[side] = m.bench[side].filter(x => x !== d); m.subs[side]++; if (outP.ace) setAce(m, side, outP.fan ? '' : null);
+  m.outs[side].push(outP); m.bench[side] = m.bench[side].filter(x => x !== d); m.subs[side]++; if (outP.ace) setAce(m, side, outP.fan ? '' : null); if (m.fanN && m.fanN[side] === d.name) setFan(m, side, d.name);
   if (b.owner === outP) b.owner = null;
   if (b.lastP === outP) b.lastP = p;
   if (m.setPlay && m.setPlay.taker === outP) m.setPlay.taker = p;
@@ -471,18 +476,18 @@ function give(m, p) {
   if (m.setPlay && m.setPlay.taker !== p) { m.setPlay = null; m.wall = null; for (const q of m.players) q.cs = null; }
 }
 
-function step(m, dt) {
-  if (m.over) return;
+function step(m, dt) { if (m.over) return; const g = RG; RG = m.rg; step1(m, dt); RG = g; }
+function step1(m, dt) {
   m.T += dt;
   RAIN = !!m.rain; FLIP = !!m.flip; CHT = m.t;
   if (m.pause > 0) {
     m.pause -= dt; if (m.celeb) m.celeb.t += dt;
     for (const p of m.players) {
       if (p.off) { walkOff(p, dt); continue; }
-      if (p.downT > 0 || p.diveS) { p.downT = Math.max(0, (p.downT || 0) - dt); if (p.diveS) { p.diveS = null; p.downT = 1; } const f = Math.exp(-5 * dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; continue; }
+      if (p.downT > 0 || p.diveS) { p.downT = Math.max(0, (p.downT || 0) - dt); if (p.diveS) { p.diveS = null; p.downT = 1; } const f = dexp(-5 * dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; continue; }
       const g = celebGoal(m, p, dt); p.face = null;
       if (g) { const dx = g[0] - p.x, dy = g[1] - p.y, d = hyp(dx, dy), vv = Math.min(g[2], d * 2), k = Math.min(1, dt * 4); p.vx += ((d ? dx / d * vv : 0) - p.vx) * k; p.vy += ((d ? dy / d * vv : 0) - p.vy) * k; }
-      else { const f = Math.exp(-3.2 * dt); p.vx *= f; p.vy *= f; }
+      else { const f = dexp(-3.2 * dt); p.vx *= f; p.vy *= f; }
       p.x += p.vx * dt; p.y += p.vy * dt;
     }
     if (m.celeb) for (let i = 0; i < 22; i++) for (let j = i + 1; j < 22; j++) { const a = m.players[i], c = m.players[j]; if (a.off || c.off) continue; const dx = c.x - a.x, dy = c.y - a.y, d = hyp(dx, dy); if (d < .62 && d > .001) { const o = (.62 - d) / 2; a.x -= dx / d * o; a.y -= dy / d * o; c.x += dx / d * o; c.y += dy / d * o; } }
@@ -525,15 +530,15 @@ function canEnd(m) {
 // 得点のあと：決めた選手はコーナーへ走って喜び、仲間が集まり、相手はうなだれて戻る
 const CELEB = ['knee', 'plane', 'fist', 'sky', 'flex', 'thumb'];
 function celebGoal(m, p, dt) {
-  const C = m.celeb; if (!C) return null; const S = C.scorer, out = Math.atan2(C.cy < PH / 2 ? -1 : 1, C.cx > PW / 2 ? .5 : -.5);   // out：いちばん近いスタンドの方
+  const C = m.celeb; if (!C) return null; const S = C.scorer, out = datan2(C.cy < PH / 2 ? -1 : 1, C.cx > PW / 2 ? .5 : -.5);   // out：いちばん近いスタンドの方
   if (p === S) {
     p.lookF = C.on ? out : null;
     if (!C.on && (C.t > 1.5 || hyp(C.cx - p.x, C.cy - p.y) < 5)) { C.on = C.t; mv(m, p, 'gest', { ty: C.ty, dur: 3.4, jump: 1 }); }
-    if (C.on) { const q = C.t - C.on; if (C.ty === 'knee') return q < 1.1 ? [C.cx, C.cy, Math.max(.05, 6.5 * (1 - q / 1.1))] : [p.x, p.y, .01]; if (C.ty === 'plane') return [C.cx + Math.sin(C.t * 1.1) * 5, C.cy + (C.cy < PH / 2 ? 3 : -3), 4.4]; return [C.cx, C.cy, q < .8 ? 3 : .6]; }
+    if (C.on) { const q = C.t - C.on; if (C.ty === 'knee') return q < 1.1 ? [C.cx, C.cy, Math.max(.05, 6.5 * (1 - q / 1.1))] : [p.x, p.y, .01]; if (C.ty === 'plane') return [C.cx + dsin(C.t * 1.1) * 5, C.cy + (C.cy < PH / 2 ? 3 : -3), 4.4]; return [C.cx, C.cy, q < .8 ? 3 : .6]; }
     return [C.cx, C.cy, 6.8];
   }
   if (p.team === C.team && S && p.role !== 'GK') {
-    const d = hyp(p.x - S.x, p.y - S.y); if (d > 48) return null; p.lookF = d > 4 ? null : C.t > 4.6 ? out + (p.i % 5 - 2) * .12 : Math.atan2(S.y - p.y, S.x - p.x);   // まず輪になって、そのあと、そろってスタンドへ
+    const d = hyp(p.x - S.x, p.y - S.y); if (d > 48) return null; p.lookF = d > 4 ? null : C.t > 4.6 ? out + (p.i % 5 - 2) * .12 : datan2(S.y - p.y, S.x - p.x);   // まず輪になって、そのあと、そろってスタンドへ
     const k = d > .1 ? 1.05 / d : 0; if (!p.hugT && d < 1.9 && C.on && C.t - C.on > .7) { p.hugT = 1; mv(m, p, 'gest', { ty: 'hug', dur: 2.6, jump: 1 }); }
     return [S.x + (p.x - S.x) * k, S.y + (p.y - S.y) * k, d < 6 ? 4.5 : 6.4];
   }
@@ -584,8 +589,8 @@ const massOf = p => 42 + p.s.ph * 0.55 + (has(p, '強靭') ? 5 : 0);            
 // 慣性つきの移動：前への加速・ブレーキ・旋回それぞれに上限（全力疾走中は急に曲がれない）
 function moveBody(p, nvx, nvy, dt) {
   const f = fat(p), mr = 78 / massOf(p);
-  const aF = (2.4 + p.s.sp * 0.05) * f * Math.pow(mr, 0.45);
-  const aB = 8.5 * f, aL = (4.5 + p.s.te * 0.025 + p.s.sp * 0.03) * f * Math.pow(mr, 0.5);   // 軽い選手ほど小回りが利く
+  const aF = (2.4 + p.s.sp * 0.05) * f * dpow(mr, 0.45);
+  const aB = 8.5 * f, aL = (4.5 + p.s.te * 0.025 + p.s.sp * 0.03) * f * dpow(mr, 0.5);   // 軽い選手ほど小回りが利く
   const s0 = hyp(p.vx, p.vy);
   if (s0 < 0.6) { let dvx = nvx - p.vx, dvy = nvy - p.vy; const dv = hyp(dvx, dvy), mx = aF * 1.3 * dt; if (dv > mx) { dvx *= mx / dv; dvy *= mx / dv; } p.vx += dvx; p.vy += dvy; return; }
   const ux = p.vx / s0, uy = p.vy / s0, along = nvx * ux + nvy * uy;
@@ -601,8 +606,8 @@ function ballAt(b, t) {
 }
 function ballRoll(x, y, vx, vy, t) {
   const v = hyp(vx, vy); if (v < 0.05) return { x, y };
-  const k = Math.sqrt(FRIC * LFRIC), stopT = Math.atan(v * Math.sqrt(FRIC / LFRIC)) / k, tt = Math.min(t, stopT);
-  const d = Math.log(Math.cos(k * (stopT - tt)) / Math.cos(k * stopT)) / FRIC;   // dv/dt=-(FRIC v^2+LFRIC) の解析解
+  const k = Math.sqrt(FRIC * LFRIC), stopT = datan(v * Math.sqrt(FRIC / LFRIC)) / k, tt = Math.min(t, stopT);
+  const d = dlog(dcos(k * (stopT - tt)) / dcos(k * stopT)) / FRIC;   // dv/dt=-(FRIC v^2+LFRIC) の解析解
   return { x: x + vx / v * d, y: y + vy / v * d };
 }
 function interceptPoint(b, p, sp) {
@@ -625,7 +630,7 @@ function think(m, p, att, axX, axY) {
     const lineA = 1 - defLine(m, 1 - p.team);           // 相手最終ライン（自分の攻撃方向の座標）
     let best = null, bs = -1e9;
     const cands = [];
-    for (let i = 0; i < 9; i++) { const a = R() * Math.PI * 2, r = 3 + R() * 11; cands.push([axX + Math.cos(a) * r, axY + Math.sin(a) * r, 0]); }
+    for (let i = 0; i < 9; i++) { const a = R() * Math.PI * 2, r = 3 + R() * 11; cands.push([axX + dcos(a) * r, axY + dsin(a) * r, 0]); }
     cands.push([axX, axY, 0]);
     if (carrier && carrier.post && hyp(p.x - carrier.x, p.y - carrier.y) < 25 && p.role !== 'DF') {
       const back = L0(carrier.team) ? -1 : 1;
@@ -710,13 +715,13 @@ function aiMove(m, dt) {
   for (const p of m.players) {
     if (p.off) { walkOff(p, dt); continue; }
     let tx, ty, sp = maxSp(p); p.lookF = null;
-    if (p.downT > 0) { p.downT -= dt; const f = Math.exp(-5 * dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.tcd -= dt; continue; }
+    if (p.downT > 0) { p.downT -= dt; const f = dexp(-5 * dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.tcd -= dt; continue; }
     if (p === owner && p.skill) { skillBody(m, p, dt); p.tcd -= dt; p.energy = Math.max(0, p.energy - dt * .12); continue; }
     if (p.fool && foolBody(m, p, dt)) { p.tcd -= dt; continue; }
     if (p.diveS) {
       const D = p.diveS; D.t += dt;
-      if (D.t < D.react) { const f = Math.exp(-11 * dt); p.vx *= f; p.vy *= f; }
-      else if (D.t < D.react + D.dur) { const dy = D.ty - p.y; p.vy += (clamp(dy / 0.10, -D.spd, D.spd) - p.vy) * Math.min(1, dt * 16); p.vx *= Math.exp(-5 * dt); }
+      if (D.t < D.react) { const f = dexp(-11 * dt); p.vx *= f; p.vy *= f; }
+      else if (D.t < D.react + D.dur) { const dy = D.ty - p.y; p.vy += (clamp(dy / 0.10, -D.spd, D.spd) - p.vy) * Math.min(1, dt * 16); p.vx *= dexp(-5 * dt); }
       else { p.diveS = null; if (D.big) p.downT = 1.05; }
       p.x += p.vx * dt; p.y += p.vy * dt; p.tcd -= dt; continue;
     }
@@ -736,7 +741,7 @@ function aiMove(m, dt) {
       else if (p.post) {
         const d = p.post.d; p.post.t += dt;
         let ux = p.x - d.x, uy = p.y - d.y; const ul = hyp(ux, uy) || 1;
-        tx = d.x + ux / ul * 0.75; ty = d.y + uy / ul * 0.75; sp = 1.6; p.lookF = Math.atan2(uy, ux);
+        tx = d.x + ux / ul * 0.75; ty = d.y + uy / ul * 0.75; sp = 1.6; p.lookF = datan2(uy, ux);
       }
       else {
         const t = p.dribT || { x: goalX(p.team), y: PH / 2 }, dd = hyp(t.x - p.x, t.y - p.y) || 1;
@@ -756,7 +761,7 @@ function aiMove(m, dt) {
       const gx0 = toX(p.team, 0), opp = owner && owner.team !== p.team ? owner : null;
       const land = b.air > 0 && !b.shot ? { x: b.x + b.vx * b.air, y: b.y + b.vy * b.air } : null;
       const reachT = land ? hyp(land.x - p.x, land.y - p.y) / Math.max(1, sp) : 9;
-      if (m.setPlay && m.setPlay.type === 'pk' && m.setPlay.taker.team !== p.team && !b.shot) { tx = gx0 + dir * .3; ty = PH / 2 + Math.sin(m.T * 2.3) * .5; sp = 1.5; }   // PK：ゴールラインの上で、左右に小さく動いて待つ
+      if (m.setPlay && m.setPlay.type === 'pk' && m.setPlay.taker.team !== p.team && !b.shot) { tx = gx0 + dir * .3; ty = PH / 2 + dsin(m.T * 2.3) * .5; sp = 1.5; }   // PK：ゴールラインの上で、左右に小さく動いて待つ
       else if (!owner && !b.shot && b.air <= 0 && inBox && dG < closest + 1) { const ip = interceptPoint(b, p, sp); tx = ip.x; ty = ip.y; }
       else if (land && attA(p.team, land.x) < 0.12 && Math.abs(land.y - PH / 2) < 10 && reachT < b.air + 0.25 + st(p, 'me') / 400) { tx = land.x; ty = land.y; p.claim = true; }   // クロスに飛び出してキャッチ
       else if (b.shot && b.shot.team !== p.team) {   // シュートの前：コースに小刻みに合わせて構える
@@ -803,8 +808,8 @@ function aiMove(m, dt) {
       if (p.duty === 'b2b') ax += att ? 0.07 : -0.03;
       if (p.duty === 'over' && att) ax += 0.06;
       if (p.duty === 'sweep') ax += 0.01;
-      if (att && p.role === 'FW') ax += 0.04 * Math.sin(m.t * 0.5 + p.phase);
-      if (att && p.role === 'MF') ax += 0.025 * Math.sin(m.t * 0.4 + p.phase);
+      if (att && p.role === 'FW') ax += 0.04 * dsin(m.t * 0.5 + p.phase);
+      if (att && p.role === 'MF') ax += 0.025 * dsin(m.t * 0.4 + p.phase);
       if (p.role === 'DF') { ax = clamp(ax, 0.07, 0.6); if (!att) ax = Math.min(ax, Math.max(0.07, ba - 0.03)); }
       else if (p.role === 'MF') ax = clamp(ax, 0.14, 0.82);
       else ax = clamp(ax, 0.28, 0.9);
@@ -826,7 +831,7 @@ function aiMove(m, dt) {
       const dd = hyp(tx - p.x, ty - p.y);
       sp *= p.urgent ? 1 : dd > 12 ? 0.95 : dd > 5 ? 0.82 : 0.65;
     }
-    if (p.cs && p.cs.wall && (m.setPlay || m.restart)) p.lookF = Math.atan2(b.y - p.y, b.x - p.x);
+    if (p.cs && p.cs.wall && (m.setPlay || m.restart)) p.lookF = datan2(b.y - p.y, b.x - p.x);
     const dx = tx - p.x, dy = ty - p.y, d = hyp(dx, dy);
     const v = Math.min(sp, d * 2.5);
     const nvx = d > 0.01 ? dx / d * v : 0, nvy = d > 0.01 ? dy / d * v : 0;
@@ -852,7 +857,7 @@ function aiMove(m, dt) {
       a.vx -= jI / ma * nx; a.vy -= jI / ma * ny; c.vx += jI / mc * nx; c.vy += jI / mc * ny;
       if (a.team !== c.team && -vn > 2) {
         m.fx.push({ t: 'bump', a, c, v: -vn });
-        { const cr = Math.cos(Math.atan2(a.vy, a.vx)) * ny - Math.sin(Math.atan2(a.vy, a.vx)) * nx; if (-vn > 2.6 && hyp(a.vx, a.vy) > 3 && Math.abs(cr) > .5 && (a.bumpT || 0) < m.T && (c.bumpT || 0) < m.T) { a.bumpT = c.bumpT = m.T + 2.5; mv(m, a, 'gest', { ty: 'shoulder', dt: -.12, dur: .55, s: cr > 0 ? 1 : -1 }); mv(m, c, 'gest', { ty: 'shoulder', dt: -.12, dur: .55, s: cr > 0 ? -1 : 1 }); } }
+        { const cr = dcos(datan2(a.vy, a.vx)) * ny - dsin(datan2(a.vy, a.vx)) * nx; if (-vn > 2.6 && hyp(a.vx, a.vy) > 3 && Math.abs(cr) > .5 && (a.bumpT || 0) < m.T && (c.bumpT || 0) < m.T) { a.bumpT = c.bumpT = m.T + 2.5; mv(m, a, 'gest', { ty: 'shoulder', dt: -.12, dur: .55, s: cr > 0 ? 1 : -1 }); mv(m, c, 'gest', { ty: 'shoulder', dt: -.12, dur: .55, s: cr > 0 ? -1 : 1 }); } }
         const lo = ma < mc ? a : c, dvLo = jI / Math.min(ma, mc);
         if (owner && (owner === a || owner === c) && owner.role !== 'GK') {
           const hit = owner === a ? c : a, ov = hyp(owner.vx, owner.vy) || 1, rx = hit.x - owner.x, ry = hit.y - owner.y;
@@ -874,9 +879,9 @@ function fallP(m, p, hurt) { const D = hurt ? 2.6 : 1.95; p.downT = D - .45; p.s
 // セットプレーの助走：後ろに下がって待ち、蹴る時刻に合わせて走りこむ
 function runUp(m, p) {
   const P = m.setPlay, b = m.ball, T = P.type, gx = T === 'gk' ? PW / 2 : goalX(p.team);
-  if (T === 'ti') { p.lookF = Math.atan2(PH / 2 - p.y, (gx - p.x) * .35); return [p.x, p.y, 1]; }
+  if (T === 'ti') { p.lookF = datan2(PH / 2 - p.y, (gx - p.x) * .35); return [p.x, p.y, 1]; }
   const gy = T === 'corner' || T === 'pk' || T === 'fkd' || T === 'gk' ? PH / 2 : p.y + (gx - b.x) * 0, dx = gx - b.x, dy = gy - b.y, dl = hyp(dx, dy) || 1, big = T === 'pk' ? 3.2 : T === 'fkd' ? 3.0 : T === 'fk' || T === 'ifk' ? 1.5 : 2.4, sd = -(p.foot || 1);
-  const fx = dx / dl, fy = dy / dl, lx = -fy * sd, ly = fx * sd; p.lookF = P.go ? null : Math.atan2(b.y - p.y, b.x - p.x);
+  const fx = dx / dl, fy = dy / dl, lx = -fy * sd, ly = fx * sd; p.lookF = P.go ? null : datan2(b.y - p.y, b.x - p.x);
   if (!P.go) return [clamp(b.x - fx * big + lx * big * .5, -1.4, PW + 1.4), clamp(b.y - fy * big + ly * big * .5, -1.4, PH + 1.4), 2.8];
   return [b.x + fx * .7 + lx * .30, b.y + fy * .7 + ly * .30, T === 'pk' ? 4.8 : T === 'fk' || T === 'ifk' ? 4.2 : 5.6];
 }
@@ -903,7 +908,7 @@ function tackles(m, dt) {
     const ap = st(o, 'kp') * 0.45 + st(o, 'ph') * 0.35 + st(o, 'me') * 0.2;                        // 守る側はキープ
     let pr = clamp((has(p, '闘志') ? 0.2 : 0.14) + exposure * 0.5 + (dp - ap) / 90 + (massOf(p) - massOf(o)) / 120 + (p.forceTackle ? 0.12 : 0), 0.04, 0.88) * angK;
     if (o.post || o.shield) pr *= clamp(0.4 + (massOf(p) - massOf(o)) / 50 + (p.s.ph - o.s.ph) / 140, 0.12, 0.85);
-    p.forceTackle = false; const won = R() < pr, td = Math.atan2(b.y - p.y, b.x - p.x);
+    p.forceTackle = false; const won = R() < pr, td = datan2(b.y - p.y, b.x - p.x);
     m.fx.push({ t: 'tackleTry', p, o }); mv(m, p, 'tackle', { ft: R() < .5 ? 1 : -1, hit: won ? 1 : 0, dir: td });
     if (won) {
       m.fx.push({ t: 'steal', p, o }); tally(o, 'lost'); endDuel(o);
@@ -998,7 +1003,7 @@ function segDist(px, py, ax, ay, bx, by) {
 
 function bestPass(m, p) {
   let best = null;
-  const opp = m.side[1 - p.team], pa = attA(p.team, p.x), vb = hyp(p.vx, p.vy), hb = Math.atan2(p.vy, p.vx);
+  const opp = m.side[1 - p.team], pa = attA(p.team, p.x), vb = hyp(p.vx, p.vy), hb = datan2(p.vy, p.vx);
   for (const q of m.side[p.team]) {
     if (q === p) continue;
     const pd = hyp(q.x - p.x, q.y - p.y);
@@ -1022,7 +1027,7 @@ function bestPass(m, p) {
     if (p.duty === 'play' || p.duty === 'build' || p.duty === 'sweep') score += prog * 12 + (lofted ? 2 : 0);
     if (q.duty === 'post' && qa > 0.6) score += 3;
     if (q.wasRun && qa > pa && !isOffside(m, q, p.x)) score += q.duty === 'run' ? 6 : 3;   // 裏へ走り込んだ味方にスルーパス
-    if (vb > 1) { const r = Math.abs(angd(Math.atan2(q.y - p.y, q.x - p.x), hb)); if (r > 2.2) score -= 7 * (1.15 - p.s.te / 130); }   // 走っている向きと逆へは出しにくい（うまい選手はかかとで）
+    if (vb > 1) { const r = Math.abs(angd(datan2(q.y - p.y, q.x - p.x), hb)); if (r > 2.2) score -= 7 * (1.15 - p.s.te / 130); }   // 走っている向きと逆へは出しにくい（うまい選手はかかとで）
     score += R() * 4;
     if (!best || score > best.score) best = { q, score, lofted };
   }
@@ -1047,8 +1052,8 @@ function kickBall(m, p, tx, ty, lofted, pass, how) {
     const T = how.T || 0.6 + D * 0.035; b.vx = dx / T; b.vy = dy / T; b.air = T; b.airT = T; b.endH = how.endH != null ? how.endH : pass && pass.cross ? 2.25 : near < 5 || R() < .3 ? 2.0 + R() * .3 : 0.9; b.vz = (b.endH - b.z) / T + 0.5 * GRAV * T;
   }
   else { const v0 = Math.min(30, rollSpeed(D, how.vEnd || 5.5) * (how.k || 1)); b.vx = dx / D * v0; b.vy = dy / D * v0; b.air = 0; b.vz = D > 22 ? 1.4 : 0; if (hands) b.z = .25; }
-  kfx.v = Math.hypot(b.vx, b.vy, b.vz);   // 音の大きさはボールの速さで決める
-  if (hands && !punt) mv(m, p, 'toss', { ty: lofted ? 'throw' : 'roll', dir: Math.atan2(dy, dx) });
+  kfx.v = dhypot(b.vx, b.vy, b.vz);   // 音の大きさはボールの速さで決める
+  if (hands && !punt) mv(m, p, 'toss', { ty: lofted ? 'throw' : 'roll', dir: datan2(dy, dx) });
   else kickMv(m, p, dx, dy, { pw: how.pw != null ? how.pw : lofted ? clamp(.45 + D / 70, .5, .95) : clamp(D / 42, .16, .8), ty: how.ty || (lofted ? (pass && pass.cross ? 'in' : 'lob') : null), z: punt ? .55 : null });
   return kfx;
 }
@@ -1090,7 +1095,7 @@ function throwOut(m, p) {
   let q = null, bs = -1e9; for (const c of m.side[p.team]) { if (c === p || c.off || c.role === 'GK') continue; const d = hyp(c.x - p.x, c.y - p.y); if (d < 3.5 || d > 21) continue; const s = spaceAt(m, p, c.x, c.y) * 1.2 - Math.abs(d - 10) * .25 + (attA(p.team, c.x) - attA(p.team, p.x)) * 14 + R() * 3; if (s > bs) { bs = s; q = c; } }
   if (!q) { let bd = 1e9; for (const c of m.side[p.team]) if (c !== p && !c.off && c.role !== 'GK') { const d = hyp(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; q = c; } } }
   const b = m.ball, D0 = hyp(q.x - b.x, q.y - b.y), T = .42 + D0 * .042, tx = clamp(q.x + q.vx * T * .8, 1, PW - 1), ty = clamp(q.y + q.vy * T * .8, 1, PH - 1), dx = tx - b.x, dy = ty - b.y, D = Math.max(1, hyp(dx, dy)), k = Math.min(1, 24 / D);
-  b.owner = null; b.last = p.team; b.lastP = p; b.pass = { team: p.team, to: q }; b.noTouch = { p, t: .5 }; m.setPlay = null; for (const x of m.players) x.cs = null; b.air = T; b.airT = T; b.endH = .55; b.vx = dx * k / T; b.vy = dy * k / T; b.vz = (b.endH - b.z) / T + .5 * GRAV * T; m.fx.push({ t: 'throw', p }); mv(m, p, 'toss', { ty: 'ti', pre: 1.15, dir: Math.atan2(dy, dx) });
+  b.owner = null; b.last = p.team; b.lastP = p; b.pass = { team: p.team, to: q }; b.noTouch = { p, t: .5 }; m.setPlay = null; for (const x of m.players) x.cs = null; b.air = T; b.airT = T; b.endH = .55; b.vx = dx * k / T; b.vy = dy * k / T; b.vz = (b.endH - b.z) / T + .5 * GRAV * T; m.fx.push({ t: 'throw', p }); mv(m, p, 'toss', { ty: 'ti', pre: 1.15, dir: datan2(dy, dx) });
 }
 
 function shoot(m, p, header, opt) {
@@ -1157,8 +1162,8 @@ function shoot(m, p, header, opt) {
     b.shot.fk = true;
   }
   if (opt && opt.fk && m.wall) { const tw = 9.15 / Math.max(1, hyp(b.vx, b.vy)); for (const q of m.wall.ps) mv(m, q, 'gest', { ty: 'wall', dt: -1.5, dur: 1.5 + tw + .55, jdt: tw * .9 + (R() - .5) * .08 }); }
-  m.fx.push({ t: header ? 'header' : 'kick', p, dx, dy, power: 1, shot: true, v: Math.hypot(b.vx, b.vy, b.vz) });
-  { const sdir = Math.atan2(dy, dx), nm = style === 'dive' ? 'ダイビングヘッド' : style === 'bike' ? 'オーバーヘッドキック' : style === 'volley' ? 'ボレーシュート' : style === 'lob' ? 'ループシュート' : fk ? '直接フリーキック' : style === 'curl' ? 'コントロールカーブ' : style === 'lace' && d > 23 ? 'ロングシュート' : style === 'lace' && d > 16 ? 'ミドルシュート' : style === 'toe' ? 'トーキック' : opt && opt.first ? 'ダイレクトシュート' : null; b.shot.name = nm;
+  m.fx.push({ t: header ? 'header' : 'kick', p, dx, dy, power: 1, shot: true, v: dhypot(b.vx, b.vy, b.vz) });
+  { const sdir = datan2(dy, dx), nm = style === 'dive' ? 'ダイビングヘッド' : style === 'bike' ? 'オーバーヘッドキック' : style === 'volley' ? 'ボレーシュート' : style === 'lob' ? 'ループシュート' : fk ? '直接フリーキック' : style === 'curl' ? 'コントロールカーブ' : style === 'lace' && d > 23 ? 'ロングシュート' : style === 'lace' && d > 16 ? 'ミドルシュート' : style === 'toe' ? 'トーキック' : opt && opt.first ? 'ダイレクトシュート' : null; b.shot.name = nm;
     if (style === 'head' || style === 'dive') mv(m, p, 'head', { z: b.z, ty: style === 'dive' ? 'dive' : 'jump', dir: sdir });
     else if (style === 'bike') { mv(m, p, 'acro', { ty: 'bike', ft: kf, z: b.z }); p.downT = 1.35; }
     else { mv(m, p, 'kick', { ft: opt && opt.ft || kf, ty: style === 'curl' ? 'in' : style === 'volley' ? 'volley' : style, dir: sdir, pw: style === 'lob' ? .45 : style === 'toe' ? .6 : style === 'in' ? .72 : style === 'curl' ? .8 : 1, z: b.z }); if (style === 'volley') mv(m, p, 'acro', { ty: 'side', big: 1, ft: kf, z: b.z }); }
@@ -1191,7 +1196,7 @@ function airCut(m, dt) {
     if (hyp(p.x - b.x, p.y - b.y) > 0.9) continue;
     const reach = 1.95 + st(p, 'ju') / 100 * .75;   // 頭が届く高さ：ふつうの選手で2.4m、跳躍の名手で2.7m
     if (b.z > reach || b.z < 1.4) continue; b.cutTried.add(p);
-    if (R() > 0.75 * Math.pow(st(p, 'ju') / 100, 2) * (has(p, '跳躍') ? 1.3 : 1)) continue;
+    if (R() > 0.75 * dpow(st(p, 'ju') / 100, 2) * (has(p, '跳躍') ? 1.3 : 1)) continue;
     m.fx.push({ t: 'jump', p }); m.fx.push({ t: 'header', p }); mv(m, p, 'head', { z: b.z, ty: 'jump' });
     if (has(p, '天空')) traitFx(m, p, '天空', 20);
     const out = L0(p.team) ? 1 : -1;
@@ -1209,7 +1214,7 @@ function landing(m) {
   let tot = 0;
   const w = c.map(p => {
     const d = hyp(p.x - b.x, p.y - b.y);
-    let x = z > 1.4 ? Math.pow((st(p, 'ju') * 0.65 + st(p, 'ph') * 0.35) / 100, 5) * (1.2 - d / 2.6) : Math.pow((st(p, 'sp') * .4 + st(p, 'me') * .3 + st(p, 'tr') * .3) / 100, 3) * (1.2 - d / 2.2) * (p.team === atk ? 1.5 : 1);
+    let x = z > 1.4 ? dpow((st(p, 'ju') * 0.65 + st(p, 'ph') * 0.35) / 100, 5) * (1.2 - d / 2.6) : dpow((st(p, 'sp') * .4 + st(p, 'me') * .3 + st(p, 'tr') * .3) / 100, 3) * (1.2 - d / 2.2) * (p.team === atk ? 1.5 : 1);
     if (gkHands(p)) x *= p.claim ? 3.4 : 2.0;
     if (p.duty === 'stop') x *= 1.25;
     if (planOf(m, p.team) === 'wide' && p.team === atk && p.role !== 'GK') x *= 1.35;
@@ -1225,7 +1230,7 @@ function landing(m) {
   if (win.role === 'GK') {
     mv(m, win, 'dive', { dt: -.42, dtc: 0, x: b.x, y: b.y, z, res: rival && R() < .4 ? 'parry' : 'catch' });
     if (rival && R() < .38) {   // 混みあった中では、こぶしで弾く
-      const a = (R() - .5) * 1.5, v = 10 + R() * 4; b.owner = null; b.pass = null; b.last = win.team; b.lastP = win; b.noTouch = { p: win, t: .4 }; b.vx = away * Math.cos(a) * v; b.vy = Math.sin(a) * v; b.vz = 3.5 + R() * 2; m.fx.push({ t: 'punch', p: win }); log(m, 'save', win.team, `${win.name}がパンチングで逃れた`); return;
+      const a = (R() - .5) * 1.5, v = 10 + R() * 4; b.owner = null; b.pass = null; b.last = win.team; b.lastP = win; b.noTouch = { p: win, t: .4 }; b.vx = away * dcos(a) * v; b.vy = dsin(a) * v; b.vz = 3.5 + R() * 2; m.fx.push({ t: 'punch', p: win }); log(m, 'save', win.team, `${win.name}がパンチングで逃れた`); return;
     }
     give(m, win); m.fx.push({ t: 'catch', p: win }); if (c.length > 1) tally(win, 'air'); if (cross) log(m, 'save', win.team, `${win.name}がクロスをつかんだ`); return;
   }
@@ -1240,8 +1245,8 @@ function landing(m) {
   if (z > 1.4 && win.team !== atk) {          // 守備側のヘディング：ゴールから遠ざけるクリア
     const ang = (R() - 0.5) * 1.4, v = 9 + st(win, 'ju') * 0.06;
     b.owner = null; b.pass = null; b.last = win.team; b.lastP = win; b.headed = true; b.noTouch = { p: win, t: 0.25 };
-    b.vx = away * Math.cos(ang) * v; b.vy = Math.sin(ang) * v; b.vz = 3 + R() * 3;
-    m.fx.push({ t: 'jump', p: win }); m.fx.push({ t: 'header', p: win, dx: b.vx, dy: b.vy, power: .5 }); mv(m, win, 'head', { z, ty: 'jump', dir: Math.atan2(b.vy, b.vx) });
+    b.vx = away * dcos(ang) * v; b.vy = dsin(ang) * v; b.vz = 3 + R() * 3;
+    m.fx.push({ t: 'jump', p: win }); m.fx.push({ t: 'header', p: win, dx: b.vx, dy: b.vy, power: .5 }); mv(m, win, 'head', { z, ty: 'jump', dir: datan2(b.vy, b.vx) });
     if (rival) tally(win, 'air'); if (cross && R() < .5) log(m, 'cut', win.team, `${win.name}が頭でクリア`); return;
   }
   if (z > 1.4 && (rival || wa > .45) && R() < 0.5 + win.s.ju / 400) {
@@ -1251,7 +1256,7 @@ function landing(m) {
       const tx = q.x + q.vx * 0.8, ty = q.y + q.vy * 0.8, dx = tx - b.x, dy = ty - b.y, D = hyp(dx, dy) || 1, T = 0.35 + D * 0.045;
       b.owner = null; b.last = win.team; b.lastP = win; b.headed = true; b.noTouch = { p: win, t: 0.25 }; b.pass = { team: win.team, to: q };
       b.vx = dx / T; b.vy = dy / T; b.vz = (0.3 - b.z) / T + 0.5 * GRAV * T; b.air = T; b.airT = T; b.endH = 0.3;
-      m.fx.push({ t: 'jump', p: win }); m.fx.push({ t: 'header', p: win, dx, dy, power: .4 }); mv(m, win, 'head', { z, ty: rival || z > 1.8 ? 'jump' : 'stand', dir: Math.atan2(dy, dx) }); if (rival) tally(win, 'air');
+      m.fx.push({ t: 'jump', p: win }); m.fx.push({ t: 'header', p: win, dx, dy, power: .4 }); mv(m, win, 'head', { z, ty: rival || z > 1.8 ? 'jump' : 'stand', dir: datan2(dy, dx) }); if (rival) tally(win, 'air');
       log(m, 'postplay', win.team, `${win.name}が頭で${q.name}へ落とす`); return;
     }
   }
@@ -1425,7 +1430,7 @@ function restartBall(m, dt) {
   const r = m.restart, b = m.ball;
   r.t += dt;
   if (!r.placed) {   // 外へ転がっていくボール
-    b.x += b.vx * dt; b.y += b.vy * dt; const f = Math.exp(-2.5 * dt); b.vx *= f; b.vy *= f;
+    b.x += b.vx * dt; b.y += b.vy * dt; const f = dexp(-2.5 * dt); b.vx *= f; b.vy *= f;
     if (b.z > 0 || b.vz > 0) { b.vz -= GRAV * dt; b.z = Math.max(0, b.z + b.vz * dt); if (b.z === 0) b.vz = Math.abs(b.vz) > 2 ? -b.vz * 0.4 : 0; }
     if (r.t > 0.9) { r.placed = true; b.x = r.sx; b.y = r.sy; b.z = 0; b.vx = b.vy = b.vz = 0; }
     return;
@@ -1466,7 +1471,7 @@ function throwIn(m, team, x, y, tk) {
   let best = tk || null, bd = 1e9;
   if (!best) for (const p of m.side[team]) { if (p.role === 'GK' || p.off) continue; const d = hyp(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
   const b = m.ball; if (hyp(best.x - x, best.y - y) > 1.2) { best.x = x; best.y = y; best.vx = best.vy = 0; }
-  m.setPlay = { type: 'ti', taker: best, team }; give(m, best); best.dcd = 1.05; best.post = null; best.face = Math.atan2(b.y - best.y, b.x - best.x);
+  m.setPlay = { type: 'ti', taker: best, team }; give(m, best); best.dcd = 1.05; best.post = null; best.face = datan2(b.y - best.y, b.x - best.x);
 }
 
 // ネット：奥（上0.6m〜下2.2mの斜め）・横・天井。網が勢いを吸収し、ボールは落ちて転がる
@@ -1523,7 +1528,7 @@ function ballStep(m, dt) {
   if (P0 && b.owner === P0.taker) {
     if (P0.type === 'ti') {   // スローイン：頭の上に構え、後ろへ引いて投げる
       const o = b.owner, d = -o.dcd, q = v => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v), bk = q((d + .42) / .26) * (1 - q((d + .14) / .14)), g = q((d + .14) / .16), f = (.16 + (-.36) * bk) * (1 - g) + .62 * g, h = (1.85 + .06 * bk) * (1 - g) + 1.61 * g;
-      o.face = (o.face == null ? o.lookF || 0 : o.face); if (o.lookF != null) o.face += clamp(angd(o.lookF, o.face), -6 * dt, 6 * dt); const k = 1 - Math.exp(-(d < -.75 ? 9 : 40) * dt), tx = o.x + Math.cos(o.face) * f, ty = o.y + Math.sin(o.face) * f;
+      o.face = (o.face == null ? o.lookF || 0 : o.face); if (o.lookF != null) o.face += clamp(angd(o.lookF, o.face), -6 * dt, 6 * dt); const k = 1 - dexp(-(d < -.75 ? 9 : 40) * dt), tx = o.x + dcos(o.face) * f, ty = o.y + dsin(o.face) * f;
       b.vx = b.vy = b.vz = 0; b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; b.z += (h - .11 - b.z) * k; return;
     }
     b.vx = b.vy = b.vz = 0; b.z = 0; return;
@@ -1532,7 +1537,7 @@ function ballStep(m, dt) {
     if (b.owner.lie > 0) { const o = b.owner; o.lie -= dt; if (o.lie > .42) { b.vx = b.vy = b.vz = 0; b.x = o.x + o.hx; b.y = o.y + o.hy; b.z += (.16 - b.z) * Math.min(1, dt * 9); return; } }
     if (b.owner.punt) { const o = b.owner, P = o.punt, f = L0(o.team) ? 1 : -1; P.t -= dt; const q = .33 - P.t; b.vx = b.vy = 0; b.x += (o.x + f * .62 - b.x) * Math.min(1, dt * 16); b.y += (o.y + (o.foot || 1) * f * .12 - b.y) * Math.min(1, dt * 10); b.z = Math.max(.2, 1.0 - 4.9 * q * q); if (o.holdEv) { o.holdEv.t1 = m.T; o.holdEv = null; } if (P.t <= 0) { o.punt = null; passTo(m, o, P.q, true); } return; }
     const o = b.owner, sp = hyp(o.vx, o.vy); let fx = L0(o.team) ? 1 : -1, fy = 0; if (sp > 0.3) { fx = o.vx / sp; fy = o.vy / sp; }
-    const k = 1 - Math.exp(-14 * dt), hx = o.x + fx * 0.35, hy = o.y + fy * 0.35;
+    const k = 1 - dexp(-14 * dt), hx = o.x + fx * 0.35, hy = o.y + fy * 0.35;
     b.vx = (hx - b.x) * k / dt; b.vy = (hy - b.y) * k / dt; b.x += (hx - b.x) * k; b.y += (hy - b.y) * k; b.z += (1.0 - b.z) * k; b.vz = 0;
     return;
   }
@@ -1588,7 +1593,7 @@ function ballStep(m, dt) {
         b.shot.tested.add(q);
         if (R() < 0.5 + q.s.ph / 400) {
           const sp0 = hyp(b.vx, b.vy), keep = 0.25 + R() * 0.35, ang = (R() - 0.5) * 2.4;
-          const nvx = b.vx * keep, nvy = b.vy * keep; b.vx = nvx * Math.cos(ang) - nvy * Math.sin(ang); b.vy = nvx * Math.sin(ang) + nvy * Math.cos(ang); b.vz = 1 + R() * 4;
+          const nvx = b.vx * keep, nvy = b.vy * keep; b.vx = nvx * dcos(ang) - nvy * dsin(ang); b.vy = nvx * dsin(ang) + nvy * dcos(ang); b.vz = 1 + R() * 4;
           mv(m, q, 'react', { ty: 'block', dt: -.2, dur: .8, s: R() < .5 ? 1 : -1 }); tally(q, 'tk'); log(m, 'block', q.team, `${q.name}がシュートをブロック`); m.fx.push({ t: 'bump', a: q, c: q, v: sp0 / 5 }); m.fx.push({ t: 'block', p: q });
           b.shot = null; b.spinY = 0; b.last = q.team; b.lastP = q; return;
         }
@@ -1652,7 +1657,7 @@ function ballStep(m, dt) {
       else if (p.team === b.pass.team) rate = 8;
       else rate = 1.2 + st(p, 'tkl') / 40 + st(p, 'sp') / 80;   // パスカットはタックル
     } else rate = spd < 7 ? 40 : 4 + st(p, 'tr') / 20;          // 速いボールを止めるのはトラップ
-    if (R() < 1 - Math.exp(-rate * dt) && d < wd) { wd = d; win = p; }
+    if (R() < 1 - dexp(-rate * dt) && d < wd) { wd = d; win = p; }
   }
   if (win && b.pass && b.pass.off && win === b.pass.to) {
     tally(win, 'offs');
@@ -1667,10 +1672,10 @@ function ballStep(m, dt) {
       if (b.pass && b.pass.cross) tally(b.lastP, 'crossBad'); else if (b.airT > 0) tally(b.lastP, 'longCut'); else tally(b.lastP, 'pl');
       if (b.pass && b.pass.to && b.pass.to.wasRun) tally(b.pass.to, 'runCut');
     }
-    const P = b.pass, vin = Math.hypot(b.vx, b.vy, b.vz || 0), dist = hyp(b.x - win.x, b.y - win.y), first = P && P.first && win.team === P.team && attA(win.team, win.x) > .8 && Math.abs(win.y - PH / 2) < 15;
+    const P = b.pass, vin = dhypot(b.vx, b.vy, b.vz || 0), dist = hyp(b.x - win.x, b.y - win.y), first = P && P.first && win.team === P.team && attA(win.team, win.x) > .8 && Math.abs(win.y - PH / 2) < 15;
     if (win.role === 'GK') { if (dist > .75 || b.z > 1.6) mv(m, win, 'dive', { dt: -.24, dtc: 0, x: b.x, y: b.y, z: Math.max(.15, b.z), res: 'catch' }); give(m, win); if (!win.feet && dist > .75 && b.z < 1.3) gkDown(win, b); if (win.feet) { b.vx *= .15; b.vy *= .15; trapMv(m, win, vin); } if (cut) tally(win, 'tk'); return; }
     if (first && R() < .88) { win.astFrom = b.lastP; tally(b.lastP, 'ps'); b.owner = null; b.lastP = win; shoot(m, win, false, { first: 1, style: vin > 12 ? 'in' : R() < .6 ? 'lace' : 'in' }); return; }
-    if (cut && dist > .8) mv(m, win, 'tackle', { ft: win.foot, hit: 1, dir: Math.atan2(b.y - win.y, b.x - win.x) });
+    if (cut && dist > .8) mv(m, win, 'tackle', { ft: win.foot, hit: 1, dir: datan2(b.y - win.y, b.x - win.x) });
     give(m, win);
     if (!cut && b.z < .5) {
       if (win.ret && win.ret.p.run12 && R() < .9) { const q = win.ret.p; win.ret = null; if (!isOffside(m, q, win.x)) { win.ret2 = true; passTo(m, win, q, false); q.run12 = null; q.wasRun = true; m.fx.push({ t: 'onetouch', p: win }); return; } }
@@ -1764,12 +1769,12 @@ function dribbleTouch(m, o, dt) {
   const te = st(o, 'kp') / 100, pres = pressureOn(m, o);   // ドリブルのタッチはキープ
   if (has(o, '軽業') && sp > 5 && bs > 1 && (b.vx * dx + b.vy * dy) / bs < 0.2 && pres > 0) traitFx(m, o, '軽業', 25);
   let push;
-  if (hyp(dx, dy) < 0.1) { b.vx *= 0.3; b.vy *= 0.3; o.touchCd = 0.25; mv(m, o, 'touch', { ft: o.foot, r: 0, dir: Math.atan2(fy, fx) }); return; }   // 足の裏で止める
+  if (hyp(dx, dy) < 0.1) { b.vx *= 0.3; b.vy *= 0.3; o.touchCd = 0.25; mv(m, o, 'touch', { ft: o.foot, r: 0, dir: datan2(fy, fx) }); return; }   // 足の裏で止める
   push = sp < 1.5 ? sp + 0.5 : sp * 1.02 + 0.25 + (1 - te) * 1.5;
   const err = gauss() * (1.05 - te) * 0.2 * (1 + pres * 0.35);
-  const ang = Math.atan2(dy, dx) + err;
-  b.vx = Math.cos(ang) * push; b.vy = Math.sin(ang) * push; b.vz = 0; b.z = 0;
-  o.touchCd = 0.2 + (1 - te) * 0.12; mv(m, o, 'touch', { ft: o.foot, r: angd(ang, Math.atan2(fy, fx)), dir: ang });
+  const ang = datan2(dy, dx) + err;
+  b.vx = dcos(ang) * push; b.vy = dsin(ang) * push; b.vz = 0; b.z = 0;
+  o.touchCd = 0.2 + (1 - te) * 0.12; mv(m, o, 'touch', { ft: o.foot, r: angd(ang, datan2(fy, fx)), dir: ang });
   if (sp > 1.2) m.fx.push({ t: 'touch', p: o, soft: true });   // ドリブルのタッチ（音はごく小さく）
 }
 function segX(ax, ay, bx, by, cx, cy, dx, dy) {

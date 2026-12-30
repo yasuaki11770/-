@@ -4,7 +4,7 @@
 import pathlib
 d = pathlib.Path(__file__).parent
 s = d / 'src'
-JS = ['data', 'asset', 'timeline', 'skills', 'human', 'motion', 'engine', 'play', 'grow', 'league', 'cards', 'sound',
+JS = ['data', 'dmath', 'asset', 'timeline', 'skills', 'human', 'motion', 'engine', 'play', 'grow', 'league', 'store', 'cards', 'sound',
       'rec', 'stage', 'view', 'cam', 'show', 'talk', 'lab', 'watch', 'zukan', 'main']
 THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 rd = lambda f: (s / f).read_text(encoding='utf-8').rstrip('\n')

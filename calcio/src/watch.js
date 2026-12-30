@@ -6,7 +6,7 @@ const ico = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
 const stars = n => `<span class="stars" aria-label="むずかしさ ${n}">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 const WATCH = (function () {
   const $s = q => $('#stage').querySelector(q), H0 = {}, cl = TL.cl; let E = null;
-  const TQ = [], CALM = /^(tv|tvt|up|spider|rail|plan)$/; let on = false, S3 = null, m = null, fix = null, my = -1, X = null, o = {}, state = 'off', uiT = 0, dg = 0, cheers = 3, pop = '', res = null, seekK = null, T0 = {}, lastHud = '', trained = {}, spk = {}, crowdT = 0, talkK = -1, subSel = null, pend = [], reelK = '', Qz = null, tipN = 0, om = null;
+  const TQ = [], CALM = /^(tv|tvt|up|spider|rail|plan)$/; let on = false, S3 = null, m = null, fix = null, my = -1, X = null, o = {}, state = 'off', uiT = 0, dg = 0, cheers = 3, pop = '', res = null, seekK = null, T0 = {}, lastHud = '', trained = {}, spk = {}, crowdT = 0, talkK = -1, subSel = null, pend = [], reelK = '', Qz = null, tipN = 0, om = null, keepOn = false, keepT = 0, L0t = null;
   const OPT = () => (S.opt = Object.assign({ snd: 1, vo: 1, cap: 1, tag: 1, q: 'auto', view: 'full' }, S.opt));
 
   function els() {
@@ -14,19 +14,38 @@ const WATCH = (function () {
     E.st.addEventListener('click', e => { if (e.target.closest('button,.panel,.pop')) return; if (pop) return openPop(''); if (state === 'live') wake(uiT <= 0); }); E.st.addEventListener('mousemove', () => wake(true)); return E;
   }
   /* ---------- はじめる ---------- */
-  // cfg: {fix:[ホーム,アウェイ], ex:親善, me:自分のチーム, view:'full'|'digest'|'result', rain, mode:'night'…, done}
+  // cfg: {fix:[ホーム,アウェイ], ex:親善, me:自分のチーム, view:'full'|'digest'|'result', rain, mode:'night'…, live:前に途中まで見た試合, seed:同じ試合を見なおす時の種, done}
   function start(cfg) {
-    els(); o = cfg; fix = cfg.fix; const op = OPT(), me = cfg.me == null ? S.my : cfg.me, [h, a] = fix; my = h === me ? 0 : a === me ? 1 : -1; if (!cfg.ex) trainAuto();
-    m = makeMatch(S.teams[h], S.teams[a]); m.ex = !!cfg.ex; m.final = !cfg.ex && finalPending(); m.rain = !!cfg.rain; m.cpu = [my !== 0, my !== 1]; m.asub = true; const bo = DIFFS[S.diff ?? 1][1]; if (bo && my >= 0) m.players.forEach(p => { if (p.team !== my) p.boost = (p.boost || 0) + bo; });
-    if (!cfg.ex && S.rival) fix.forEach((ti, sd) => { const r = S.rival[ti]; if (r && r.t === fix[1 - sd]) { m.derby = true; if (ti !== me) m.side[sd].forEach(p => { p.boost = (p.boost || 0) + 2; }); } });
-    const F = my >= 0 ? fanOf(me) : null, fp = F && setFan(m, my, F.name); const mu = my >= 0 ? matchup(me, fix[1 - my]) : null;
+    els(); o = cfg; fix = cfg.fix; const op = OPT(), me = cfg.me == null ? S.my : cfg.me, [h, a] = fix; my = h === me ? 0 : a === me ? 1 : -1; L0t = cfg.live || null; if (!cfg.ex && !L0t) trainAuto();
+    // キックオフの時の選手と種を控えておく。これと、声援や指示の記録があれば、同じ試合をいつでも作りなおせる
+    const mu0 = !L0t && my >= 0 ? matchup(me, fix[1 - my]) : null, A = L0t ? L0t.a : { fix, me, ex: !!cfg.ex, wk: weekKey(), fin: !cfg.ex && finalPending(), rain: !!cfg.rain, mode: cfg.mode || 'night', seed: cfg.seed ?? newSeed(), T: JSON.stringify([S.teams[h], S.teams[a]]), bo: my >= 0 ? DIFFS[S.diff ?? 1][1] : 0, rv: fix.map((ti, sd) => { const r = !cfg.ex && S.rival && S.rival[ti]; return r && r.t === fix[1 - sd] ? 1 : 0; }), fan: my >= 0 ? fanOf(me).name : '', mu: mu0 && [mu0.a.name, mu0.d.name] };
+    const T2 = JSON.parse(A.T), who2 = n => T2.flatMap(allOf).find(d => d.name === n); m = makeMatch(T2[0], T2[1], A.seed); m.ex = A.ex; m.final = A.fin; m.rain = A.rain; m.cpu = [my !== 0, my !== 1]; m.asub = true; if (A.bo) m.players.forEach(p => { if (p.team !== my) p.boost = (p.boost || 0) + A.bo; });
+    fix.forEach((ti, sd) => { if (A.rv[sd]) { m.derby = true; if (ti !== me) m.side[sd].forEach(p => { p.boost = (p.boost || 0) + 2; }); } });
+    const F = A.fan ? { name: A.fan } : null, fp = F && setFan(m, my, F.name), mu = A.mu && { a: who2(A.mu[0]), d: who2(A.mu[1]) };
     log(m, 'half', -1, `${m.final ? '決勝　' : m.derby ? '因縁の一戦　' : ''}キックオフ　${S.teams[h].name}対${S.teams[a].name}${m.rain ? '　雨の中の一戦' : ''}`);
-    X = { S: null, f: fix, my, mu, vs: {}, seen: {}, told: {}, fan: F ? { p: fp || null, n: F.name, dr: 0, tr: 0, g: 0, sh: 0, tk: 0, as: 0, st: fp ? '' : 'ベンチ' } : null, h2: 0 }; trained = {}; if (!cfg.ex && S.tr) S.tr.log.forEach(r => { if (r.kind !== 'read') trained[r.p] = r.n; });
-    S3 = X.S = REC.make(m); on = true; state = 'live'; res = null; cheers = 3; pend = []; TQ.length = 0; talkK = -1; spk = {}; T0 = {}; lastHud = ''; dg = 9; seekK = null; tipN = 0; crowdT = 0; om = null; if (!cfg.ex && !m.final) { const q = otherFixture(S.round), k = FLIP; om = makeMatch(S.teams[q[0]], S.teams[q[1]]); FLIP = k; }
+    X = { S: null, f: fix, my, mu: mu && mu.a && mu.d ? mu : null, vs: {}, seen: {}, told: {}, fan: F ? { p: fp || null, n: F.name, dr: 0, tr: 0, g: 0, sh: 0, tk: 0, as: 0, st: fp ? '' : 'ベンチ' } : null, h2: 0 }; trained = {}; if (!cfg.ex && S.tr) S.tr.log.forEach(r => { if (r.kind !== 'read') trained[r.p] = r.n; });
+    S3 = X.S = REC.make(m); S3.run = deed; keepOn = cfg.view !== 'result' || !!L0t; keepT = 0; on = true; state = 'live'; res = null; cheers = 3 - (L0t ? L0t.b.log.filter(r => r[1] === 'cheer').length : 0); pend = []; TQ.length = 0; talkK = -1; spk = {}; T0 = {}; lastHud = ''; dg = 9; seekK = null; tipN = 0; crowdT = 0; om = null; if (!cfg.ex && !m.final) { const q = otherFixture(S.round), k = FLIP; om = makeMatch(S.teams[q[0]], S.teams[q[1]]); FLIP = k; }
     E.st.hidden = false; document.body.classList.add('watching'); E.panel.hidden = true; for (const k of ['rp', 'big', 'tech', 'low', 'cap', 'toast', 'a', 'd', 'o', 'sk']) E[k].hidden = true; openPop('');
-    AU.on = !!op.snd; AU.voice = !!op.vo; AU.init(); VIEW.mount(E.gl); quality(op.q); VIEW.load(S3, { keys: [S.teams[h].key, S.teams[a].key], mode: cfg.mode || 'night', rain: m.rain });
-    SHOW.speed = 'auto'; SHOW.mode = 'auto'; SHOW.load(S3, { me: Math.max(0, my), hk: { ev, log: null, rec, draw, cut, replay, rev, seek, end: ended, reel } }); SHOW.oshi = fp ? SHOW.slotOf(fp) : -1; SHOW.halt = cfg.view !== 'digest'; TALK.reset(op.cap ? E.cap : null, X);
-    board(); chip(); controls(); wake(true); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} if (cfg.view === 'result') { state = 'seek'; SHOW.toEnd(); } else opening();
+    AU.on = !!op.snd; AU.voice = !!op.vo; AU.init(); VIEW.mount(E.gl); quality(op.q); VIEW.load(S3, { keys: [S.teams[h].key, S.teams[a].key], mode: A.mode, rain: m.rain });
+    SHOW.speed = 'auto'; SHOW.mode = 'auto'; SHOW.load(S3, { me: Math.max(0, my), hk: { ev, log: null, draw, cut, replay, rev, seek, back, end: ended, reel } }); SHOW.oshi = fp ? SHOW.slotOf(fp) : -1; SHOW.halt = cfg.view !== 'digest'; TALK.reset(op.cap ? E.cap : null, X);
+    board(); chip(); controls(); wake(true); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} 
+    if (L0t) { const b = L0t.b; S3.todo = b.log.map(r => r.slice()).concat([[b.len, '#', b.fp]]); $('#scN').textContent = b.sc.join(' - '); $('#ckN').textContent = b.c; } else if (keepOn) { LIVE.begin(m.ex, A); keep(1); }
+    if (cfg.view === 'result') { state = 'seek'; SHOW.toEnd(); } else if (L0t) SHOW.resume(L0t.b.t); else opening();
+  }
+  /* ---------- 途中で閉じても、続きから見られるように ---------- */
+  // 声援・指示・交代・ハーフタイムの声。続きから見る時も、同じこまでここを通って、同じことがもう一度起きる
+  function deed([k, v, w]) {
+    if (k === 'cheer') { const p = X.fan && m.side[my].find(q => q.name === X.fan.n); return !!p && cheerFor(m, p); }
+    if (k === 'sign') giveSign(m, my, v); else if (k === 'talk') { S3.h2 = 1; talkK = v; if (v >= 0) halfTalk(m, my, v); }
+    else if (k === 'sub') { const p = m.side[my].find(q => q.name === v), d = m.bench[my].find(q => q.name === w), q = [p, d]; if (!p || !d) return false; pend.push(q); S3.want.push(() => { pend = pend.filter(z => z !== q); subIn(m, my, p, d); }); }
+  }
+  const act = (...a) => { if (S3.todo.length) return false; const r = REC.act(S3, a); if (r !== false) keep(1); return r !== false; };
+  // いま見ている所を書きとめる（far：0＝端末だけ　1＝クラウドにも　2＝いますぐ）
+  function keep(far) { keepT = 0; if (!keepOn || res || !S3 || seekK === 'resume') return; const h = REC.hudAt(S3, SHOW.t) || {}, c = SHOW.t < 6 ? '' : h.c || ''; LIVE.mark(m.ex, { t: SHOW.t, len: S3.tl.len, fp: REC.print(S3), log: S3.log.slice(), sc: sc(), c, min: state === 'half' ? 'ハーフタイム' : c ? `${h.h === 2 ? '後半' : '前半'}${c.replace("'", '分')}` : 'キックオフの前' }, far); }
+  // 前に見ていた所まで追いついた（ok でなければ、同じ試合にならなかった：ゲームが新しくなった時など）
+  function back(ok) {
+    if (ok) { big(`<small>続きから</small><b>${L0t.b.min}</b>`, 1.9, 'mid'); chip(); controls(); wake(true); return; }
+    LIVE.end(m.ex); keepOn = false; state = 'live'; SHOW.pause = true; panel(`<h2>続きから見られませんでした</h2><p>ゲームが新しくなり、前と同じ試合を作りなおせませんでした。キックオフからなら、見られます。選手の記録は、そのまま残っています。</p><div class="row"><button type="button" class="btn gold" id="bGo">キックオフから見る</button><button type="button" class="btn ghost" id="bNo">ホームに戻る</button></div>`); $('#bGo').onclick = () => start(Object.assign({}, o, { live: null })); $('#bNo').onclick = () => close(null);
   }
   function quality(k) { const ph = matchMedia('(pointer: coarse)').matches, q = k === 'auto' ? (ph ? 1 : 2) : +k; Qz = { auto: k === 'auto', q, n: 0, s: 0, c: 0, up: 0 }; VIEW.setQuality(q); }
   // 画質「自動」：コマ落ちしたら軽く、余裕があれば きれいに
@@ -50,7 +69,6 @@ const WATCH = (function () {
   function spark(f, p, sub) { const k = p.name + f.name; if (spk[k]) return; spk[k] = 1; AU.spark(); E.fl.classList.remove('go'); void E.fl.offsetWidth; E.fl.classList.add('go'); const w = sub || '試合が終わると、自分の技になる', on = !E.tech.hidden && E.tech.dataset.k === f.name + p.name; if (on) { E.tech.insertAdjacentHTML('beforeend', `<p>${w}</p>`); T0.tech = Math.max(T0.tech, 3); } big(`<small>${esc(p.name)}がひらめいた</small><b>${f.name}</b>${on ? '' : `<small>${w}</small>`}`, 2.6, 'spark'); }
 
   /* ---------- できごと ---------- */
-  function rec(f) { if (f.t === 'sub' && X.fan && f.p.name === X.fan.n) setFan(m, my, X.fan.n); }
   function count(f) {
     const F = X.fan, is = p => F && p && p === F.p, vs = (a, d) => X.vs[vsKey(a.name, d.name)] = X.vs[vsKey(a.name, d.name)] || [0, 0];
     switch (f.t) {
@@ -90,19 +108,19 @@ const WATCH = (function () {
     }
   }
   function goal(f) {
-    const mine = f.team === my, s = REC.scoreAt(S3, SHOW.t); show(E.big, `<div class="gb" style="--c:${css(f.team)}"><i></i><i></i><i></i></div><b>${f.og ? 'オウンゴール' : 'ゴール'}</b><div class="gn"><span class="no" style="--c:${css(f.team)}">${f.p.num}</span>${esc(f.p.name)}<small>${(REC.hudAt(S3, SHOW.t) || {}).c || ''}</small></div>`, 'goal' + (mine ? ' mine' : '')); T0.big = 1.8; STAGE.drawAds(f.og ? '' : 'GOAL!!', css(f.team)); T0.ads = 7; E.low.hidden = true; E.tech.hidden = true; T0.low2 = 1.95; T0.gf = f;
+    const mine = f.team === my, s = REC.scoreAt(S3, SHOW.t); show(E.big, `<div class="gb" style="--c:${css(f.team)}"><i></i><i></i><i></i></div><b>${f.og ? 'オウンゴール' : 'ゴール'}</b><div class="gn"><span class="no" style="--c:${css(f.team)}">${f.p.num}</span>${esc(f.p.name)}<small>${(REC.hudAt(S3, SHOW.t) || {}).c || ''}</small></div>`, 'goal' + (mine ? ' mine' : '')); T0.big = 1.8; STAGE.drawAds(f.og ? '' : 'GOAL!!', css(f.team)); T0.ads = 7; E.low.hidden = true; E.tech.hidden = true; T0.low2 = 1.95; T0.gf = f; keep(1);
   }
   const sc = () => REC.scoreAt(S3, SHOW.t);
 
   /* ---------- 表示の更新 ---------- */
   function board() { E.score.innerHTML = [0, 1].map(k => `<span class="tk" style="--c:${css(k)}">${tn(k)}</span>`).join('<b class="num" id="scN">0 - 0</b>') + '<span class="ck num" id="ckN"></span>'; E.bar.innerHTML = '<u></u>'; lastHud = ''; }
-  function hud() { const h = REC.hudAt(S3, SHOW.t), s = sc(), k = s.join('-') + ' ' + (h ? h.c + h.h : ''); if (k === lastHud) return; const up = lastHud && lastHud.split(' ')[0] !== k.split(' ')[0]; lastHud = k; $('#scN').textContent = s.join(' - '); $('#ckN').textContent = SHOW.t < 6 ? 'まもなく' : h ? h.c : ''; E.bar.firstChild.style.width = cl((parseInt(h && h.c) || 0) / 90 * 100, 0, 100) + '%'; if (up) { E.score.classList.remove('up'); void E.score.offsetWidth; E.score.classList.add('up'); } VIEW.board(tn(0), tn(1), s, h ? h.c : '', state === 'half' ? 'ハーフタイム' : ''); }
+  function hud() { if (seekK === 'resume') return; const h = REC.hudAt(S3, SHOW.t), s = sc(), k = s.join('-') + ' ' + (h ? h.c + h.h : '') + (SHOW.t < 6); if (k === lastHud) return; const up = lastHud && lastHud.split(' ')[0] !== k.split(' ')[0]; lastHud = k; $('#scN').textContent = s.join(' - '); $('#ckN').textContent = SHOW.t < 6 ? 'まもなく' : h ? h.c : ''; E.bar.firstChild.style.width = cl((parseInt(h && h.c) || 0) / 90 * 100, 0, 100) + '%'; if (up) { E.score.classList.remove('up'); void E.score.offsetWidth; E.score.classList.add('up'); } VIEW.board(tn(0), tn(1), s, h ? h.c : '', state === 'half' ? 'ハーフタイム' : ''); }
   // 推しの札
   function chip() {
     const F = X.fan; if (!F) { E.oshi.hidden = true; return; } E.oshi.hidden = false; const p = F.p; if (p) { p.en = p.energy / 100; } const en = p && !F.st ? Math.round(p.energy) : 0, L = F.g ? `${F.g}ゴール` : F.as ? `${F.as}アシスト` : F.dr ? `突破 ${F.dr}回` : F.tk > 1 ? `奪取 ${F.tk}回` : F.sh ? `シュート ${F.sh}` : '';
     const k = [F.n, F.st, en, L, cheers].join(); if (k === F.k) return; F.k = k; E.oshi.innerHTML = `<div class="oshn"><small>${F.st || L || '推し'}</small><b>${esc(F.n)}</b><u><i style="width:${en}%"></i></u></div><button type="button" id="cheerB" ${cheers > 0 && p && !F.st && state === 'live' ? '' : 'disabled'} aria-label="声援を送る のこり${cheers}回">声援<small>${cheers}</small></button>`; $('#cheerB').onclick = cheer;
   }
-  function cheer() { const F = X.fan; if (!F || !F.p || cheers <= 0 || state !== 'live' || !cheerFor(m, F.p)) return; cheers--; crowdT = 5; AU.roar(.75, 2.6); AU.chime(); toast(`スタンドから「${F.n}」の声`, 2.2, 1); TALK.say(`スタンドから、${F.n}の名前を呼ぶ声が聞こえます！`, { p: 6 }); F.k = ''; chip(); }
+  function cheer() { const F = X.fan; if (!F || !F.p || cheers <= 0 || state !== 'live' || !act('cheer')) return; cheers--; crowdT = 5; AU.roar(.75, 2.6); AU.chime(); toast(`スタンドから「${F.n}」の声`, 2.2, 1); TALK.say(`スタンドから、${F.n}の名前を呼ぶ声が聞こえます！`, { p: 6 }); F.k = ''; chip(); }
   // 名札：遠い絵ではボールを持つ人と推し、一騎打ちでは向かい合う二人
   function tag(e, i, tx, cls) { if (i == null || i < 0) { e.hidden = true; return; } const p = VIEW.headOf(i, SHOW.at, H0); if (!p.ok || p.y < 60) { e.hidden = true; return; } if (e.dataset.t !== tx) { e.dataset.t = tx; e.textContent = tx; } e.hidden = false; e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`; }
   const nmAt = i => (REC.playerAt(S3, i, SHOW.at) || {}).name || '';
@@ -117,21 +135,21 @@ const WATCH = (function () {
   function cut(c, isRp) { if (!isRp && c.q && /^intro[AB]$/.test(c.q.k)) intro(c); if (isRp) { const q = SHOW.rp && SHOW.rp.q, k = c.tx && SKILLS[c.tx] ? c.tx : q ? q.k : ''; if (!reelK && q && k !== rpK) { rpK = k; TALK.rp(SKILLS[k] ? { k: 'skill', f: { name: k } } : q); } E.rp.querySelector('span').textContent = c.tx && SKILLS[c.tx] ? SHOW.NAMES[c.n] || '' : c.tx || SHOW.NAMES[c.n] || ''; AU.whoosh(); } }
   function replay(is, q) { if (reelK) return; E.rp.hidden = !is; E.st.classList.toggle('rp', !!is); if (is) { again(); E.low.hidden = E.big.hidden = E.tech.hidden = true; E.rp.querySelector('b').textContent = 'リプレイ'; } else { rpK = ''; AU.slow(false); E.tech.hidden = true; } }
   function rev(f, c) { sound(f, .7); if (f.t === 'skill') tech(f, { d: SKILLS[f.name] && SKILLS[f.name].d, sec: 9 }); }
-  function seek(k, p) { seekK = k; E.sk.hidden = !k; if (k) { E.low.hidden = E.big.hidden = E.tech.hidden = true; E.sk.querySelector('b').textContent = k === 'end' ? '結果まで進めています' : '次の見どころへ'; E.sk.querySelector('i').style.width = Math.round((p || 0) * 100) + '%'; } }
+  function seek(k, p) { seekK = k; E.sk.hidden = !k; if (k) { E.low.hidden = E.big.hidden = E.tech.hidden = true; E.sk.querySelector('b').textContent = k === 'end' ? '結果まで進めています' : k === 'resume' ? '続きの場面まで進めています' : '次の見どころへ'; E.sk.querySelector('i').style.width = Math.round((p || 0) * 100) + '%'; } }
   function ended() { finish(); if (state !== 'full') { state = 'live'; panelFull(); } }
   function reel(h, k, n) { reelK = k + 1 + '/' + n; E.rp.hidden = false; E.rp.querySelector('b').textContent = `名場面 ${k + 1}/${n}`; E.tech.hidden = true; lower(`<div class="qt"><small>${h.min || ''}</small><b>${esc(h.ti)}</b></div>`, 4); }
 
   /* ---------- 試合のあとしまつ（1回だけ） ---------- */
   function finish() {
     if (res) return res; const best = SHOW.best(8), vs = X.vs; res = settle(m, fix, om); om = null; res.m = m; res.fix = fix; res.my = my; res.ex = m.ex; res.fan = X.fan; res.mu = X.mu; res.vs = X.mu ? vs[vsKey(X.mu.a.name, X.mu.d.name)] || [0, 0] : null; res.best = best;
-    if (!m.ex) { addVs(vs); S.seen = S.seen || {}; for (const k in X.seen) S.seen[k] = (S.seen[k] || 0) + X.seen[k]; S.album = S.album || []; const b = best.filter(h => h.team === my || my < 0).sort((a, c) => c.w - a.w)[0]; if (b) S.album.push({ s: S.season, r: res.kind === 'final' ? '決勝' : S.round, t: b.ti, m: b.min }); if (S.album.length > 60) S.album.splice(0, S.album.length - 60); save(); } return res;
+    if (!m.ex) { addVs(vs); S.seen = S.seen || {}; for (const k in X.seen) S.seen[k] = (S.seen[k] || 0) + X.seen[k]; S.album = S.album || []; const b = best.filter(h => h.team === my || my < 0).sort((a, c) => c.w - a.w)[0]; if (b) S.album.push({ s: S.season, r: res.kind === 'final' ? '決勝' : S.round, t: b.ti, m: b.min }); if (S.album.length > 60) S.album.splice(0, S.album.length - 60); keepRep(res, b); save(); } LIVE.end(m.ex); return res;
   }
 
   /* ---------- 見る人のボタン ---------- */
   const CAMS = [['auto', 'おまかせ', '監督が切りかえる'], ['oshi', '推しを追う', ''], ['me', '推しの目線', ''], ['tv', '中継', ''], ['up', 'スタンドの上', ''], ['spider', '空を飛ぶ', ''], ['rail', 'タッチライン', ''], ['goal', 'ゴール裏', ''], ['ref', '主審の目線', ''], ['plan', '真上', '']], SPD = [['auto', '自動'], [1, '×1'], [2, '×2'], [4, '×4']];
   function controls() {
     const b = (k, i, l, dis) => `<button type="button" data-c="${k}" ${dis ? 'disabled' : ''} aria-pressed="${pop === k}">${ico(i)}<span>${l}</span></button>`; E.ctl.innerHTML = b('cam', 'cam', 'カメラ') + b('speed', 'speed', SHOW.speed === 'auto' ? 'はやさ' : '×' + SHOW.speed) + b('sign', 'sign', '指示', my < 0) + b('next', 'next', '見どころ') + b('pause', SHOW.pause ? 'play' : 'pause', SHOW.pause ? '再開' : '止める') + b('menu', 'menu', 'メニュー');
-    E.ctl.querySelectorAll('button').forEach(e => e.onclick = () => { const k = e.dataset.c; wake(true); if (k === 'next') { openPop(''); go(); } else if (k === 'pause') { SHOW.pause = !SHOW.pause; openPop(''); controls(); } else openPop(pop === k ? '' : k); });
+    E.ctl.querySelectorAll('button').forEach(e => e.onclick = () => { const k = e.dataset.c; wake(true); if (k === 'next') { openPop(''); go(); } else if (k === 'pause') { SHOW.pause = !SHOW.pause; if (SHOW.pause) keep(1); openPop(''); controls(); } else openPop(pop === k ? '' : k); });
   }
   function go() { if (seekK || state !== 'live') return; if (SHOW.pause) { SHOW.pause = false; controls(); } AU.whoosh(); T0.tech = T0.big = T0.low = 0; SHOW.next(); }
   function wake(v) { uiT = v ? 4.2 : 0; E.st.classList.toggle('idle', !v); }
@@ -139,13 +157,13 @@ const WATCH = (function () {
     pop = k; if (!E) return; E.pop.hidden = !k; E.ctl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === k)); if (!k) return; const no = SHOW.oshi < 0, op = OPT(), sg = my >= 0 && m.sign && m.sign[my] && m.t < m.sign[my].until ? m.sign[my].plan : '';
     const B = (d, v, l, onx, dis) => `<button type="button" data-${d}="${v}" aria-pressed="${!!onx}" ${dis ? 'disabled' : ''}>${l}</button>`;
     E.pop.innerHTML = k === 'cam' ? `<h4>カメラ</h4><div class="g2">${CAMS.map(c => B('cam', c[0], c[1], SHOW.mode === c[0], no && /oshi|me/.test(c[0]))).join('')}</div>` : k === 'speed' ? `<h4>はやさ</h4><div class="g4">${SPD.map(s => B('spd', s[0], s[1], SHOW.speed === s[0])).join('')}</div><p>自動は、見どころをゆっくり、静かな所を速く見せる。</p>` : k === 'sign' ? `<h4>ベンチからの声</h4><div class="g2">${Object.entries(SIGNS).map(([v, l]) => B('sign', v, l, sg === v)).join('')}</div><button type="button" class="wide" data-sub="1" ${m.subs[my] < MAX_SUBS && m.bench[my].length ? '' : 'disabled'}>選手を交代する（のこり${MAX_SUBS - m.subs[my]}人）</button><p>声は数分だけ効く。何もしなくても、選手は自分で考えて動く。</p>`
-      : `<h4>メニュー</h4><div class="g2">${B('tg', 'snd', `音　${op.snd ? 'あり' : 'なし'}`, op.snd)}${B('tg', 'vo', `実況の声　${op.vo ? 'あり' : 'なし'}`, op.vo)}${B('tg', 'cap', `字幕　${op.cap ? 'あり' : 'なし'}`, op.cap)}${B('tg', 'tag', `名札　${op.tag ? 'あり' : 'なし'}`, op.tag)}</div><h4>画質</h4><div class="g4">${[['auto', '自動'], [0, '軽い'], [1, 'ふつう'], [2, 'きれい']].map(q => B('q', q[0], q[1], String(op.q) === String(q[0]))).join('')}</div>${SHOW.hl.filter(h => h.T < SHOW.t).length ? '<button type="button" class="wide" data-again="1">ここまでの名場面を見る</button>' : ''}<button type="button" class="wide" data-end="1">結果まで進める</button><button type="button" class="wide dim" data-quit="1">この試合をやめて戻る</button>`;
+      : `<h4>メニュー</h4><div class="g2">${B('tg', 'snd', `音　${op.snd ? 'あり' : 'なし'}`, op.snd)}${B('tg', 'vo', `実況の声　${op.vo ? 'あり' : 'なし'}`, op.vo)}${B('tg', 'cap', `字幕　${op.cap ? 'あり' : 'なし'}`, op.cap)}${B('tg', 'tag', `名札　${op.tag ? 'あり' : 'なし'}`, op.tag)}</div><h4>画質</h4><div class="g4">${[['auto', '自動'], [0, '軽い'], [1, 'ふつう'], [2, 'きれい']].map(q => B('q', q[0], q[1], String(op.q) === String(q[0]))).join('')}</div>${SHOW.hl.filter(h => h.T < SHOW.t).length ? '<button type="button" class="wide" data-again="1">ここまでの名場面を見る</button>' : ''}<button type="button" class="wide" data-end="1">結果まで進める</button><button type="button" class="wide dim" data-quit="1">ホームに戻る（続きは、あとで見られる）</button>`;
     const on1 = (a, f) => E.pop.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => { wake(true); f(b.dataset[a]); });
-    on1('cam', v => { SHOW.mode = v; openPop(''); }); on1('spd', v => { SHOW.speed = v === 'auto' ? v : +v; openPop(''); controls(); }); on1('sign', v => { giveSign(m, my, v); openPop(''); }); on1('sub', () => { openPop(''); subs(); }); on1('q', v => { op.q = v === 'auto' ? v : +v; quality(op.q); save(); openPop('menu'); });
+    on1('cam', v => { SHOW.mode = v; openPop(''); }); on1('spd', v => { SHOW.speed = v === 'auto' ? v : +v; openPop(''); controls(); }); on1('sign', v => { act('sign', v); openPop(''); }); on1('sub', () => { openPop(''); subs(); }); on1('q', v => { op.q = v === 'auto' ? v : +v; quality(op.q); save(); openPop('menu'); });
     on1('tg', v => { op[v] = op[v] ? 0 : 1; AU.on = !!op.snd; AU.voice = !!op.vo; if (v === 'cap') { E.cap.hidden = true; TALK.reset(op.cap ? E.cap : null, X); } save(); openPop('menu'); }); on1('again', () => { openPop(''); reels(SHOW.hl.filter(h => h.T < SHOW.t).sort((a, b) => b.w - a.w).slice(0, 5).sort((a, b) => a.T - b.T), () => {}); }); on1('end', () => { openPop(''); toEnd(); }); on1('quit', () => { openPop(''); quit(); });
   }
-  function toEnd() { if (state !== 'live' && state !== 'half') return; E.panel.hidden = true; state = 'seek'; SHOW.pause = false; SHOW.toEnd(); }
-  function quit() { SHOW.pause = true; panel(`<h2>この試合をやめますか</h2><p>ここまでの内容は残りません。次に始める時は、キックオフからになります。</p><div class="row"><button type="button" class="btn gold" id="qNo">試合にもどる</button><button type="button" class="btn ghost" id="qYes">やめて戻る</button></div>`); $('#qNo').onclick = () => { E.panel.hidden = true; SHOW.pause = false; controls(); }; $('#qYes').onclick = () => close(null); }
+  function toEnd() { if (state !== 'live' && state !== 'half') return; keep(1); E.panel.hidden = true; state = 'seek'; SHOW.pause = false; SHOW.toEnd(); }
+  function quit() { keep(2); close(null); }
   function panel(html, cls) { E.panel.className = 'panel' + (cls ? ' ' + cls : ''); E.panel.innerHTML = `<div class="in">${html}</div>`; E.panel.hidden = false; E.panel.scrollTop = 0; }
 
   /* ---------- 交代 ---------- */
@@ -153,7 +171,7 @@ const WATCH = (function () {
     const was = SHOW.pause; SHOW.pause = true; const left = MAX_SUBS - m.subs[my] - pend.length, L = m.side[my].filter(p => !p.off && !pend.some(q => q[0] === p)).sort((a, b) => a.energy - b.energy), Bn = m.bench[my].filter(d => !pend.some(q => q[1] === d));
     panel(`<h2>選手の交代</h2><p>${left <= 0 ? '交代の枠は使いきりました。' : subSel ? `${esc(subSel.name)}と替わる選手をえらぶ` : '下げる選手をえらぶ（バーは残りの体力）'}</p><div class="sl">${L.map(p => `<button type="button" data-o="${esc(p.name)}" aria-pressed="${subSel === p}" ${left > 0 ? '' : 'disabled'}><b>${esc(p.name)}</b><span>${p.pos}</span><u><i style="width:${Math.round(p.energy)}%"></i></u></button>`).join('')}</div><h3>控え</h3><div class="sl">${Bn.map(d => { const t = signTech(d); return `<button type="button" data-n="${esc(d.name)}" ${subSel && left > 0 ? '' : 'disabled'}><b>${esc(d.name)}</b><span>${d.pos}・${overall(d)}</span><small>${t ? t.n : ''}</small></button>`; }).join('') || '<p>控えはもういません。</p>'}</div>${pend.length ? `<p>次にプレーが止まったら交代：${pend.map(q => `${esc(q[0].name)} → ${esc(q[1].name)}`).join('、')}</p>` : ''}<div class="row"><button type="button" class="btn gold" id="sBack">${back ? 'もどる' : '試合にもどる'}</button></div>`, 'sub');
     E.panel.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const p = L.find(q => q.name === b.dataset.o); subSel = subSel === p ? null : p; const y = E.panel.scrollTop; subs(back); E.panel.scrollTop = y; SHOW.pause = true; });
-    E.panel.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const d = Bn.find(q => q.name === b.dataset.n), p = subSel, q = [p, d]; subSel = null; pend.push(q); S3.want.push(() => { pend = pend.filter(z => z !== q); subIn(m, my, p, d); }); subs(back); });
+    E.panel.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const d = Bn.find(q => q.name === b.dataset.n), p = subSel; subSel = null; act('sub', p.name, d.name); subs(back); });
     $('#sBack').onclick = () => { subSel = null; E.panel.hidden = true; if (back) back(); else { SHOW.pause = false; if (pend.length) toast('次にプレーが止まったら、交代します', 2.6, 1); controls(); } };
   }
 
@@ -163,12 +181,12 @@ const WATCH = (function () {
   const scoreHead = s => `<div class="hs"><b style="--c:${css(0)}">${tn(0)}</b><span class="num">${s[0]} - ${s[1]}</span><b style="--c:${css(1)}">${tn(1)}</b></div>`;
   function goals() { const L = [[], []]; for (const f of S3.ev) if (f.t === 'goal' && f.T <= SHOW.t) L[f.team].push(`${esc(f.p.name)}${f.og ? '（オウン）' : ''} ${(REC.hudAt(S3, f.T) || {}).c || ''}`); return L[0].length + L[1].length ? `<div class="gl2"><span>${L[0].join('<br>')}</span><span>${L[1].join('<br>')}</span></div>` : ''; }
   function half() {
-    state = 'half'; wake(false); openPop(''); E.cap.hidden = true; const F = X.fan, hl = SHOW.hl.filter(h => h.T < SHOW.t);
+    state = 'half'; keep(1); wake(false); openPop(''); E.cap.hidden = true; const F = X.fan, hl = SHOW.hl.filter(h => h.T < SHOW.t);
     panel(`<small class="lbl">ハーフタイム</small>${scoreHead(sc())}${goals()}${stats()}${F ? `<p class="fan">推しの<b>${esc(F.n)}</b>は、${F.st ? F.st : F.g ? `${F.g}ゴールの大活躍。` : F.dr ? `${F.tr}回仕掛けて、${F.dr}回抜いた。` : F.tr ? `${F.tr}回仕掛けたが、まだ抜けていない。` : F.sh ? `シュートを${F.sh}本打った。` : F.tk ? `${F.tk}回ボールを奪った。` : 'まだ静か。後半に期待したい。'}</p>` : ''}
       ${my >= 0 ? `<h3>声をかける</h3><div class="tk4">${TALKS.map((q, i) => `<button type="button" data-t="${i}" aria-pressed="${talkK === i}"><b>${q.n}</b><small>${q.d}</small></button>`).join('')}</div>` : ''}
       <div class="row"><button type="button" class="btn gold" id="hGo">後半へ</button>${my >= 0 && m.bench[my].length && m.subs[my] < MAX_SUBS ? '<button type="button" class="btn ghost" id="hSub">交代</button>' : ''}${hl.length ? '<button type="button" class="btn ghost" id="hReel">前半の名場面</button>' : ''}</div>`, 'half');
     E.panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { talkK = +b.dataset.t; E.panel.querySelectorAll('[data-t]').forEach(e => e.setAttribute('aria-pressed', e === b)); AU.chime(); });
-    $('#hGo').onclick = () => { if (talkK >= 0) { halfTalk(m, my, talkK); toast(`「${TALKS[talkK].q}」`, 3.4, 1); } E.panel.hidden = true; state = 'live'; T0.half = 0; SHOW.pause = false; SHOW.go(); controls(); wake(true); }; const s = $('#hSub'); if (s) s.onclick = () => subs(half); const r = $('#hReel'); if (r) r.onclick = () => { E.panel.hidden = true; reels(hl.sort((a, b) => b.w - a.w).slice(0, 4).sort((a, b) => a.T - b.T), half); };
+    $('#hGo').onclick = () => { E.panel.hidden = true; state = 'live'; act('talk', talkK); if (talkK >= 0) toast(`「${TALKS[talkK].q}」`, 3.4, 1); T0.half = 0; SHOW.pause = false; SHOW.go(); controls(); wake(true); }; const s = $('#hSub'); if (s) s.onclick = () => subs(half); const r = $('#hReel'); if (r) r.onclick = () => { E.panel.hidden = true; reels(hl.sort((a, b) => b.w - a.w).slice(0, 4).sort((a, b) => a.T - b.T), half); };
   }
   function reels(L, done) { const st0 = state; if (!L.length) return done(); reelK = '1'; TALK.reset(OPT().cap ? E.cap : null, X); try { speechSynthesis.cancel(); } catch (e) {} state = 'reel'; SHOW.pause = false; E.st.classList.add('rp', 'reel'); SHOW.clean = true; SHOW.playReel(L, () => { reelK = ''; E.rp.hidden = true; E.low.hidden = E.tech.hidden = true; E.st.classList.remove('rp', 'reel'); SHOW.clean = false; AU.slow(false); state = st0; done(); }); }
 
@@ -193,11 +211,11 @@ const WATCH = (function () {
     TALK.tick(d); if (live) TALK.small(d, !SHOW.rp && SHOW.t > 9);
     if (due('big', d)) E.big.hidden = true; if (T0.big < .62 && E.big.classList.contains('goal')) E.big.classList.add('late'); if (due('low', d)) E.low.hidden = true; if (due('tech', SHOW.rp || SHOW.rate > .9 ? d : d * .8)) E.tech.hidden = true; if (due('toast', dt)) E.toast.hidden = true; if (TQ.length && E.toast.hidden && E.big.hidden && !SHOW.rp && !reelK) { const k = SHOW.mode !== 'auto' || CALM.test(SHOW.cur && SHOW.cur.n) ? 0 : TQ.findIndex(q => q[2]); if (k >= 0) { const q = TQ.splice(k, 1)[0]; show(E.toast, esc(q[0])); T0.toast = q[1]; } } if (due('ads', d)) STAGE.drawAds(''); due('bang', d);
     if (due('low2', d) && T0.gf) { const f = T0.gf; T0.gf = null; if (!f.og) { const n = m.goals.filter(g => g.name === f.p.name && g.team === f.team).length; lower(who(f.p, [n > 1 ? `この試合 ${n}点目` : '', f.pk ? 'PK' : f.fk ? '直接フリーキック' : f.header ? 'ヘディング' : f.name || ''].filter(Boolean).join('　') || esc(f.p.ep || '')) + (f.ast ? `<div class="lt"><small>アシスト</small><b>${esc(f.ast.name)}</b></div>` : ''), 3.4); } }
-    if (uiT > 0 && !pop && state === 'live' && !p0) { uiT -= dt; if (uiT <= 0) wake(false); } if ((tipN += dt) > .5) { tipN = 0; chip(); }
+    if (live && !p0 && (keepT += dt) > 4) keep(0); if (uiT > 0 && !pop && state === 'live' && !p0) { uiT -= dt; if (uiT <= 0) wake(false); } if ((tipN += dt) > .5) { tipN = 0; chip(); }
     if (live && T0.half > 0) { T0.half -= d; if (T0.half <= 0) { T0.half = 0; if (o.view !== 'digest') half(); } } if (state === 'live' && due('full', d)) panelFull();
     if (o.view === 'digest' && live && !SHOW.rp && !p0 && !(T0.full > 0) && SHOW.t > dg) { const h = SHOW.hl.find(x => x.w >= 40 && x.a < SHOW.t + 1.6 && x.b > SHOW.t + .3); if (h) dg = h.b + (h.ic === 'G' ? 2.1 : .3); else { dg = SHOW.t + 1; go(); } }
   }
-  addEventListener('visibilitychange', () => { if (document.hidden && on && state === 'live' && !SHOW.pause) { SHOW.pause = true; AU.level(0); controls(); wake(true); } });
+  const leave = () => { if (!on) return; if (state === 'live' && !SHOW.pause) { SHOW.pause = true; AU.level(0); controls(); wake(true); } keep(2); }; addEventListener('visibilitychange', () => { if (document.hidden) leave(); }); addEventListener('pagehide', leave);
   let tabbed = false; addEventListener('pointerdown', () => { tabbed = false; }, true);   // Tab で選んだボタンは、スペースでそのまま押せる
   addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; if (!on || state !== 'live' && state !== 'reel' || e.target.closest && e.target.closest('input')) return; if (e.code === 'Space') { if (tabbed && e.target.closest && e.target.closest('button')) return; e.preventDefault(); if (SHOW.rp) SHOW.skipRp(); else { SHOW.pause = !SHOW.pause; controls(); wake(true); } } else if (e.code === 'ArrowRight' || e.key === 'n') go(); else if (e.key === 'c') { const L = CAMS.map(c => c[0]).filter(c => SHOW.oshi >= 0 || !/oshi|me/.test(c)); SHOW.mode = L[(L.indexOf(SHOW.mode) + 1) % L.length]; toast(CAMS.find(c => c[0] === SHOW.mode)[1], 1.2, 1); } else if (e.key === 'Escape') openPop(pop ? '' : 'menu'); });
   function skip() { if (SHOW.rp || SHOW.reel) { AU.slow(false); SHOW.skipRp(); } }

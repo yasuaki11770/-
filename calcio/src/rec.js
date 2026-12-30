@@ -4,7 +4,7 @@
 const REC = (function () {
   const N = 25, REF = 22, DT = TL.DT, LEAD = 3.4, TAIL = 9, PRE = 6.2, cl = TL.cl;
   function make(m, pre) {
-    const S = { m, pre: pre == null ? PRE : pre, stop: null, want: [], tl: TL.make(N), ev: [], hud: [], slot: m.players.map(p => [{ T: 0, p }]), score: [{ T: 0, s: [0, 0] }], cards: [], flags: [], done: false, endT: null, n: N,
+    const S = { m, pre: pre == null ? PRE : pre, stop: null, want: [], log: [], todo: [], run: null, same: true, tl: TL.make(N), ev: [], hud: [], slot: m.players.map(p => [{ T: 0, p }]), score: [{ T: 0, s: [0, 0] }], cards: [], flags: [], done: false, endT: null, n: N,
       bod: Array.from({ length: N }, () => ({ x: 0, y: 0, face: null, look: null, look2: null, en: 1 })),
       ref: { x: 52.5, y: 43, vx: 0, vy: 0, sd: 1, go: null }, lin: [{ x: 80, y: -1.15, vx: 0 }, { x: 25, y: 69.15, vx: 0 }], bl: { x: 0, y: 0, z: 0, g0: 0, g1: 0 } };
     S.slot.push([{ T: 0, p: { name: '主審', ref: 1 } }], [{ T: 0, p: { name: '副審A', ref: 2 } }], [{ T: 0, p: { name: '副審B', ref: 2 } }]);
@@ -71,7 +71,7 @@ const REC = (function () {
     for (let i = 0; i < 2; i++) put(B[REF + 1 + i], S.lin[i].x, S.lin[i].y, { look: i ? -Math.PI / 2 : Math.PI / 2 });
     const l = S.bl; l.x = b.x; l.y = b.y; l.z = b.z || 0; l.g0 = b.spinY || 0; l.g1 = b.shot ? 1 : 0;
     TL.rec(S.tl, B, l, b.owner ? m.players.indexOf(b.owner) : null);
-    if (S.tl.len % 15 === 1) S.hud.push({ T: TL.now(S.tl), c: clockText(m), h: m.half, sh: m.shots.slice(), on: m.ont.slice(), ps: m.poss.slice(), fo: (m.fouls || [0, 0]).slice(), d: m.restart || m.pause > 0 || m.setPlay ? 1 : 0 });
+    if (S.tl.len % 15 === 1) S.hud.push({ T: TL.now(S.tl), c: clockText(m), h: half1(m) ? 1 : 2, sh: m.shots.slice(), on: m.ont.slice(), ps: m.poss.slice(), fo: (m.fouls || [0, 0]).slice(), d: m.restart || m.pause > 0 || m.setPlay ? 1 : 0 });
   }
   /* ---------- 笛のあと ---------- */
   function tail(S) {
@@ -82,10 +82,18 @@ const REC = (function () {
     for (let i = 0; i < 22; i++) for (let j = i + 1; j < 22; j++) { const a = m.players[i], c = m.players[j]; if (a.off || c.off) continue; const dx = c.x - a.x, dy = c.y - a.y, q = Math.hypot(dx, dy); if (q < .7 && q > .001) { const o = (.7 - q) / 2; a.x -= dx / q * o; a.y -= dy / q * o; c.x += dx / q * o; c.y += dy / q * o; } }
     const b = m.ball; b.owner = null; const f = Math.exp(-1.4 * DT); b.vx *= f; b.vy *= f; b.x += b.vx * DT; b.y += b.vy * DT; b.z = Math.max(0, (b.z || 0) - 4 * DT);
   }
+  /* ---------- 続きから見るための記録 ---------- */
+  // 声援・指示・交代は、帯の何こま目でしたかを書きとめておく（log）。続きから見る時は、それを todo に入れて、同じこまで、もう一度行う
+  function act(S, a) { const g = RG; RG = S.m.rg; const r = S.run ? S.run(a) : null; RG = g; if (r !== false) S.log.push([S.tl.len, ...a]); return r; }
+  function redo(S) { while (S.todo.length && S.todo[0][0] <= S.tl.len) { const a = S.todo.shift(); if (a[1] === '#') S.same = a[0] === S.tl.len && a[2] === print(S); else { S.log.push(a); if (S.run) S.run(a.slice(1)); } } }
+  // 試合の指紋：作りなおした試合が、前に見ていた試合と同じかを確かめる
+  function print(S) { const m = S.m; let h = 7; const add = v => { h = Math.imul(h ^ Math.round(v * 1000), 16777619); h ^= h >>> 13; }; add(m.T); add(m.score[0] * 100 + m.score[1]); add(m.ball.x); add(m.ball.y); for (const p of m.players) { add(p.x); add(p.y); add(p.energy); } return h >>> 0; }
   // 帯を until 秒まで伸ばす（ms をこえたら、続きは次のこまで）
-  function advance(S, until, ms) {
+  function advance(S, until, ms) { const g = RG; RG = S.m.rg; const r = more(S, until, ms); RG = g; return r; }
+  function more(S, until, ms) {
     if (S.done) return true; const m = S.m, t0 = ms ? performance.now() : 0; let k = 0;
     while (TL.now(S.tl) < until) {
+      if (S.todo.length) redo(S);
       if (S.pre > 0) { S.pre -= DT; m.T += DT; officials(S); snap(S); continue; }
       if (S.stop != null && m.T >= S.stop) return true;   // ハーフタイム：監督の話が終わるまで待つ
       if (dead(m) && !(m.celeb && m.pause > .3) && (S.want.length || m.subQ.length)) { S.want.splice(0).forEach(f => f()); m.subQ.splice(0).forEach(q => subIn(m, q[0], q[1], q[2])); }   // 交代は、ボールが止まった時に
@@ -106,5 +114,5 @@ const REC = (function () {
   // T が a より後のできごとの、最初の番号
   function evFrom(S, a) { const L = S.ev; let lo = 0, hi = L.length; while (lo < hi) { const q = (lo + hi) >> 1; if (L[q].T <= a) lo = q + 1; else hi = q; } return lo; }
   function find(S, a, b, f) { const L = S.ev; for (let i = evFrom(S, a); i < L.length && L[i].T <= b; i++) if (f(L[i])) return L[i]; return null; }
-  return { make, advance, dead, dirAt, playerAt, scoreAt, hudAt, idx, evFrom, find, REF, LEAD, N };
+  return { make, advance, act, print, dead, dirAt, playerAt, scoreAt, hudAt, idx, evFrom, find, REF, LEAD, N };
 })();

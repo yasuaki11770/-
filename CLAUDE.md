@@ -21,7 +21,7 @@
 | `kodai/` | 古代図書館（三つをまとめた270作） | okurimono から生成。作品は三つのフォルダのものを読みこむ |
 | `kobo/` | ヤスの工房（作品の入口） | 1ファイル。公開中の作品が増えたら `WORKS` に1行と `img/` に写真（贈り物は個人あてなので載せない） |
 | `baseball/` | 白球ナイン（高校野球） | 1ファイル（three.js を CDN から） |
-| `calcio/` | 四国カルチョ（観戦と育成のサッカー） | `python3 calcio/build.py` で `calcio/src/` から `index.html` を作る。点検は `node calcio/tools/check.mjs`。アーティファクトにも同じ `index.html` を出している |
+| `calcio/` | 四国カルチョ（観戦と育成のサッカー） | `python3 calcio/build.py` で `calcio/src/` から `index.html` を作る。点検は `node calcio/tools/check.mjs`。アーティファクトにも同じ `index.html` を出している（クラウド保存 `db` と `user` を使う。保存は `src/store.js`）。試合の計算では `Math.sin` などと `Math.random` を使わない（わけは README） |
 | `haou/` | 三国覇王伝 | 複数ファイル。一騎打ちは `duel.html` を枠の中で開く。くわしくは `haou/README.md` |
 | `kessen/` | 三国英雄伝 | `python3 kessen/build.py` で `kessen/src/` から `index.html` を作る |
 | `saihai/` | 逆転の采配 | 1ファイル（three.js を CDN から） |

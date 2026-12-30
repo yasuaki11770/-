@@ -232,9 +232,15 @@ const SHOW = (function () {
   function jump(to) { t = Math.max(0, Math.min(to, TL.now(S.tl))); reqs.forEach(q => { if (q.a < t - .4) q.used = true; }); rpQ = rpQ.filter(q => q.T > t); cur = null; bl = null; rp = null; rate = 1; lastX = -99; fire(true); }
   // 先を計算する：next＝次の見どころ、end＝終わりまで
   function seeking() {
-    const a = performance.now(); do { if (S.stop != null) { if (seek.k === 'next' && halt) { const z = S.stop; seek = null; jump(Math.max(seek0 + .2, z - 2.6)); if (hk.seek) hk.seek(null); return; } S.stop = null; } REC.advance(S, TL.now(S.tl) + 2, 0); scan(); if (seek.k === 'next') { const h = hl.find(x => x.a > seek.from + .5 && x.w >= seek.w && x.T < TL.now(S.tl) - 2.4); if (h) { seek = null; jump(h.a); if (hk.seek) hk.seek(null); return; } } } while (!S.done && performance.now() - a < 26);
-    if (hk.seek) hk.seek(seek.k, cl(TL.now(S.tl) / 372, 0, .99)); if (S.done) { const k = seek.k; seek = null; if (hk.seek) hk.seek(null); jump(k === 'end' ? TL.now(S.tl) : S.endT - 2); if (k === 'end' && hk.end) { const e = hk.end; hk.end = null; e(); } }
+    const a = performance.now(), R0 = seek.k === 'resume'; do {
+      if (S.stop != null && !(R0 && S.m.T < S.stop)) { if (seek.k === 'next' && halt) { const z = S.stop; seek = null; jump(Math.max(seek0 + .2, z - 2.6)); if (hk.seek) hk.seek(null); return; } if (R0 && halt && !S.h2 && !S.todo.length && seek.to < S.stop + .3) return land(Math.min(seek.to - 4, S.stop - 2.6)); S.stop = null; }
+      REC.advance(S, TL.now(S.tl) + 2, 0); scan(); if (!S.same || S.done && S.todo.length) { seek = null; if (hk.seek) hk.seek(null); if (hk.back) hk.back(false); return; } if (R0 && !S.todo.length && (S.done || TL.now(S.tl) > seek.to + 1)) return land(seek.to - 4);
+      if (seek.k === 'next') { const h = hl.find(x => x.a > seek.from + .5 && x.w >= seek.w && x.T < TL.now(S.tl) - 2.4); if (h) { seek = null; jump(h.a); if (hk.seek) hk.seek(null); return; } } } while (!S.done && performance.now() - a < (R0 ? 40 : 26));
+    if (hk.seek) hk.seek(seek.k, cl(TL.now(S.tl) / (R0 ? Math.max(seek.to + 1, (S.todo.length ? S.todo[S.todo.length - 1][0] : 0) / TL.HZ) : 372), 0, .99)); if (S.done) { const k = seek.k; seek = null; if (hk.seek) hk.seek(null); jump(k === 'end' ? TL.now(S.tl) : S.endT - 2); if (k === 'end' && hk.end) { const e = hk.end; hk.end = null; e(); } }
   }
+  // 続きから：前に見ていた to 秒の所まで計算しなおして、少し手前から見せる
+  function resume(to) { if (S) seek = { k: 'resume', to }; }
+  function land(to) { if (S.flipT != null && (S.h2 || seek.to > S.flipT)) to = Math.max(to, S.flipT + .05); seek = null; jump(Math.max(0, to)); if (hk.seek) hk.seek(null); if (hk.back) hk.back(true); }
   function next() { if (!S || reel) return; if (rp) endRp(); const h = hl.find(x => x.a > t + 1.5 && x.w >= 40 && x.T < TL.now(S.tl) - 2.4); if (h) return jump(h.a); seek = { k: 'next', from: t + 1, w: 40 }; seek0 = t; }
   function go() { if (!S) return; S.stop = null; REC.advance(S, t + 1.4, 60); const c = S.tl.bcut.find(c => c > t && c < t + 1.3); if (c) t = t0f = c + .01; cur = null; bl = null; }   // ハーフタイムを終えて、後半へ（選手が並び終えたところから）
   function toEnd() { if (!S) return; rp = null; reel = null; seek = { k: 'end' }; }
@@ -249,7 +255,7 @@ const SHOW = (function () {
   function nextReel() { rp = null; reel.k++; if (reel.k >= reel.L.length) { const d = reel.done; reel = null; if (d) d(); return; } const h = reel.L[reel.k]; rp = { L: reelCuts(h), k: -1, u: 0, q: { k: 'reel', f: h.f, h }, after: nextReel }; nextCut(); if (hk.reel) hk.reel(h, reel.k, reel.L.length); }
   function stopReel() { rp = null; reel = null; }
 
-  return { load, frame, jump, next, go, toEnd, skipRp, best, playReel, nextReel, stopReel, NAMES, cuts, C, slotOf,
+  return { load, frame, jump, next, go, toEnd, resume, skipRp, best, playReel, nextReel, stopReel, NAMES, cuts, C, slotOf,
     get t() { return t; }, get S() { return S; }, get hl() { return hl; }, get cur() { return rp ? rp.L[rp.k] : cur; }, get rp() { return rp; }, get reel() { return reel; }, get heat() { return heat; }, get ex() { return ex; }, get rate() { return rp ? rp.L[rp.k].r : rate; }, get seeking() { return !!seek; }, get reqs() { return reqs; },
     get speed() { return sp; }, set speed(v) { sp = v; }, get mode() { return mode; }, set mode(v) { mode = v; if (!cur || !cur.q || cur.pri < 80) { const c = cur; if (S) { take(mode === 'auto' ? { n: port() ? 'up' : 'tv', p: { team: me }, b: t + 4 } : fixed(), null); if (!c) bl = null; } } },
     get pause() { return pause; }, set pause(v) { pause = !!v; }, get oshi() { return oshi; }, set oshi(i) { oshi = i; if (cur && cur.n === 'oshi') cur.b = t; }, set hold(f) { hold = f; }, set clean(v) { clean = v; }, set halt(v) { halt = v; }, set hk(v) { hk = v || {}; }, own: () => ownAt(rp ? rp.u : t), get at() { return rp ? rp.u : t; }, get me() { return me; } };

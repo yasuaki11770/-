@@ -82,7 +82,7 @@ function pickSkill(m, o, d, dist) {
       case 'matthews': case 'outcut': w *= edge ? 1.5 : 1; break;
       case 'scissors': case 'scissors2': case 'elastico': w *= close < .8 ? 1.4 : .8; break;
     }
-    w *= Math.pow(.58, used[n] || 0); if (o.fav === n) w *= 2.2;
+    w *= dpow(.58, used[n] || 0); if (o.fav === n) w *= 2.2;
     w *= .35 + R() * R() * 2.2; if (w > bw) { bw = w; best = n; }
   }
   return best;
@@ -90,8 +90,8 @@ function pickSkill(m, o, d, dist) {
 function pickSide(m, o, S, hd, d) {
   let b = 1, bs = -1e9; const gx = goalX(o.team), gy = PH / 2;
   for (const s of [1, -1]) {
-    const a = hd + s * Math.max(S.ang, 14) * DEG, ex = o.x + Math.cos(a) * 6, ey = o.y + Math.sin(a) * 6; let sc = spaceAt(m, o, ex, ey, d) * .8 - hyp(gx - ex, gy - ey) * .55 + R() * 2.2;
-    if (ex < 1.5 || ex > PW - 1.5 || ey < 1.5 || ey > PH - 1.5) sc -= 30; if (S.near && (o.y + Math.sin(hd + s * Math.PI / 2) * 2 < 1 || o.y + Math.sin(hd + s * Math.PI / 2) * 2 > PH - 1)) sc -= 30;
+    const a = hd + s * Math.max(S.ang, 14) * DEG, ex = o.x + dcos(a) * 6, ey = o.y + dsin(a) * 6; let sc = spaceAt(m, o, ex, ey, d) * .8 - hyp(gx - ex, gy - ey) * .55 + R() * 2.2;
+    if (ex < 1.5 || ex > PW - 1.5 || ey < 1.5 || ey > PH - 1.5) sc -= 30; if (S.near && (o.y + dsin(hd + s * Math.PI / 2) * 2 < 1 || o.y + dsin(hd + s * Math.PI / 2) * 2 > PH - 1)) sc -= 30;
     if (sc > bs) { bs = sc; b = s; }
   }
   return b;
@@ -113,7 +113,7 @@ function tryDuel(m, o) {
   p *= o.duty === 'drib' ? 1.8 : 1; if (o.ace) p *= o.fan ? 2.2 : 1.5; if (sign) p = p * 1.7 + .12; if (m.t < o.cheer) p = p * 1.4 + .05;
   p *= clamp(.55 + (o.s.te - 55) / 60 + (o.s.me - 60) / 200, .35, 1.5);
   let second = 0; for (const q of m.side[1 - o.team]) if (q !== d && !q.off && q.role !== 'GK' && hyp(q.x - o.x, q.y - o.y) < 4) second++; p *= second ? .55 / second : 1;
-  p = 1 - Math.pow(1 - Math.min(.9, p), 3); if (dist < 1.6) p *= .8;
+  p = 1 - dpow(1 - Math.min(.9, p), 3); if (dist < 1.6) p *= .8;
   if (R() > p) { o.duelCd = .3 + R() * .4; return false; }
   const sp = sparkPick(m, o, d, dist), n = sp || pickSkill(m, o, d, dist); if (!n) return false;
   o.duel = { d, n, t: 0, sp: !!sp }; d.duelD = o; m.fx.push({ t: 'duel', o, d, n }); return true;
@@ -133,7 +133,7 @@ function skillOdds(m, o, d, n) {
 }
 function startSkill(m, o, name, side, d, sp) {
   const b = m.ball, S = SKILLS[name]; if (!S || o.skill || o.role === 'GK' || hyp(b.x - o.x, b.y - o.y) > 1.05) return false;
-  const [vx, vy] = oDir(o); let hd = Math.atan2(vy, vx); if (d && S.k !== 'pivot') hd += clamp(angd(Math.atan2(d.y - o.y, d.x - o.x), hd), -.55, .55);
+  const [vx, vy] = oDir(o); let hd = datan2(vy, vx); if (d && S.k !== 'pivot') hd += clamp(angd(datan2(d.y - o.y, d.x - o.x), hd), -.55, .55);
   const s = side || pickSide(m, o, S, hd, d), ok = R() < (sp ? .88 : skillOdds(m, o, d, name)), v0 = clamp(hyp(o.vx, o.vy), S.vm * .62, S.vm), r = R(), how = ok ? 'ok' : r < .64 ? 'read' : r < .91 ? 'heavy' : 'foul';
   const L = techLv((o.tech && o.tech[name]) || 1), dur = S.dur * (1.115 - .045 * L);   // みがいた技ほど、速くて鋭い
   o.skill = { n: name, k: S.k, s, t: 0, dur, hd, v0, ok, how, d, bx: 0, by: 0, bz: 0, x0: b.x - o.x, y0: b.y - o.y }; o.post = null; o.used = o.used || {}; o.used[name] = (o.used[name] || 0) + 1; if (d) { d.saw = d.saw || {}; d.saw[name] = (d.saw[name] || 0) + 1; d.tcd = Math.max(d.tcd, dur + .1); d.duelD = null; }
@@ -147,7 +147,7 @@ function skillBody(m, o, dt) {
   const S = SKILLS[k.n], d = k.d, df = S.df; if (!d || k.done) return;
   if (u0 < df[1] && k.u >= df[1]) {
     const back = S.k === 'pivot', fs = back ? k.s : df[0] === 'poke' ? (k.s > 0 ? -1 : 1) : df[0] === 'lean' ? k.s : -k.s;
-    if (k.how === 'ok' || k.how === 'heavy') { d.fool = { ty: df[0], t: 0, dur: df[2], s: fs, f: Math.atan2(o.y - d.y, o.x - d.x), o }; mv(m, d, 'react', { ty: df[0], s: fs, dur: df[2] }); d.stagT = 0; }
+    if (k.how === 'ok' || k.how === 'heavy') { d.fool = { ty: df[0], t: 0, dur: df[2], s: fs, f: datan2(o.y - d.y, o.x - d.x), o }; mv(m, d, 'react', { ty: df[0], s: fs, dur: df[2] }); d.stagT = 0; }
   }
 }
 function skillStep(m, o, dt) {
@@ -156,7 +156,7 @@ function skillStep(m, o, dt) {
   const d = k.d, u = k.u || 0;
   if ((k.how === 'read' || k.how === 'foul') && d && u >= (S.lv > 3 ? .62 : .55) && !k.done) {
     if (hyp(d.x - b.x, d.y - b.y) < 2.7 && !(d.downT > 0)) {
-      k.done = 1; o.skill = null; k.ev.t1cut = u; const bd = Math.atan2(b.y - d.y, b.x - d.x); d.tcd = .4;
+      k.done = 1; o.skill = null; k.ev.t1cut = u; const bd = datan2(b.y - d.y, b.x - d.x); d.tcd = .4;
       if (k.how === 'foul') { o.downT = 1.5; mv(m, d, 'tackle', { ft: footOf(d), dir: bd }); mv(m, o, 'fall', { dt: .05, dur: 2.05, s: k.s }); m.fx.push({ t: 'fall', p: o }); tally(o, 'fall'); log(m, 'tackle', o.team, `${o.name}の${k.n}に、${d.name}の足がかかった`); callFoul(m, d, o, .42); return; }
       mv(m, d, 'tackle', { ft: k.s > 0 ? -1 : 1, hit: 1, dir: bd }); const ex = b.x - d.x, ey = b.y - d.y, el = hyp(ex, ey) || 1;
       if (R() < .48) { give(m, d); b.vx = d.vx * .5 - ex / el * 1.2; b.vy = d.vy * .5 - ey / el * 1.2; b.z = 0; d.touchCd = .15; } else { b.owner = null; b.last = d.team; b.lastP = d; b.vx = ex / el * 2 + (R() - .5) * 6; b.vy = ey / el * 2 + (R() - .5) * 6; b.vz = b.z > .3 ? 0 : 1; b.noTouch = { p: o, t: .35 }; }
@@ -165,7 +165,7 @@ function skillStep(m, o, dt) {
     k.how = 'ok2';
   }
   if (k.end) {
-    const a = k.hd + k.s * S.ang * DEG, ex = Math.cos(a), ey = Math.sin(a), v = Math.max(3.4, hyp(k.vx, k.vy)); o.skill = null; o.face = null; o.vx = ex * v; o.vy = ey * v; b.z = Math.max(0, b.z);
+    const a = k.hd + k.s * S.ang * DEG, ex = dcos(a), ey = dsin(a), v = Math.max(3.4, hyp(k.vx, k.vy)); o.skill = null; o.face = null; o.vx = ex * v; o.vy = ey * v; b.z = Math.max(0, b.z);
     const heavy = k.how === 'heavy', pv = heavy ? v + 4.2 : v + .9; b.vx = ex * pv; b.vy = ey * pv; if (S.fly) b.vz = -1;
     o.dribX = ex; o.dribY = ey; o.dribT = { x: clamp(o.x + ex * 12, 2, PW - 2), y: clamp(o.y + ey * 12, 2, PH - 2) }; o.touchCd = .18; o.dcd = .42; o.burst = 1.2; o.duelCd = .7;
     if (d && k.how !== 'heavy' && k.how !== 'ok2') {
@@ -179,19 +179,19 @@ function skillStep(m, o, dt) {
 // だまされた守備者の動き
 function foolBody(m, d, dt) {
   const F = d.fool; F.t += dt; if (F.t >= F.dur) { d.fool = null; d.face = null; return false; }
-  const [vf, vl] = foolV(F.ty, F.t, F.dur), c = Math.cos(F.f), s = Math.sin(F.f); d.vx = c * vf - s * vl * F.s; d.vy = s * vf + c * vl * F.s; d.x += d.vx * dt; d.y += d.vy * dt; const b = m.ball, q = F.t / F.dur;
-  d.face = /spin|legs|over/.test(F.ty) && q > .4 ? F.f + angd(Math.atan2(b.y - d.y, b.x - d.x), F.f) * Math.min(1, (q - .4) / .55) : F.f; return true;
+  const [vf, vl] = foolV(F.ty, F.t, F.dur), c = dcos(F.f), s = dsin(F.f); d.vx = c * vf - s * vl * F.s; d.vy = s * vf + c * vl * F.s; d.x += d.vx * dt; d.y += d.vy * dt; const b = m.ball, q = F.t / F.dur;
+  d.face = /spin|legs|over/.test(F.ty) && q > .4 ? F.f + angd(datan2(b.y - d.y, b.x - d.x), F.f) * Math.min(1, (q - .4) / .55) : F.f; return true;
 }
 
 /* ---------- 蹴り方・止め方 ---------- */
 function kickMv(m, p, dx, dy, o) {
-  const b = m.ball, dir = Math.atan2(dy, dx), sp = hyp(p.vx, p.vy), a = sp > .6 ? Math.atan2(p.vy, p.vx) : dir, r = angd(dir, a), bl = -(b.x - p.x) * Math.sin(a) + (b.y - p.y) * Math.cos(a), sf = p.foot || 1; o = o || {};
+  const b = m.ball, dir = datan2(dy, dx), sp = hyp(p.vx, p.vy), a = sp > .6 ? datan2(p.vy, p.vx) : dir, r = angd(dir, a), bl = -(b.x - p.x) * dsin(a) + (b.y - p.y) * dcos(a), sf = p.foot || 1; o = o || {};
   let ft = o.ft || (Math.abs(r) < .55 ? (Math.abs(bl) > .25 ? Math.sign(bl) : sf) : r > 0 ? -1 : 1), ty = o.ty || 'in';
   if (!o.ty) { if (Math.abs(r) > 2.35 && (o.pw || 0) < .5) { ty = 'heel'; ft = sf; } else if (Math.abs(r) > .5 && Math.abs(r) < 1.5 && p.s.te > 74 && R() < .3) { ty = 'out'; ft = r > 0 ? 1 : -1; } else if ((o.pw || 0) > .62 && Math.abs(r) < 1.2) ty = 'lace'; }
   return mv(m, p, 'kick', { ft, ty, dir, pw: o.pw == null ? .4 : o.pw, z: Math.max(0, (o.z != null ? o.z : b.z) || 0), air: o.air });
 }
 function trapMv(m, p, v) {
-  const b = m.ball, z = b.z, a = hyp(p.vx, p.vy) > .8 ? Math.atan2(p.vy, p.vx) : Math.atan2(b.y - p.y, b.x - p.x), bl = -(b.x - p.x) * Math.sin(a) + (b.y - p.y) * Math.cos(a), ft = Math.abs(bl) > .15 ? Math.sign(bl) : p.foot || 1;
+  const b = m.ball, z = b.z, a = hyp(p.vx, p.vy) > .8 ? datan2(p.vy, p.vx) : datan2(b.y - p.y, b.x - p.x), bl = -(b.x - p.x) * dsin(a) + (b.y - p.y) * dcos(a), ft = Math.abs(bl) > .15 ? Math.sign(bl) : p.foot || 1;
   mv(m, p, 'trap', { ft, ty: z > .85 ? 'chest' : z > .38 ? 'thigh' : v > 9 ? 'in' : R() < .25 ? 'sole' : R() < .3 ? 'out' : 'in', z });
 }
 // ワンツー：壁になってくれる味方をさがす
@@ -217,7 +217,7 @@ function setAce(m, sd, name) {
   if (!a) a = P.map(p => [at(p) * (p.s.te + p.s.sp * .35 + p.s.k * .35 + Math.max(0, ...Object.values(p.tech || {}).map(techLv)) * 7), p]).sort((x, y) => y[0] - x[0])[0][1];
   m.side[sd].forEach(p => { p.ace = p === a ? 1 : 0; }); return a;
 }
-function setFan(m, sd, name) { const p = m.side[sd].find(q => q.name === name); if (p) p.fan = 1; setAce(m, sd, name); return p || null; }
+function setFan(m, sd, name) { (m.fanN = m.fanN || [null, null])[sd] = name; const p = m.side[sd].find(q => q.name === name); if (p) p.fan = 1; setAce(m, sd, name); return p || null; }
 // スタンドからの声援：名前を呼ばれた選手は、しばらく思いきってプレーできる
 function cheerFor(m, p) { if (!p || p.off || m.over) return false; p.cheer = m.t + 15; p.energy = Math.min(100, p.energy + 4); return true; }
 // ハーフタイムの声かけ：後半の入りに、チーム全体の気持ちがそろう

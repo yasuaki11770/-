@@ -146,7 +146,7 @@ const techLv = x => { let l = 0; for (let i = 1; i < TECH_LV.length; i++) if ((x
 // 体の速さ vx,vy と、体から見たボールの位置 bx,by,bz と、体の向き face が入る。終わったら true
 const SKO = [0, 0, 0];
 function skillMove(k, dt) {
-  const S = SKILLS[k.n]; k.t += dt; const u = Math.min(1, k.t / k.dur), m = Math.max(0, u - dt / k.dur / 2), vf = kfRead(S.mv, m, 1) * k.v0, vl = kfRead(S.mv, m, 2) * k.v0 * k.s, c = Math.cos(k.hd), s = Math.sin(k.hd);
+  const S = SKILLS[k.n]; k.t += dt; const u = Math.min(1, k.t / k.dur), m = Math.max(0, u - dt / k.dur / 2), vf = kfRead(S.mv, m, 1) * k.v0, vl = kfRead(S.mv, m, 2) * k.v0 * k.s, c = dcos(k.hd), s = dsin(k.hd);
   k.vx = vf * c - vl * s; k.vy = vf * s + vl * c; skillBall(S, u, SKO); k.bx = SKO[0] * c - SKO[1] * k.s * s; k.by = SKO[0] * s + SKO[1] * k.s * c; k.bz = SKO[2]; k.face = k.hd + k.s * kfRead(S.yw, u, 1) * Math.PI / 180; return u >= 1;
 }
 // 相手がだまされた時の体の動き（前後・左右の速さ）。s は相手から見て釣られた側

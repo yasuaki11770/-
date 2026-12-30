@@ -84,7 +84,7 @@ function freshState() {
 }
 const SAVE_KEY = 'shikoku-calcio-v3';
 const DATA_REV = 2;   // 選手の能力を見直したら上げる
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { if (typeof STORE !== 'undefined') STORE.put(); }   // 端末とクラウドの2か所に残す（store.js）
 function migrate(j) {
   if (!j || !j.teams || j.v !== 5) return null;
   if (j.dataRev !== DATA_REV) {   // 能力の見直しがあったら、新しい初期値を下回る能力だけ引き上げる（成長分は残す）
@@ -143,7 +143,6 @@ function ensureCond() {
   });
   save();
 }
-function load() { try { return migrate(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) {} return null; }
 let S = null;
 
 
